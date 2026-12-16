@@ -1,6 +1,6 @@
 import { LEGAL_SOURCES } from "@/lib/legal/sources";
 
-export const metadata = { title: "Como funciona — Lê Pra Mim" };
+export const metadata = { title: "Como funciona — Lê Aí" };
 
 export default function Sobre() {
   return (
@@ -13,7 +13,7 @@ export default function Sobre() {
         <li>Cada ponto vem com a explicação e o link da lei ou do órgão público oficial.</li>
         <li>Você pode fazer perguntas sobre o seu documento.</li>
       </ol>
-      <h2>O que o Lê Pra Mim não é</h2>
+      <h2>O que o Lê Aí não é</h2>
       <p>Não somos advogados nem escritório de advocacia. Não entramos com ação, não representamos ninguém e não garantimos resultado. Para o seu caso, procure a Defensoria Pública do seu estado (gratuita), o Procon ou um advogado.</p>
       <h2>Fontes que usamos</h2>
       <p className="small">Lista inicial de fontes oficiais, conferida em 16/12/2026. Leis mudam: confira sempre o texto oficial.</p>

@@ -1,6 +1,6 @@
-# E3 ENGINEER REPORT — Lê Pra Mim
+# E3 ENGINEER REPORT — Lê Aí
 
-Mission package: "E3 Engineer Mission — Lê Pra Mim", status "Approved by Project Owner" (received 2026-12-16)
+Mission package: "E3 Engineer Mission — Lê Aí", status "Approved by Project Owner" (received 2026-12-16)
 Round: 1
 Build environment: cloud Linux workspace, Node 22, Chrome for Testing 158, Tesseract 5 (por), Poppler, PostgreSQL 16. No Docker daemon, no AI credentials, no Supabase project, outbound web limited to package registries.
 

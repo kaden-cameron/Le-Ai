@@ -1,4 +1,4 @@
-# Lê Pra Mim — MVP
+# Lê Aí — MVP
 
 A mobile-friendly website that helps people in Brazil understand **rental contracts** and **financial agreements** (loans, financing, store credit). Users upload a PDF or a photo and get, in plain Brazilian Portuguese:
 
@@ -9,7 +9,7 @@ A mobile-friendly website that helps people in Brazil understand **rental contra
 
 It is **legal information, not legal advice**. No registration is needed; accounts are optional.
 
-> Status: MVP built under the E3 mission "Lê Pra Mim". See `docs/RELATORIO-ENGENHARIA.md` for what is done, what was tested, and what is not.
+> Status: MVP built under the E3 mission "Lê Aí". See `docs/RELATORIO-ENGENHARIA.md` for what is done, what was tested, and what is not.
 
 ## Quick start (anonymous analysis only — no accounts, no AI, no paid services)
 

@@ -6,7 +6,7 @@ const urls = [...new Set([...src.matchAll(/https:\/\/[^"'\s]+/g)].map((m) => m[0
 let bad = 0;
 for (const url of urls) {
   try {
-    const r = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(20_000), headers: { "user-agent": "LePraMim-linkcheck/1.0" } });
+    const r = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(20_000), headers: { "user-agent": "LeAi-linkcheck/1.0" } });
     console.log(r.ok ? "OK  " : "FAIL", r.status, url);
     if (!r.ok) bad++;
   } catch (e) {

@@ -1,4 +1,4 @@
-export const metadata = { title: "Privacidade — Lê Pra Mim" };
+export const metadata = { title: "Privacidade — Lê Aí" };
 
 export default function Privacidade() {
   return (

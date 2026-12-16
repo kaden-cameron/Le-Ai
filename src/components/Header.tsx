@@ -8,8 +8,8 @@ export function Header() {
   return (
     <header className="site">
       <div className="wrap">
-        <Link href="/" className="brand" aria-label="Lê Pra Mim, página inicial">
-          Lê Pra Mim
+        <Link href="/" className="brand" aria-label="Lê Aí, página inicial">
+          Lê Aí
         </Link>
         <nav aria-label="Menu principal">
           <ul>

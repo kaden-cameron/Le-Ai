@@ -43,4 +43,4 @@ export interface Analysis {
 }
 
 export const DISCLAIMER =
-  "O Lê Pra Mim dá informação e orientação. Não é advogado nem escritório de advocacia, e esta análise não é parecer jurídico. As fontes foram escolhidas com cuidado, mas isso não garante que a análise esteja correta para o seu caso. Para decisões importantes, procure a Defensoria Pública, o Procon ou um advogado.";
+  "O Lê Aí dá informação e orientação. Não é advogado nem escritório de advocacia, e esta análise não é parecer jurídico. As fontes foram escolhidas com cuidado, mas isso não garante que a análise esteja correta para o seu caso. Para decisões importantes, procure a Defensoria Pública, o Procon ou um advogado.";

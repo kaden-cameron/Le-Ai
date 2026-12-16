@@ -1,4 +1,4 @@
--- Lê Pra Mim — initial schema. Only REGISTERED users' data is stored here.
+-- Lê Aí — initial schema. Only REGISTERED users' data is stored here.
 -- Anonymous analyses never touch the database or storage.
 -- Every table has Row Level Security: a user can only see and change their own rows.
 

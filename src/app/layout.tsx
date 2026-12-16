@@ -4,7 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/Header";
 
 export const metadata: Metadata = {
-  title: "Lê Pra Mim — entenda seu contrato",
+  title: "Lê Aí — entenda seu contrato",
   description: "Envie um contrato de aluguel ou financeiro e receba uma explicação em linguagem simples, com fontes oficiais.",
   robots: { index: true, follow: true },
 };
@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="site">
           <div className="wrap">
             <p>
-              O Lê Pra Mim dá informação e orientação. Não é advogado, escritório de advocacia nem substitui ajuda jurídica profissional.
+              O Lê Aí dá informação e orientação. Não é advogado, escritório de advocacia nem substitui ajuda jurídica profissional.
               Para orientação gratuita, procure a Defensoria Pública do seu estado.
             </p>
             <p><Link href="/privacidade">Privacidade e dados</Link> · <Link href="/sobre">Como funciona</Link></p>

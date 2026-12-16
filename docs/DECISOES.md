@@ -13,7 +13,7 @@ Nothing below has been bought, signed up for, or configured. Every item is a pla
 | D5 | Final legal-source dataset | Expand the 24-source seed; who curates and how often it's reviewed | Seed corpus in `src/lib/legal/sources.ts`, checked 2026-12-16 |
 | D6 | Retention periods | e.g. delete saved data after N months of inactivity; log retention | Anonymous: no retention (processed in memory, temp files removed immediately; stale-dir sweeper at 10 min). Registered: kept until the user deletes it |
 | D7 | Data controller identity, contact (encarregado/DPO), and final privacy policy text | Needs a responsible person/organization | Draft `/privacidade` page with a visible "MVP" notice |
-| D8 | Logo and visual identity | — | Text wordmark "Lê Pra Mim", neutral green palette |
+| D8 | Logo and visual identity | — | Text wordmark "Lê Aí", neutral green palette |
 | D9 | Account login method | Email + password (current) · magic link · phone/SMS (costs money) | Email + password |
 | D10 | Shared rate limiting for multiple servers | Redis (e.g. Upstash) or a Postgres table | In-memory, per instance |
 | D11 | Legal review | Not an MVP requirement; recommended before public launch, at least for the rule texts | None |

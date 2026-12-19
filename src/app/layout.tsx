@@ -53,7 +53,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#5E636B",
+  themeColor: "#324C38",
   colorScheme: "dark",
 };
 
@@ -69,7 +69,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         </a>
         <div
           id="conteudo"
-          className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col bg-graphite min-[30rem]:my-6 min-[30rem]:min-h-[calc(100dvh-3rem)] min-[30rem]:overflow-clip min-[30rem]:rounded-[2.75rem] min-[30rem]:shadow-[0_40px_80px_-30px_rgb(20_22_27/0.6)]"
+          className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col bg-graphite min-[30rem]:my-6 min-[30rem]:min-h-[calc(100dvh-3rem)] min-[30rem]:overflow-clip min-[30rem]:rounded-[2.75rem] min-[30rem]:shadow-[0_40px_80px_-30px_rgb(13_24_17/0.6)]"
         >
           {children}
         </div>

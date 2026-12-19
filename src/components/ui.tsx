@@ -6,12 +6,12 @@ import { ArrowLeft, ExternalLink as ExternalLinkIcon } from "lucide-react";
 export function BrandMark({ size = 40 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className="shrink-0">
-      <rect width="64" height="64" rx="18" fill="#2B2E35" />
-      <path d="M19 13h17l9 9v28a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3z" fill="#CED2D7" />
-      <path d="M36 13v9h9" fill="#F6F7F8" />
-      <path d="M22 29h13M22 35h16M22 41h9" stroke="#4A4F57" strokeWidth="2.6" strokeLinecap="round" />
-      <circle cx="44" cy="45" r="10" fill="#EEFF1A" />
-      <path d="M39.6 45.2l3 3 5.6-6" fill="none" stroke="#1D2026" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+      <rect width="64" height="64" rx="18" fill="#192E23" />
+      <path d="M19 13h17l9 9v28a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3z" fill="#FFF5A6" />
+      <path d="M36 13v9h9" fill="#F9FFCB" />
+      <path d="M22 29h13M22 35h16M22 41h9" stroke="#3C4D35" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="44" cy="45" r="10" fill="#85DE77" />
+      <path d="M39.6 45.2l3 3 5.6-6" fill="none" stroke="#142218" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

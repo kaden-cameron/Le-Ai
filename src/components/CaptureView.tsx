@@ -119,7 +119,7 @@ export function CaptureView({ onSelectFile, onSelectDemo, onSelectTestDocument, 
             className="viewfinder group relative flex h-44 w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-[1.375rem] bg-panel text-snow"
             aria-describedby="capture-hint"
           >
-            <span className="flex size-16 items-center justify-center rounded-full bg-lime text-ink shadow-[0_0_0_10px_rgb(238_255_26/0.12)] transition-transform group-active:scale-95 animate-float">
+            <span className="flex size-16 items-center justify-center rounded-full bg-lime text-ink shadow-[0_0_0_10px_rgb(133_222_119/0.12)] transition-transform group-active:scale-95 animate-float">
               <Camera aria-hidden className="size-7" />
             </span>
             <span id="capture-heading" className="text-lg font-medium">

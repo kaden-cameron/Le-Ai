@@ -24,7 +24,7 @@ export function BottomNav({ activeTab, onSelect }: BottomNavProps) {
       aria-label={isEn ? "Main navigation" : "Navegação principal"}
       className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-2"
     >
-      <div className="flex items-stretch justify-between gap-1 rounded-[1.75rem] bg-panel/95 p-1.5 shadow-[0_18px_40px_-12px_rgb(20_22_27/0.75)] backdrop-blur">
+      <div className="flex items-stretch justify-between gap-1 rounded-[1.75rem] bg-panel/95 p-1.5 shadow-[0_18px_40px_-12px_rgb(13_24_17/0.75)] backdrop-blur">
         {TABS.map(({ id, labelPt, labelEn, icon: Icon }) => {
           const active = activeTab === id;
           const label = isEn ? labelEn : labelPt;

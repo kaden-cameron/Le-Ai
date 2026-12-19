@@ -78,9 +78,9 @@ export function LoadingView({ previewUrl, previewAlt, stage, onCancel }: Loading
             )}
             <span
               aria-hidden
-              className="absolute inset-x-3 h-10 -translate-y-1/2 bg-[linear-gradient(180deg,transparent,rgb(238_255_26/0.35)_50%,transparent)] animate-scan"
+              className="absolute inset-x-3 h-10 -translate-y-1/2 bg-[linear-gradient(180deg,transparent,rgb(133_222_119/0.35)_50%,transparent)] animate-scan"
             >
-              <span className="absolute inset-x-0 top-1/2 h-0.5 bg-lime shadow-[0_0_12px_2px_rgb(238_255_26/0.7)]" />
+              <span className="absolute inset-x-0 top-1/2 h-0.5 bg-lime shadow-[0_0_12px_2px_rgb(133_222_119/0.7)]" />
             </span>
           </div>
 

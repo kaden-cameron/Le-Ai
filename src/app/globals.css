@@ -9,45 +9,45 @@
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* Surfaces */
-  --color-canvas: #a9adb6;        /* outside the phone column on wide screens */
-  --color-graphite: #5e636b;      /* app background */
-  --color-graphite-deep: #53575f;
-  --color-panel: #2b2e35;         /* dark list panel */
-  --color-panel-raised: #3a3e46;
-  --color-card: #ced2d7;          /* default light card */
-  --color-card-soft: #dcdfe3;
-  --color-paper: #f6f7f8;         /* highlighted card */
-  --color-bubble: #c5c9cf;        /* round icon buttons */
-  --color-line: rgb(255 255 255 / 0.1);
-  --color-line-dark: rgb(29 32 38 / 0.12);
+  --color-canvas: #ffb6a9;        /* outside the phone column on wide screens */
+  --color-graphite: #324c38;      /* app background */
+  --color-graphite-deep: #2c4433;
+  --color-panel: #192e23;         /* dark list panel */
+  --color-panel-raised: #284032;
+  --color-card: #fff5a6;          /* default light card */
+  --color-card-soft: #fffabf;
+  --color-paper: #f9ffcb;         /* highlighted card */
+  --color-bubble: #e3e9ad;        /* round icon buttons */
+  --color-line: rgb(249 255 203 / 0.1);
+  --color-line-dark: rgb(20 34 24 / 0.12);
 
   /* Text */
-  --color-ink: #1d2026;           /* on card / paper / lime */
-  --color-ink-muted: #4a4f57;     /* on card / paper */
-  --color-snow: #f7f8f9;          /* on graphite / panel */
-  --color-fog: #e1e4e8;           /* secondary on graphite */
-  --color-fog-dark: #a9aeb6;      /* secondary on panel */
+  --color-ink: #142218;           /* on card / paper / lime */
+  --color-ink-muted: #3c4d35;     /* on card / paper */
+  --color-snow: #f9ffcb;          /* on graphite / panel */
+  --color-fog: #e0edc2;           /* secondary on graphite */
+  --color-fog-dark: #b6c9a6;      /* secondary on panel */
 
   /* Accent */
-  --color-lime: #eeff1a;
-  --color-lime-press: #dcee00;
-  --color-lime-soft: #e5f4b6;
-  --color-lime-dot: #5f9410;
+  --color-lime: #85de77;
+  --color-lime-press: #70cb63;
+  --color-lime-soft: #d3f5b9;
+  --color-lime-dot: #397632;
 
   /* Attention levels (attention, never verdicts) */
-  --color-risk-low: #a3e46f;
-  --color-risk-low-soft: #ddf3c9;
-  --color-risk-moderate: #eeff1a;
-  --color-risk-moderate-soft: #f3faa6;
-  --color-risk-high: #ff7a5c;
-  --color-risk-high-soft: #ffd9cf;
-  --color-risk-high-ink: #a62d14;
-  --color-danger-on-dark: #ffb3a3;
+  --color-risk-low: #85de77;
+  --color-risk-low-soft: #c2f1af;
+  --color-risk-moderate: #fff5a6;
+  --color-risk-moderate-soft: #fff8b5;
+  --color-risk-high: #ff756d;
+  --color-risk-high-soft: #ffd6cb;
+  --color-risk-high-ink: #922f2b;
+  --color-danger-on-dark: #ffb6a9;
 
   /* Source buckets: visually distinct by design (guardrail 3) */
-  --color-src-legislation: #bac6ff;
-  --color-src-guidance: #eeff1a;
-  --color-src-complaints: #ffc48a;
+  --color-src-legislation: #fff5a6;
+  --color-src-guidance: #85de77;
+  --color-src-complaints: #ff9b91;
 
   /* Accessible type scale: body never below 15px */
   --text-body: 1rem;
@@ -60,8 +60,8 @@
   --radius-card: 1.75rem;
   --radius-pill: 9999px;
 
-  --shadow-card: 0 12px 28px -18px rgb(20 22 27 / 0.55);
-  --shadow-float: 0 18px 40px -16px rgb(20 22 27 / 0.65);
+  --shadow-card: 0 12px 28px -18px rgb(13 24 17 / 0.55);
+  --shadow-float: 0 18px 40px -16px rgb(13 24 17 / 0.65);
 
   --animate-fade-in: fade-in 0.35s ease-out both;
   --animate-slide-up: slide-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -117,9 +117,9 @@
   }
 
   @keyframes pulse-ring {
-    0% { box-shadow: 0 0 0 0 rgb(238 255 26 / 0.55); }
-    70% { box-shadow: 0 0 0 14px rgb(238 255 26 / 0); }
-    100% { box-shadow: 0 0 0 0 rgb(238 255 26 / 0); }
+    0% { box-shadow: 0 0 0 0 rgb(133 222 119 / 0.55); }
+    70% { box-shadow: 0 0 0 14px rgb(133 222 119 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(133 222 119 / 0); }
   }
 
   @keyframes shimmer {
@@ -199,7 +199,7 @@
   }
 
   ::selection {
-    background: rgb(238 255 26 / 0.6);
+    background: rgb(255 245 166 / 0.6);
     color: var(--color-ink);
   }
 
@@ -212,13 +212,13 @@
   }
 
   dialog::backdrop {
-    background: rgb(20 22 27 / 0.6);
+    background: rgb(13 24 17 / 0.6);
     backdrop-filter: blur(2px);
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgb(29 32 38 / 0.35) transparent;
+    scrollbar-color: rgb(20 34 24 / 0.35) transparent;
   }
 
   *::-webkit-scrollbar {
@@ -231,7 +231,7 @@
   }
 
   *::-webkit-scrollbar-thumb {
-    background-color: rgb(29 32 38 / 0.35);
+    background-color: rgb(20 34 24 / 0.35);
     border-radius: 9999px;
   }
 }
@@ -272,7 +272,7 @@
 
 /* Dashed divider, as under the "MacBook Air" card in the reference */
 @utility dash-line {
-  background-image: linear-gradient(90deg, rgb(29 32 38 / 0.22) 50%, transparent 50%);
+  background-image: linear-gradient(90deg, rgb(20 34 24 / 0.22) 50%, transparent 50%);
   background-size: 10px 1.5px;
   background-repeat: repeat-x;
   background-position: left center;
@@ -379,13 +379,13 @@
 @utility hatched {
   background-image: repeating-linear-gradient(
     -45deg,
-    rgb(255 255 255 / 0.16) 0 2px,
+    rgb(249 255 203 / 0.16) 0 2px,
     transparent 2px 7px
   );
 }
 
 @utility skeleton {
-  background: linear-gradient(90deg, #c5c9cf 25%, #dcdfe3 50%, #c5c9cf 75%);
+  background: linear-gradient(90deg, #e3e9ad 25%, #fffabf 50%, #e3e9ad 75%);
   background-size: 200% 100%;
   animation: var(--animate-shimmer);
   border-radius: 0.75rem;

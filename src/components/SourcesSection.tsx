@@ -128,7 +128,7 @@ export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
         />
         {sources.legislation.length === 0 ? (
           <p className="rounded-[1.125rem] bg-panel-raised p-3.5 text-small text-fog-dark">
-            Nenhuma lei específica listada para este documento.
+            {isEn ? "No specific federal law listed for this document." : "Nenhuma lei específica listada para este documento."}
           </p>
         ) : (
           <SourceRows items={sources.legislation} category="legislation" isEn={isEn} />
@@ -140,15 +140,15 @@ export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
         <BucketHeader
           id="src-guidance"
           number={2}
-          title="Orientação Oficial"
-          subtitle="ANEEL, Procon-SP, Banco Central, Defensoria"
+          title={isEn ? "Official Guidance" : "Orientação Oficial"}
+          subtitle={isEn ? "ANEEL, Procon-SP, Central Bank, Public Defender" : "ANEEL, Procon-SP, Banco Central, Defensoria"}
           count={sources.officialGuidance.length}
           swatch="bg-src-guidance"
           icon={Landmark}
         />
         {sources.officialGuidance.length === 0 ? (
           <p className="rounded-[1.125rem] bg-panel-raised p-3.5 text-small text-fog-dark">
-            Nenhuma orientação oficial específica listada.
+            {isEn ? "No specific official guidance listed." : "Nenhuma orientação oficial específica listada."}
           </p>
         ) : (
           <SourceRows items={sources.officialGuidance} category="official_guidance" isEn={isEn} />
@@ -160,8 +160,8 @@ export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
         <BucketHeader
           id="src-complaints"
           number={3}
-          title="Empresa & Reclamações"
-          subtitle="Receita Federal, Banco Central e Procons (Sindec)"
+          title={isEn ? "Company & Complaints" : "Empresa & Reclamações"}
+          subtitle={isEn ? "Federal Revenue, Central Bank & Procons (Sindec)" : "Receita Federal, Banco Central e Procons (Sindec)"}
           swatch="bg-src-complaints"
           icon={MessageSquareWarning}
         />
@@ -194,22 +194,22 @@ export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
                 <div aria-hidden className="dash-line h-px" />
                 <dl className="grid grid-cols-2 gap-x-3 gap-y-2.5 text-small">
                   <div>
-                    <dt className="text-meta text-ink-muted">Aberta há</dt>
+                    <dt className="text-meta text-ink-muted">{isEn ? "Open for" : "Aberta há"}</dt>
                     <dd className="font-medium text-ink">{formatAge(companyCheck.companyAgeMonths, isEn)}</dd>
                   </div>
                   <div>
-                    <dt className="text-meta text-ink-muted">Cidade / UF</dt>
+                    <dt className="text-meta text-ink-muted">{isEn ? "City / State" : "Cidade / UF"}</dt>
                     <dd className="font-medium text-ink">
-                      {[companyCheck.municipio, companyCheck.uf].filter(Boolean).join(" / ") || "Não informado"}
+                      {[companyCheck.municipio, companyCheck.uf].filter(Boolean).join(" / ") || (isEn ? "Not reported" : "Não informado")}
                     </dd>
                   </div>
                   <div className="col-span-2">
-                    <dt className="text-meta text-ink-muted">Atividade principal</dt>
-                    <dd className="font-medium text-ink">{companyCheck.cnaePrincipal || "Não informada"}</dd>
+                    <dt className="text-meta text-ink-muted">{isEn ? "Main activity" : "Atividade principal"}</dt>
+                    <dd className="font-medium text-ink">{companyCheck.cnaePrincipal || (isEn ? "Not reported" : "Não informada")}</dd>
                   </div>
                   {companyCheck.capitalSocialBrl > 0 ? (
                     <div className="col-span-2">
-                      <dt className="text-meta text-ink-muted">Capital social</dt>
+                      <dt className="text-meta text-ink-muted">{isEn ? "Share capital" : "Capital social"}</dt>
                       <dd className="font-medium text-ink">{formatBrl(companyCheck.capitalSocialBrl)}</dd>
                     </div>
                   ) : null}
@@ -219,15 +219,17 @@ export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
 
             <p className="text-meta text-ink-muted">
               {companyCheck.dataSource === "live_brasilapi"
-                ? "Consulta ao vivo na Receita Federal (BrasilAPI)"
+                ? isEn ? "Live lookup at Receita Federal (BrasilAPI)" : "Consulta ao vivo na Receita Federal (BrasilAPI)"
                 : companyCheck.dataSource === "cached_fallback"
-                  ? "Referência em cache (consulta ao vivo indisponível)"
-                  : "Consulta à Receita Federal indisponível agora"}
+                  ? isEn ? "Cached reference (live lookup unavailable)" : "Referência em cache (consulta ao vivo indisponível)"
+                  : isEn ? "Receita Federal lookup unavailable right now" : "Consulta à Receita Federal indisponível agora"}
             </p>
           </div>
         ) : (
           <p className="rounded-[1.125rem] bg-panel-raised p-3.5 text-small text-fog-dark">
-            Nenhum CNPJ válido apareceu neste documento para consulta na Receita Federal.
+            {isEn
+              ? "No valid CNPJ appeared in this document to look up at Receita Federal."
+              : "Nenhum CNPJ válido apareceu neste documento para consulta na Receita Federal."}
           </p>
         )}
 
@@ -241,59 +243,73 @@ export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
             {complaints.sourceKind === "bcb_ranking" ? (
               <dl className="grid grid-cols-2 gap-2 text-center">
                 <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
-                  <dt className="text-meta text-fog-dark">Reclamações respondidas</dt>
-                  <dd className="font-medium text-snow">{complaints.totalComplaints.toLocaleString("pt-BR")}</dd>
+                  <dt className="text-meta text-fog-dark">{isEn ? "Complaints answered" : "Reclamações respondidas"}</dt>
+                  <dd className="font-medium text-snow">{complaints.totalComplaints.toLocaleString(isEn ? "en-US" : "pt-BR")}</dd>
                 </div>
                 <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
-                  <dt className="text-meta text-fog-dark">Procedentes</dt>
+                  <dt className="text-meta text-fog-dark">{isEn ? "Upheld" : "Procedentes"}</dt>
                   <dd className="font-medium text-snow">
-                    {complaints.validComplaints !== null ? complaints.validComplaints.toLocaleString("pt-BR") : "Não publicado"}
+                    {complaints.validComplaints !== null
+                      ? complaints.validComplaints.toLocaleString(isEn ? "en-US" : "pt-BR")
+                      : isEn ? "Not published" : "Não publicado"}
                   </dd>
                 </div>
                 <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
-                  <dt className="text-meta text-fog-dark">Índice por 1 mi de clientes</dt>
+                  <dt className="text-meta text-fog-dark">{isEn ? "Index per 1M clients" : "Índice por 1 mi de clientes"}</dt>
                   <dd className="font-medium text-snow">
                     {complaints.complaintIndexPerMillionClients !== null
-                      ? complaints.complaintIndexPerMillionClients.toLocaleString("pt-BR", { maximumFractionDigits: 2 })
-                      : "Não publicado"}
+                      ? complaints.complaintIndexPerMillionClients.toLocaleString(isEn ? "en-US" : "pt-BR", { maximumFractionDigits: 2 })
+                      : isEn ? "Not published" : "Não publicado"}
                   </dd>
                 </div>
                 <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
-                  <dt className="text-meta text-fog-dark">Clientes</dt>
+                  <dt className="text-meta text-fog-dark">{isEn ? "Clients" : "Clientes"}</dt>
                   <dd className="font-medium text-snow">
-                    {complaints.totalClients !== null ? complaints.totalClients.toLocaleString("pt-BR") : "Não publicado"}
+                    {complaints.totalClients !== null
+                      ? complaints.totalClients.toLocaleString(isEn ? "en-US" : "pt-BR")
+                      : isEn ? "Not published" : "Não publicado"}
                   </dd>
                 </div>
               </dl>
             ) : (
               <dl className="grid grid-cols-2 gap-2 text-center">
                 <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
-                  <dt className="text-meta text-fog-dark">Demandas nos Procons</dt>
-                  <dd className="font-medium text-snow">{complaints.totalComplaints.toLocaleString("pt-BR")}</dd>
+                  <dt className="text-meta text-fog-dark">{isEn ? "Procon demands" : "Demandas nos Procons"}</dt>
+                  <dd className="font-medium text-snow">{complaints.totalComplaints.toLocaleString(isEn ? "en-US" : "pt-BR")}</dd>
                 </div>
                 <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
-                  <dt className="text-meta text-fog-dark">Ranking nacional</dt>
+                  <dt className="text-meta text-fog-dark">{isEn ? "National rank" : "Ranking nacional"}</dt>
                   <dd className="font-medium text-snow">
-                    {complaints.nationalRank !== null ? `${complaints.nationalRank}º de 50` : "Não publicado"}
+                    {complaints.nationalRank !== null
+                      ? isEn ? `#${complaints.nationalRank} of 50` : `${complaints.nationalRank}º de 50`
+                      : isEn ? "Not published" : "Não publicado"}
                   </dd>
                 </div>
               </dl>
             )}
 
             <ExternalLink href={complaints.sourceUrl} className="min-h-11 text-small font-medium text-lime">
-              {complaints.sourceKind === "bcb_ranking" ? "Ver dados oficiais do Banco Central" : "Ver boletim oficial dos Procons (Senacon)"}
+              {complaints.sourceKind === "bcb_ranking"
+                ? isEn ? "View official Central Bank data" : "Ver dados oficiais do Banco Central"
+                : isEn ? "View official Procon bulletin (Senacon)" : "Ver boletim oficial dos Procons (Senacon)"}
             </ExternalLink>
           </div>
         ) : (
           <p className="rounded-[1.125rem] bg-panel-raised p-3.5 text-small text-fog-dark">
-            Não encontramos esta empresa nos rankings de reclamações do Banco Central nem dos Procons (Sindec).
+            {isEn
+              ? "We did not find this company in the Central Bank or Procon (Sindec) complaint rankings."
+              : "Não encontramos esta empresa nos rankings de reclamações do Banco Central nem dos Procons (Sindec)."}
           </p>
         )}
 
         {/* Mandatory inline complaints disclaimer (SPEC guardrail 3 — exact wording) */}
         <div className="flex items-start gap-2.5 rounded-[1.125rem] border border-src-complaints/50 p-3.5 text-small text-fog">
           <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-src-complaints" />
-          <p>{complaints?.legalDisclaimer ?? COMPLAINTS_DISCLAIMER_PTBR}</p>
+          <p>
+            {isEn
+              ? "Consumer complaint data reflects reported public records and does not constitute a legal determination."
+              : complaints?.legalDisclaimer ?? COMPLAINTS_DISCLAIMER_PTBR}
+          </p>
         </div>
       </section>
     </div>

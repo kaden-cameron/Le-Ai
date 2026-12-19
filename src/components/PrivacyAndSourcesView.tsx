@@ -72,6 +72,67 @@ const DATA_SOURCES = [
   },
 ] as const;
 
+const LIFECYCLE_QA_EN = [
+  {
+    q: "Where does the document photo go?",
+    a: "Sent temporarily in memory to the app server (Vercel) and processed by the Google Gemini API solely to read the text.",
+  },
+  {
+    q: "Who has access?",
+    a: "The Lê AÍ team does not store or view your documents. Because this is an experimental prototype using a free AI API, we recommend covering your CPF, ID, full address, and bank details before taking a photo.",
+  },
+  {
+    q: "How long is it kept?",
+    a: "0 seconds on our servers (no document database). On your phone, the result lives only in the current tab's memory.",
+  },
+  {
+    q: "How can I erase it?",
+    a: "Tap “Erase” at the top of the result, close the browser tab, or use the button below to also clear local data on this device.",
+  },
+] as const;
+
+const DATA_SOURCES_EN = [
+  {
+    icon: Building2,
+    name: "BrasilAPI · Receita Federal",
+    mode: "Live",
+    detail: "Registration status, company age, and main activity (CNAE) of the company cited in the document.",
+  },
+  {
+    icon: Percent,
+    name: "Central Bank · SGS 25477",
+    mode: "Live",
+    detail: "Average monthly revolving credit card rate to compare against the photographed proposal.",
+  },
+  {
+    icon: MessageSquareWarning,
+    name: "Central Bank · Complaint Ranking",
+    mode: BCB_COMPLAINTS_META.snapshotPeriod,
+    detail: "Official quarterly ranking of upheld complaints per million clients at financial institutions.",
+  },
+  {
+    icon: MessageSquareWarning,
+    name: "Senacon · Procons (Sindec)",
+    mode: COMPLAINTS_SNAPSHOT_META.snapshotPeriod,
+    detail: "Official bulletin of consumer demands registered at Procons nationwide.",
+  },
+  {
+    icon: Scale,
+    name: "Planalto · federal laws",
+    mode: `Reviewed ${LEGAL_META.lastReviewed}`,
+    detail: "Consumer Code (CDC), Civil Code, Tenancy Law, and Law 14.300/2022, kept separate from other sources.",
+  },
+  {
+    icon: Landmark,
+    name: "ANEEL, Procon-SP, Public Defender",
+    mode: `Reviewed ${LEGAL_META.lastReviewed}`,
+    detail: "ANEEL Resolution 1.000/2021 and free public guidance channels.",
+  },
+] as const;
+
+const LEGAL_FOOTER_EN =
+  "Lê AÍ is informational and does not replace a lawyer, Public Defender, or Procon.";
+
 interface PrivacyAndSourcesViewProps {
   onEraseLocalData: (alsoResetDisclaimer: boolean) => void;
 }
@@ -127,7 +188,7 @@ export function PrivacyAndSourcesView({ onEraseLocalData }: PrivacyAndSourcesVie
             {isEn ? "Your data, step by step" : "Seus dados, passo a passo"}
           </h2>
           <div className="divide-y divide-line-dark">
-            {LIFECYCLE_QA.map(({ q, a }, index) => (
+            {(isEn ? LIFECYCLE_QA_EN : LIFECYCLE_QA).map(({ q, a }, index) => (
               <details key={q} className="group" open={index === 0}>
                 <summary className="flex min-h-14 items-center justify-between gap-3 px-5 py-3 font-medium text-ink">
                   {q}
@@ -146,10 +207,12 @@ export function PrivacyAndSourcesView({ onEraseLocalData }: PrivacyAndSourcesVie
             </IconCircle>
             <div className="space-y-0.5">
               <h2 id="clear-heading" className="font-semibold text-ink">
-                Apagar dados deste celular
+                {isEn ? "Erase data from this device" : "Apagar dados deste celular"}
               </h2>
               <p className="text-small text-ink-muted">
-                Limpa a análise aberta e {community.localCommentCount} comentário(s) seus da Comunidade.
+                {isEn
+                  ? `Clears the open analysis and ${community.localCommentCount} of your Community comment(s).`
+                  : `Limpa a análise aberta e ${community.localCommentCount} comentário(s) seus da Comunidade.`}
               </p>
             </div>
           </div>
@@ -169,21 +232,23 @@ export function PrivacyAndSourcesView({ onEraseLocalData }: PrivacyAndSourcesVie
             >
               <Check className="size-3.5 stroke-[3]" />
             </span>
-            <span>Mostrar de novo o aviso inicial</span>
+            <span>{isEn ? "Show the initial notice again" : "Mostrar de novo o aviso inicial"}</span>
           </label>
 
           <button type="button" onClick={handleClear} className="btn-primary w-full">
             <Trash2 aria-hidden className="size-5" />
-            Apagar todos os dados locais
+            {isEn ? "Erase all local data" : "Apagar todos os dados locais"}
           </button>
         </section>
 
-        <ListPanel id="registry-heading" title="Fontes usadas" counter={DATA_SOURCES.length}>
-          <p className="-mt-2 mb-2 text-meta text-fog-dark">Só APIs públicas e dados abertos · sem raspagem de sites</p>
+        <ListPanel id="registry-heading" title={isEn ? "Sources used" : "Fontes usadas"} counter={DATA_SOURCES.length}>
+          <p className="-mt-2 mb-2 text-meta text-fog-dark">
+            {isEn ? "Public APIs and open data only · no web scraping" : "Só APIs públicas e dados abertos · sem raspagem de sites"}
+          </p>
           <ul className="space-y-1">
-            {DATA_SOURCES.map(({ icon: Icon, name, mode, detail }) => (
+            {(isEn ? DATA_SOURCES_EN : DATA_SOURCES).map(({ icon: Icon, name, mode, detail }) => (
               <li key={name} className="flex items-start gap-3 rounded-[1.125rem] py-2.5">
-                <IconCircle size="sm" tone={mode === "Ao vivo" ? "lime" : "bubble"}>
+                <IconCircle size="sm" tone={mode === "Ao vivo" || mode === "Live" ? "lime" : "bubble"}>
                   <Icon aria-hidden className="size-4" />
                 </IconCircle>
                 <div className="min-w-0 flex-1">
@@ -201,16 +266,17 @@ export function PrivacyAndSourcesView({ onEraseLocalData }: PrivacyAndSourcesVie
         <section className="flex items-start gap-3.5 rounded-card border border-white/20 p-5">
           <Sparkles aria-hidden className="mt-0.5 size-5 shrink-0 text-lime" />
           <div className="space-y-1">
-            <h2 className="font-medium text-snow">Protótipo gratuito · Team K-MAP</h2>
+            <h2 className="font-medium text-snow">{isEn ? "Free prototype · Team K-MAP" : "Protótipo gratuito · Team K-MAP"}</h2>
             <p className="text-small text-fog">
-              Roda sem custo com hospedagem e IA gratuitas, APIs públicas brasileiras e a voz do próprio celular. Feito
-              para interesse público e parcerias comunitárias em Perus e São Paulo.
+              {isEn
+                ? "Runs at zero cost with free hosting and AI, public Brazilian APIs, and your device's built-in voice. Built for public interest and community partnerships in Perus and São Paulo."
+                : "Roda sem custo com hospedagem e IA gratuitas, APIs públicas brasileiras e a voz do próprio celular. Feito para interesse público e parcerias comunitárias em Perus e São Paulo."}
             </p>
           </div>
         </section>
       </div>
 
-      <LegalFooter>{LEGAL_FOOTER_PTBR}</LegalFooter>
+      <LegalFooter>{isEn ? LEGAL_FOOTER_EN : LEGAL_FOOTER_PTBR}</LegalFooter>
     </div>
   );
 }

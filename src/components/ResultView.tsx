@@ -214,7 +214,13 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-small font-medium text-snow">{clause.clauseLabel}</span>
-                          <span className="block text-meta text-fog-dark">{clause.statusBadge}</span>
+                          <span className="block text-meta text-fog-dark">
+                            {isEn
+                              ? clause.statusBadge === "Vale revisar com atenção"
+                                ? "Review carefully"
+                                : "Worth clarifying"
+                              : clause.statusBadge}
+                          </span>
                         </span>
                         <ChevronRight aria-hidden className="size-5 shrink-0 text-fog" />
                       </button>
@@ -339,7 +345,11 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
 
       <p className="mx-5 flex items-start gap-2.5 rounded-[1.25rem] bg-panel px-4 py-3.5 text-meta text-fog">
         <Trash2 aria-hidden className="mt-0.5 size-4 shrink-0 text-lime" />
-        <span>{result.ephemeralNotice}</span>
+        <span>
+          {isEn
+            ? "Your document was read in memory only and is not saved on our servers."
+            : result.ephemeralNotice}
+        </span>
       </p>
 
       <LegalFooter>{isEn ? LEGAL_FOOTER_EN : LEGAL_FOOTER_PTBR}</LegalFooter>

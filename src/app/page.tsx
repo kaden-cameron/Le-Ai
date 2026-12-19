@@ -104,7 +104,12 @@ export default function Home() {
       const payload = (await response.json()) as AnalyzeDocumentResponse | AnalyzeDocumentError;
 
       if (!response.ok || "error" in payload) {
-        const msg = "error" in payload ? payload.error.messagePtBr : "Não foi possível analisar a foto agora.";
+        const msg =
+          "error" in payload
+            ? payload.error.messagePtBr
+            : isEn
+              ? "Could not analyze the photo right now."
+              : "Não foi possível analisar a foto agora.";
         revokePreview();
         setFlow({ step: "capture" });
         setErrorMessage(msg);
@@ -120,7 +125,11 @@ export default function Home() {
       if (error instanceof ImageCompressionError) {
         setErrorMessage(error.messagePtBr);
       } else {
-        setErrorMessage("Sem conexão ou erro ao enviar a foto. Tente de novo ou teste um exemplo anônimo.");
+        setErrorMessage(
+          isEn
+            ? "Connection error while uploading the photo. Try again or test an anonymous example."
+            : "Sem conexão ou erro ao enviar a foto. Tente de novo ou teste um exemplo anônimo.",
+        );
       }
     }
   };
@@ -212,7 +221,15 @@ export default function Home() {
           onEraseLocalData={(alsoReset) => {
             cancelInFlight();
             setErrorMessage(null);
-            showToast(alsoReset ? "Dados locais e aviso inicial apagados." : "Dados locais apagados deste celular.");
+            showToast(
+              isEn
+                ? alsoReset
+                  ? "Local data and initial notice cleared."
+                  : "Local data erased from this device."
+                : alsoReset
+                  ? "Dados locais e aviso inicial apagados."
+                  : "Dados locais apagados deste celular.",
+            );
           }}
         />
       )}

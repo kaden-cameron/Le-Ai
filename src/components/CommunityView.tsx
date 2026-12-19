@@ -38,12 +38,21 @@ const RESOURCES = localResourcesData as LocalResourcesFile;
 type FilterCategory = "all" | CaseStudyCategory;
 type CommunityTab = "casos" | "duvidas" | "perus";
 
-const FILTER_OPTIONS: readonly { id: FilterCategory; label: string }[] = [
-  { id: "all", label: "Todos" },
-  { id: "moradia_energia", label: CASE_STUDY_CATEGORY_LABELS_PTBR.moradia_energia },
-  { id: "contratos", label: CASE_STUDY_CATEGORY_LABELS_PTBR.contratos },
-  { id: "cartoes_credito", label: CASE_STUDY_CATEGORY_LABELS_PTBR.cartoes_credito },
+const FILTER_OPTIONS: readonly { id: FilterCategory; labelPt: string; labelEn: string }[] = [
+  { id: "all", labelPt: "Todos", labelEn: "All" },
+  { id: "moradia_energia", labelPt: CASE_STUDY_CATEGORY_LABELS_PTBR.moradia_energia, labelEn: "Housing & power" },
+  { id: "contratos", labelPt: CASE_STUDY_CATEGORY_LABELS_PTBR.contratos, labelEn: "Contracts" },
+  { id: "cartoes_credito", labelPt: CASE_STUDY_CATEGORY_LABELS_PTBR.cartoes_credito, labelEn: "Cards & credit" },
 ];
+
+const CATEGORY_LABELS_EN: Record<CaseStudyCategory, string> = {
+  moradia_energia: "Housing & power",
+  contratos: "Contracts",
+  cartoes_credito: "Cards & credit",
+};
+
+const LEGAL_FOOTER_EN =
+  "Lê AÍ is informational and does not replace a lawyer, Public Defender, or Procon.";
 
 export function CommunityView() {
   const { isEn } = useLanguage();
@@ -139,8 +148,8 @@ export function CommunityView() {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Buscar: aluguel, cartão, luz, multa..."
-                aria-label="Buscar casos ilustrativos"
+                placeholder={isEn ? "Search: rent, card, power, fine..." : "Buscar: aluguel, cartão, luz, multa..."}
+                aria-label={isEn ? "Search illustrative cases" : "Buscar casos ilustrativos"}
                 className="h-13 w-full rounded-pill bg-paper pl-12 pr-4 text-ink shadow-card placeholder:text-ink-muted"
               />
             </div>
@@ -158,17 +167,23 @@ export function CommunityView() {
                       active ? "bg-lime font-semibold text-ink" : "border border-white/25 text-fog hover:text-snow"
                     }`}
                   >
-                    {opt.label}
+                    {isEn ? opt.labelEn : opt.labelPt}
                   </button>
                 );
               })}
             </div>
 
-            <p className="px-1 text-meta text-fog">{CASES_FILE.anonymizationNotice}</p>
+            <p className="px-1 text-meta text-fog">
+              {isEn
+                ? "Illustrative anonymized cases based on common situations in São Paulo."
+                : CASES_FILE.anonymizationNotice}
+            </p>
 
             {filteredCases.length === 0 ? (
               <div className="card p-5 text-small text-ink">
-                Nenhum caso encontrado para “{query}”. Tente outra palavra ou toque em “Todos”.
+                {isEn
+                  ? `No cases found for “${query}”. Try another word or tap “All”.`
+                  : `Nenhum caso encontrado para “${query}”. Tente outra palavra ou toque em “Todos”.`}
               </div>
             ) : (
               <div className="space-y-3">
@@ -197,24 +212,26 @@ export function CommunityView() {
                             <span className="block font-semibold leading-snug">{study.title}</span>
                             <span className="mt-0.5 block text-meta text-ink-muted">{study.anonymizedPersona}</span>
                           </span>
-                          <StatusChip tone="lime">{CASE_STUDY_CATEGORY_LABELS_PTBR[study.category]}</StatusChip>
+                          <StatusChip tone="lime">
+                            {isEn ? CATEGORY_LABELS_EN[study.category] : CASE_STUDY_CATEGORY_LABELS_PTBR[study.category]}
+                          </StatusChip>
                         </span>
                         <span className="grid w-full grid-cols-3 gap-2 text-meta">
                           <span>
-                            <span className="block text-ink-muted">Leis</span>
+                            <span className="block text-ink-muted">{isEn ? "Laws" : "Leis"}</span>
                             <span className="block font-medium">{legislation.length}</span>
                           </span>
                           <span>
-                            <span className="block text-ink-muted">Guias oficiais</span>
+                            <span className="block text-ink-muted">{isEn ? "Official guides" : "Guias oficiais"}</span>
                             <span className="block font-medium">{guidance.length}</span>
                           </span>
                           <span>
-                            <span className="block text-ink-muted">Passos</span>
+                            <span className="block text-ink-muted">{isEn ? "Steps" : "Passos"}</span>
                             <span className="block font-medium">{study.nextSteps.length}</span>
                           </span>
                         </span>
                         <span className="flex w-full items-center justify-between border-t border-line-dark pt-3 text-small font-medium text-ink-muted">
-                          {open ? "Fechar caso" : "Ler o caso"}
+                          {open ? (isEn ? "Close case" : "Fechar caso") : isEn ? "Read case" : "Ler o caso"}
                           <ChevronDown aria-hidden className={`size-5 transition-transform ${open ? "rotate-180" : ""}`} />
                         </span>
                       </button>
@@ -226,7 +243,7 @@ export function CommunityView() {
                           <div className="rounded-[1.25rem] bg-panel p-4 text-snow">
                             <p className="inline-flex items-center gap-1.5 text-meta font-semibold uppercase tracking-wide text-lime">
                               <Lightbulb aria-hidden className="size-3.5" />
-                              Em palavras simples
+                              {isEn ? "In plain words" : "Em palavras simples"}
                             </p>
                             <p className="mt-1.5 text-fog">{study.plainLessonPtBr}</p>
                           </div>
@@ -298,7 +315,7 @@ export function CommunityView() {
             <div className="space-y-4">
               <button type="button" onClick={() => setOpenIssueId(null)} className="pill-btn">
                 <ChevronRight aria-hidden className="size-4 rotate-180" />
-                Todas as dúvidas
+                {isEn ? "All questions" : "Todas as dúvidas"}
               </button>
 
               <div className="card-paper space-y-1.5 p-5">
@@ -306,7 +323,7 @@ export function CommunityView() {
                 <p className="text-small text-ink-muted">{openIssue.descriptionPtBr}</p>
               </div>
 
-              <ListPanel id="comments-heading" title="Respostas" counter={openIssue.comments.length}>
+              <ListPanel id="comments-heading" title={isEn ? "Replies" : "Respostas"} counter={openIssue.comments.length}>
                 <ul className="space-y-2">
                   {openIssue.comments.map((comment) => {
                     const voted = community.helpfulIds.has(comment.id);
@@ -317,7 +334,9 @@ export function CommunityView() {
                             {comment.authorLabel.charAt(0)}
                           </span>
                           <span className="min-w-0 flex-1 truncate text-small font-medium text-snow">{comment.authorLabel}</span>
-                          {!comment.isSeed ? <span className="shrink-0 text-meta text-fog-dark">Neste celular</span> : null}
+                          {!comment.isSeed ? (
+                            <span className="shrink-0 text-meta text-fog-dark">{isEn ? "On this device" : "Neste celular"}</span>
+                          ) : null}
                         </div>
                         <p className="text-small text-fog">{comment.text}</p>
                         <button
@@ -329,7 +348,7 @@ export function CommunityView() {
                           }`}
                         >
                           <ThumbsUp aria-hidden className="size-3.5" />
-                          Útil · {comment.helpfulCount}
+                          {isEn ? "Helpful" : "Útil"} · {comment.helpfulCount}
                         </button>
                       </li>
                     );
@@ -338,14 +357,16 @@ export function CommunityView() {
               </ListPanel>
 
               <form onSubmit={(event) => handleSubmitComment(openIssue.id, event)} className="card space-y-3 p-4">
-                <h3 className="font-medium text-ink">Deixe uma dica</h3>
+                <h3 className="font-medium text-ink">{isEn ? "Share a tip" : "Deixe uma dica"}</h3>
                 <p className="text-meta text-ink-muted">
-                  Não publique CPF, telefone ou nome completo de ninguém. Fica salvo só neste celular (demonstração).
+                  {isEn
+                    ? "Do not post anyone's CPF, phone number, or full name. Saved only on this device (demo)."
+                    : "Não publique CPF, telefone ou nome completo de ninguém. Fica salvo só neste celular (demonstração)."}
                 </p>
 
                 <div className="flex items-center gap-2">
                   <label htmlFor="author-label" className="shrink-0 text-small text-ink-muted">
-                    Aparecer como
+                    {isEn ? "Post as" : "Aparecer como"}
                   </label>
                   <select
                     id="author-label"
@@ -362,7 +383,7 @@ export function CommunityView() {
                 </div>
 
                 <label htmlFor="comment-text" className="sr-only">
-                  Escreva uma dica ou relato
+                  {isEn ? "Write a tip or experience" : "Escreva uma dica ou relato"}
                 </label>
                 <textarea
                   id="comment-text"
@@ -373,7 +394,7 @@ export function CommunityView() {
                     setDraftText(event.target.value);
                     if (formError) setFormError(null);
                   }}
-                  placeholder="Escreva uma dica útil para vizinhos de Perus..."
+                  placeholder={isEn ? "Write a helpful tip for neighbors..." : "Escreva uma dica útil para vizinhos de Perus..."}
                   className="w-full rounded-[1.25rem] bg-paper p-3.5 text-ink placeholder:text-ink-muted"
                 />
                 <div className="flex items-center justify-between gap-3">
@@ -382,7 +403,7 @@ export function CommunityView() {
                   </span>
                   <button type="submit" className="btn-primary min-h-12 px-5">
                     <Send aria-hidden className="size-4" />
-                    Publicar
+                    {isEn ? "Post" : "Publicar"}
                   </button>
                 </div>
                 {formError ? (
@@ -393,9 +414,11 @@ export function CommunityView() {
               </form>
             </div>
           ) : (
-            <ListPanel id="issues-heading" title="Dúvidas comuns" counter={community.issues.length}>
+            <ListPanel id="issues-heading" title={isEn ? "Common questions" : "Dúvidas comuns"} counter={community.issues.length}>
               <p className="-mt-2 mb-2 text-meta text-fog-dark">
-                {totalComments} respostas de vizinhos · modo demonstração local
+                {isEn
+                  ? `${totalComments} neighbor replies · local demo mode`
+                  : `${totalComments} respostas de vizinhos · modo demonstração local`}
               </p>
               <ul className="space-y-1">
                 {community.issues.map((issue) => (
@@ -414,7 +437,8 @@ export function CommunityView() {
                       <span className="min-w-0 flex-1">
                         <span className="block text-small font-medium leading-snug text-snow">{issue.title}</span>
                         <span className="block text-meta text-fog-dark">
-                          {CASE_STUDY_CATEGORY_LABELS_PTBR[issue.category]} · {issue.comments.length} resposta(s)
+                          {isEn ? CATEGORY_LABELS_EN[issue.category] : CASE_STUDY_CATEGORY_LABELS_PTBR[issue.category]} ·{" "}
+                          {issue.comments.length} {isEn ? "reply(ies)" : "resposta(s)"}
                         </span>
                       </span>
                       <ChevronRight aria-hidden className="size-5 shrink-0 text-fog" />
@@ -458,7 +482,7 @@ export function CommunityView() {
                       ) : null}
                       {item.url ? (
                         <ExternalLink href={item.url} className="min-h-11 rounded-pill bg-paper px-4 text-small font-medium text-ink">
-                          Site oficial
+                          {isEn ? "Official site" : "Site oficial"}
                         </ExternalLink>
                       ) : null}
                     </div>
@@ -485,13 +509,13 @@ export function CommunityView() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-medium text-snow">{item.name}</p>
                       <StatusChip tone="neutral" dot={false}>
-                        Não é órgão jurídico
+                        {isEn ? "Not a legal body" : "Não é órgão jurídico"}
                       </StatusChip>
                     </div>
                     <p className="text-small text-fog">{item.descriptionPtBr}</p>
                     {item.url ? (
                       <ExternalLink href={item.url} className="min-h-11 text-small font-medium text-lime">
-                        Abrir página comunitária
+                        {isEn ? "Open community page" : "Abrir página comunitária"}
                       </ExternalLink>
                     ) : null}
                   </li>
@@ -502,7 +526,7 @@ export function CommunityView() {
         ) : null}
       </div>
 
-      <LegalFooter>{LEGAL_FOOTER_PTBR}</LegalFooter>
+      <LegalFooter>{isEn ? LEGAL_FOOTER_EN : LEGAL_FOOTER_PTBR}</LegalFooter>
     </div>
   );
 }

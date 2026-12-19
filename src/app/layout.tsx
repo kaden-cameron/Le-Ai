@@ -1,7 +1,6 @@
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import { Outfit } from "next/font/google";
-import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -72,9 +71,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           id="conteudo"
           className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col bg-graphite min-[30rem]:my-6 min-[30rem]:min-h-[calc(100dvh-3rem)] min-[30rem]:overflow-clip min-[30rem]:rounded-[2.75rem] min-[30rem]:shadow-[0_40px_80px_-30px_rgb(20_22_27/0.6)]"
         >
-          <Suspense fallback={null}>
-            <ClerkProvider>{children}</ClerkProvider>
-          </Suspense>
+          {children}
         </div>
       </body>
     </html>

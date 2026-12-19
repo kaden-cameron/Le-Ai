@@ -3,7 +3,6 @@
 import { lazy, Suspense, useCallback, useRef, useState } from "react";
 import { AlertCircle, ArrowRight, Camera, FileSearch, FlaskConical, Image as ImageIcon, Landmark, ShieldAlert, X } from "lucide-react";
 import { DEMO_SAMPLES, type DemoSampleId } from "@/data/demo_samples";
-import { AuthControl } from "@/components/AuthControl";
 import { BrandMark, IconCircle, ListPanel, ScreenHeader, StatStrip, Wordmark } from "@/components/ui";
 import { LEGAL_FOOTER_PTBR } from "@/types/analysis";
 
@@ -46,7 +45,7 @@ export function CaptureView({ onSelectFile, onSelectDemo, onSelectTestDocument, 
             <Wordmark className="text-2xl text-snow" />
           </div>
         }
-        actions={<AuthControl />}
+        actions={<span className="pill-btn">Grátis · Perus</span>}
         title="O que vamos ler hoje?"
         subtitle="Entenda seus direitos. Proteja seu lar."
       />

@@ -67,6 +67,17 @@ npm run dev                  # http://localhost:3000
 | `GEMINI_API_KEY` | Free key from [Google AI Studio](https://aistudio.google.com/apikey). Without it, the app runs in demo mode with the pre-written texts. |
 | `GEMINI_MODEL` | Defaults to `gemini-3.5-flash-lite`. `gemini-2.5-flash` is closed to new API keys. |
 | `NEXT_PUBLIC_USE_MOCK` | `true` forces demo mode (no Gemini calls). |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Optional [Clerk](https://dashboard.clerk.com) accounts. Without both, the app runs signed-out only (no auth UI, no BYOK). Temporary dev keys without an account: `npx clerk@latest init --accountless`. |
+| `BYOK_ENCRYPTION_KEY` | 32 random bytes in base64 that encrypt users' own Gemini keys. Generate with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. Changing it makes saved keys unreadable (users must save them again). |
+
+### Optional accounts and bring-your-own Gemini key
+
+Signing in is optional; signed-out residents keep the whole app. A signed-in user can save their own Gemini API key (Privacy tab, or "Minha chave Gemini" in the account menu) so their analyses do not spend the shared daily quota.
+
+- The key is checked with Google (a model-list call that spends no generation quota), encrypted with AES-256-GCM using `BYOK_ENCRYPTION_KEY`, and stored only in the user's Clerk `privateMetadata`. It is never stored in the browser, and `/api/byok` only ever returns a masked form (`AIza…1234`).
+- `/api/analyze-document` and `/api/speak` decrypt it in memory for the request and use it for every Gemini call. The response carries `meta.keySource: "user" | "server"` and the result screen shows "Usando sua chave".
+- If the user's key is over quota or rejected, the API returns `user_key_quota_exceeded` / `user_key_invalid` (or a notice when only Pass 2 failed). It never silently falls back to the shared server key. Only a Clerk outage during the key lookup falls back to the server key, so the public app never breaks.
+- Documents and analyses are never linked to the account.
 
 Try the API with one of the anonymized demo samples (`demo_music_contract`, `demo_store_card`, `demo_energy_solar`):
 
@@ -91,6 +102,9 @@ npm run build
 
 ```
 src/app/api/analyze-document/   the analysis endpoint (Pass 1 → deterministic middle → Pass 2)
+src/app/api/byok/               signed-in user's own Gemini key (status / save / test / delete)
+src/lib/byok.ts, byokCrypto.ts  key storage in Clerk privateMetadata, AES-256-GCM, per-request key choice
+src/proxy.ts                    optional Clerk session (no-op without Clerk keys; protects no route)
 src/lib/gemini.ts               the two Gemini passes, prompts, schemas, output sanitizer
 src/lib/plainOrientation.ts     guard for Pass 2 + pre-written verified explanations
 src/lib/riskEngine.ts           financial math and the 0–100 attention score

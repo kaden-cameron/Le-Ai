@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const byok = vi.hoisted(() => ({
+  resolved: { source: "server" } as { source: "server" } | { source: "user"; apiKey: string },
+}));
+vi.mock("@/lib/byok", () => ({ resolveGeminiKeyForRequest: async () => byok.resolved }));
+
 const { POST } = await import("@/app/api/speak/route");
 
 function jsonRequest(body: unknown): Request {
@@ -12,6 +17,7 @@ function jsonRequest(body: unknown): Request {
 
 describe("POST /api/speak", () => {
   afterEach(() => {
+    byok.resolved = { source: "server" };
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
@@ -57,5 +63,22 @@ describe("POST /api/speak", () => {
     const sent = JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body));
     expect(sent.contents[0].parts[0].text).toContain("Olá, tudo bem?");
     expect(sent.generationConfig.responseModalities).toEqual(["AUDIO"]);
+  });
+
+  it("speaks with the signed-in user's own key and never falls back to the server key", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "server-key");
+    vi.stubEnv("NEXT_PUBLIC_USE_MOCK", "false");
+    byok.resolved = { source: "user", apiKey: "AIza-user-key-0123456789-LMNO" };
+    const fetchMock = vi.fn(async () => new Response("", { status: 429 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await POST(jsonRequest({ text: "Olá", lang: "pt" }));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "voice_unavailable", keySource: "user" });
+    const keysUsed = (fetchMock.mock.calls as unknown as [string, RequestInit][]).map(
+      ([, init]) => (init.headers as Record<string, string>)["x-goog-api-key"],
+    );
+    expect(keysUsed.length).toBeGreaterThan(0);
+    expect(keysUsed.every((key) => key === "AIza-user-key-0123456789-LMNO")).toBe(true);
   });
 });

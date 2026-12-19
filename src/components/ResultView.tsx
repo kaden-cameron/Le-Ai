@@ -1,12 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ChevronRight, Info, Sigma, Trash2 } from "lucide-react";
+import { ChevronRight, Info, KeyRound, Sigma, Trash2 } from "lucide-react";
 import { AttentionGauge } from "@/components/AttentionGauge";
 import { AudioSummaryPlayer } from "@/components/AudioSummaryPlayer";
 import { ClauseReviewCard } from "@/components/ClauseReviewCard";
 import { NextStepsCard } from "@/components/NextStepsCard";
 import { RiskBreakdownModal } from "@/components/RiskBreakdownModal";
+import { AuthControl } from "@/components/AuthControl";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { SourcesSection } from "@/components/SourcesSection";
 import { LegalFooter, ListPanel, ScreenHeader, SegmentedTabs, StatStrip, StatusChip, type StatItem } from "@/components/ui";
@@ -110,6 +111,7 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
         actions={
           <>
             <LanguageToggle />
+            <AuthControl />
             <button
               type="button"
               onClick={onEraseNow}
@@ -123,6 +125,18 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
       />
 
       <StatStrip label={isEn ? "Summary in numbers" : "Resumo em números"} items={stats} />
+
+      {meta.keySource === "user" ? (
+        <div className="-mt-2 px-5">
+          <span
+            data-testid="key-source-badge"
+            className="inline-flex items-center gap-1.5 rounded-pill bg-panel px-3 py-1 text-meta font-medium text-snow"
+          >
+            <KeyRound aria-hidden className="size-3.5 text-lime" />
+            {isEn ? "Using your key" : "Usando sua chave"}
+          </span>
+        </div>
+      ) : null}
 
       <div className="space-y-3 px-5">
         {/* Attention score card (reference "Security status" gauge card) */}

@@ -1,3 +1,4 @@
+import { resolveGeminiKeyForRequest } from "@/lib/byok";
 import { getGeminiSettings, isGeminiEnabled } from "@/lib/gemini";
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -75,7 +76,12 @@ export async function POST(request: Request): Promise<Response> {
   }
   const isEn = record.lang === "en";
 
-  const settings = getGeminiSettings();
+  const serverSettings = getGeminiSettings();
+  const resolvedKey = serverSettings.mockMode ? ({ source: "server" } as const) : await resolveGeminiKeyForRequest();
+  if (resolvedKey.source === "user_unreadable") {
+    return Response.json({ error: "voice_unavailable", keySource: "user" }, { status: 503, headers: NO_STORE_HEADERS });
+  }
+  const settings = resolvedKey.source === "user" ? { ...serverSettings, apiKey: resolvedKey.apiKey } : serverSettings;
   if (!isGeminiEnabled(settings) || !settings.apiKey) {
     return Response.json({ error: "voice_unavailable" }, { status: 503, headers: NO_STORE_HEADERS });
   }
@@ -87,12 +93,16 @@ export async function POST(request: Request): Promise<Response> {
       if (pcm && pcm.length > 0) {
         return new Response(new Uint8Array(pcmToWav(pcm, SAMPLE_RATE)), {
           status: 200,
-          headers: { ...NO_STORE_HEADERS, "Content-Type": "audio/wav" },
+          headers: { ...NO_STORE_HEADERS, "Content-Type": "audio/wav", "X-Key-Source": resolvedKey.source },
         });
       }
     } catch {
-      console.warn(`[speak] tts_error model=${model}`);
+      console.warn(`[speak] tts_error model=${model} key=${resolvedKey.source}`);
     }
   }
-  return Response.json({ error: "voice_unavailable" }, { status: 503, headers: NO_STORE_HEADERS });
+  // A failing personal key is reported as such; the shared server key is never used in its place.
+  return Response.json(
+    { error: "voice_unavailable", ...(resolvedKey.source === "user" ? { keySource: "user" } : {}) },
+    { status: 503, headers: NO_STORE_HEADERS },
+  );
 }

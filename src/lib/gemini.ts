@@ -77,7 +77,7 @@ export function thinkingConfigFor(model: string): GenerateContentConfig["thinkin
   return { thinkingLevel: ThinkingLevel.LOW };
 }
 
-export type GeminiFailureReason = "quota" | "timeout" | "blocked" | "invalid_output" | "api_error";
+export type GeminiFailureReason = "quota" | "timeout" | "blocked" | "invalid_output" | "invalid_key" | "api_error";
 
 export class GeminiPassError extends Error {
   constructor(
@@ -94,6 +94,9 @@ function classifyError(pass: 1 | 2, error: unknown): GeminiPassError {
   if (error instanceof GeminiPassError) return error;
   if (error instanceof ApiError) {
     if (error.status === 429) return new GeminiPassError(pass, "quota", 429);
+    if (error.status === 401 || error.status === 403 || (error.status === 400 && /API_KEY|API key/i.test(error.message))) {
+      return new GeminiPassError(pass, "invalid_key", error.status);
+    }
     return new GeminiPassError(pass, "api_error", error.status);
   }
   const name = error instanceof Error ? error.name : "";

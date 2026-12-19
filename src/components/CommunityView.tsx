@@ -32,6 +32,7 @@ import {
   StatusChip,
   telHref,
 } from "@/components/ui";
+import { AuthControl } from "@/components/AuthControl";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { AUTHOR_LABELS, COMMENT_MAX_LENGTH, communityStore, type AuthorLabel } from "@/lib/communityStore";
 import { useLanguage } from "@/lib/languageStore";
@@ -111,7 +112,12 @@ export function CommunityView() {
     <div className="flex flex-1 flex-col gap-5 pb-nav animate-fade-in">
       <ScreenHeader
         leading={<StatusChip tone="dark">Perus · São Paulo</StatusChip>}
-        actions={<LanguageToggle />}
+        actions={
+          <>
+            <LanguageToggle />
+            <AuthControl />
+          </>
+        }
         title={isEn ? "Community" : "Comunidade"}
         subtitle={
           isEn

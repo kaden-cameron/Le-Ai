@@ -1,4 +1,5 @@
 import { DEMO_SAMPLES, getDemoSample, isDemoSampleId, type DemoSample } from "@/data/demo_samples";
+import { resolveGeminiKeyForRequest } from "@/lib/byok";
 import { fetchBcbCreditCardBenchmark, fetchCompanyByCnpj } from "@/lib/externalApis";
 import {
   extractDocumentWithGemini,
@@ -49,6 +50,7 @@ const NOTICES = {
   orientationAdjusted: "Alguns trechos da explicação da IA foram trocados por textos padrão verificados do Lê AÍ.",
   companyUnavailable: "Não foi possível consultar a Receita Federal agora. A empresa não entrou na pontuação.",
   bcbCached: "A taxa média do Banco Central usada é um valor de referência em cache, porque a consulta ao vivo não respondeu.",
+  userKeyFailed: "Sua chave Gemini não respondeu (limite atingido ou chave recusada), então usamos textos padrão verificados. A chave compartilhada do Lê AÍ não foi usada.",
 } as const;
 
 const NOTICES_EN: Record<keyof typeof NOTICES, string> = {
@@ -59,6 +61,7 @@ const NOTICES_EN: Record<keyof typeof NOTICES, string> = {
   orientationAdjusted: "Some parts of the AI explanation were replaced by Lê AÍ's verified standard texts.",
   companyUnavailable: "We could not check the Federal Revenue registry right now. The company was not included in the score.",
   bcbCached: "The Central Bank average rate used is a cached reference value, because the live lookup did not respond.",
+  userKeyFailed: "Your Gemini key did not respond (limit reached or key rejected), so we used Lê AÍ's verified standard texts. The shared Lê AÍ key was not used.",
 };
 
 /* ───────────────────────── Responses ───────────────────────── */
@@ -178,6 +181,23 @@ function logFailure(event: string, error: GeminiPassError): void {
   console.warn(`[analyze-document] ${event} reason=${error.reason}${error.status ? ` status=${error.status}` : ""}`);
 }
 
+const USER_KEY_INVALID_PT =
+  "Sua chave Gemini foi recusada pelo Google (inválida, revogada ou sem acesso). Atualize ou remova a chave em Privacidade para continuar.";
+
+/** With the user's own key, quota and rejections are reported as theirs: the shared server key is never used instead. */
+function userKeyErrorResponse(error: GeminiPassError): Response | null {
+  if (error.reason === "quota") {
+    return errorResponse(
+      429,
+      "user_key_quota_exceeded",
+      "Sua própria chave Gemini atingiu o limite, por isso a chave compartilhada não foi usada. Espere um pouco, confira sua cota no Google AI Studio ou remova sua chave em Privacidade para usar a chave compartilhada.",
+      { "Retry-After": "60" },
+    );
+  }
+  if (error.reason === "invalid_key") return errorResponse(403, "user_key_invalid", USER_KEY_INVALID_PT);
+  return null;
+}
+
 function pass1ErrorResponse(error: GeminiPassError): Response {
   switch (error.reason) {
     case "quota":
@@ -204,9 +224,18 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.ok) return parsed.response;
   const { input } = parsed;
 
-  const settings = getGeminiSettings();
+  const serverSettings = getGeminiSettings();
+  const resolvedKey = serverSettings.mockMode ? ({ source: "server" } as const) : await resolveGeminiKeyForRequest();
+  if (resolvedKey.source === "user_unreadable") {
+    return errorResponse(403, "user_key_invalid", USER_KEY_INVALID_PT);
+  }
+  const keySource = resolvedKey.source;
+  const settings = resolvedKey.source === "user" ? { ...serverSettings, apiKey: resolvedKey.apiKey } : serverSettings;
   const aiEnabled = isGeminiEnabled(settings);
   const noticeKeys: (keyof typeof NOTICES)[] = [];
+  const noteUserKeyFailure = (error: GeminiPassError) => {
+    if (keySource === "user" && (error.reason === "quota" || error.reason === "invalid_key")) noticeKeys.push("userKeyFailed");
+  };
 
   try {
     /* ── Pass 1: extraction ─────────────────────────────────────────── */
@@ -218,8 +247,8 @@ export async function POST(request: Request): Promise<Response> {
         extracted = await extractDocumentWithGemini({ kind: "image", base64: input.base64, mimeType: input.mimeType }, settings);
       } catch (error) {
         const failure = asPassError(1, error);
-        logFailure("pass1_failed", failure);
-        return pass1ErrorResponse(failure);
+        logFailure(`pass1_failed key=${keySource}`, failure);
+        return (keySource === "user" ? userKeyErrorResponse(failure) : null) ?? pass1ErrorResponse(failure);
       }
       meta = { mode: "ai", extraction: "gemini_vision", demoSampleId: null };
     } else if (input.kind === "image") {
@@ -233,7 +262,9 @@ export async function POST(request: Request): Promise<Response> {
         extracted = await extractDocumentWithGemini({ kind: "text", text: input.sample.documentText }, settings);
         if (extracted.extractedClauses.length === 0) throw new GeminiPassError(1, "invalid_output");
       } catch (error) {
-        logFailure("demo_pass1_fallback", asPassError(1, error));
+        const failure = asPassError(1, error);
+        logFailure(`demo_pass1_fallback key=${keySource}`, failure);
+        noteUserKeyFailure(failure);
         extracted = structuredClone(input.sample.extracted);
         meta.extraction = "demo_reference";
         noticeKeys.push("demoAiFallback");
@@ -291,7 +322,9 @@ export async function POST(request: Request): Promise<Response> {
         orientation = "gemini";
         if (aiAdjustedFields.length > 0) noticeKeys.push("orientationAdjusted");
       } catch (error) {
-        logFailure("pass2_fallback", asPassError(2, error));
+        const failure = asPassError(2, error);
+        logFailure(`pass2_fallback key=${keySource}`, failure);
+        if (!noticeKeys.includes("userKeyFailed")) noteUserKeyFailure(failure);
         plainSummary = buildDeterministicPlainSummary(verified, now);
         noticeKeys.push("orientationFallback");
       }
@@ -305,7 +338,9 @@ export async function POST(request: Request): Promise<Response> {
       ephemeralNotice: EPHEMERAL_NOTICE,
       ...verified,
       plainSummary,
-      meta: { ...meta, orientation, aiAdjustedFields, noticesPtBr: noticeKeys.map((key) => NOTICES[key]), noticesEn: noticeKeys.map((key) => NOTICES_EN[key]) },
+      meta: { ...meta, orientation, aiAdjustedFields, noticesPtBr: noticeKeys.map((key) => NOTICES[key]), noticesEn: noticeKeys.map((key) => NOTICES_EN[key]),
+        keySource: aiEnabled ? keySource : "server",
+      },
     };
     return Response.json(body, { status: 200, headers: NO_STORE_HEADERS });
   } catch (error) {

@@ -3,6 +3,7 @@
 import { lazy, Suspense, useCallback, useRef, useState } from "react";
 import { AlertCircle, ArrowRight, Camera, FileSearch, FlaskConical, Image as ImageIcon, Landmark, ShieldAlert, X } from "lucide-react";
 import { DEMO_SAMPLES, type DemoSampleId } from "@/data/demo_samples";
+import { AuthControl } from "@/components/AuthControl";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { BrandMark, IconCircle, ListPanel, ScreenHeader, Wordmark } from "@/components/ui";
 import { useLanguage } from "@/lib/languageStore";
@@ -75,7 +76,12 @@ export function CaptureView({ onSelectFile, onSelectDemo, onSelectTestDocument, 
             <Wordmark className="text-2xl text-snow" />
           </div>
         }
-        actions={<LanguageToggle />}
+        actions={
+          <>
+            <LanguageToggle />
+            <AuthControl />
+          </>
+        }
         title={isEn ? "What shall we read today?" : "O que vamos ler hoje?"}
         subtitle={isEn ? "Understand your rights. Protect your home." : "Entenda seus direitos. Proteja seu lar."}
       />

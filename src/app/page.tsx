@@ -30,6 +30,10 @@ const ERROR_MESSAGES_EN: Record<AnalyzeErrorCode | ImageCompressionErrorCode, st
   ai_quota_exceeded: "The free AI reading limit was reached. Try again in 1 minute or test an anonymous example.",
   ai_timeout: "Reading the document took too long. Try again with a sharper photo.",
   ai_unreadable_document: "We could not read this document. Try a sharper photo with good light and the whole page visible.",
+  user_key_quota_exceeded:
+    "Your own Gemini API key reached its limit, so the shared key was not used. Wait a little, check your quota in Google AI Studio, or remove your key in Privacy to use the shared key.",
+  user_key_invalid:
+    "Your own Gemini API key was rejected by Google (invalid, revoked or without access). Update or remove it in Privacy to keep using Lê AÍ.",
   internal_error: "AI reading is unavailable right now. Try again in a moment or test an anonymous example.",
   not_an_image: "This file does not look like a photo. Send a JPG, PNG, WEBP or HEIC image.",
   unreadable: "We could not open this photo on your phone. Try taking it again.",

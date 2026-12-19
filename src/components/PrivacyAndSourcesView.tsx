@@ -3,6 +3,9 @@
 import { useState, useSyncExternalStore } from "react";
 import { Building2, Check, ChevronDown, Landmark, MessageSquareWarning, Percent, Scale, ShieldAlert, Sparkles, Trash2 } from "lucide-react";
 import legalRulesData from "@/data/legal_rules.json";
+import { useAuthAvailable } from "@/components/AuthAvailability";
+import { AuthControl } from "@/components/AuthControl";
+import { ByokPanel } from "@/components/ByokPanel";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { IconCircle, LegalFooter, ListPanel, ScreenHeader, StatStrip, StatusChip } from "@/components/ui";
 import { communityStore } from "@/lib/communityStore";
@@ -30,6 +33,14 @@ const LIFECYCLE_QA = [
   {
     q: "Como posso apagar?",
     a: "Toque em “Apagar” no topo do resultado, feche a aba do navegador, ou use o botão abaixo para limpar também os dados locais deste celular.",
+  },
+  {
+    q: "Preciso criar conta?",
+    a: "Não. A conta é opcional: sem entrar, você usa o app inteiro. A conta (feita pelo serviço Clerk) serve só para guardar sua própria chave da API Gemini. Seus documentos e análises nunca ficam ligados à conta.",
+  },
+  {
+    q: "Como minha chave Gemini é guardada?",
+    a: "Criptografada (AES-256-GCM) com um segredo que só o servidor conhece, nos dados privados da sua conta no Clerk. Nunca fica no celular e o navegador só vê o começo e o fim dela. Ela é usada só nas suas análises e na leitura em voz alta. Se sua chave falhar, avisamos você em vez de usar a chave compartilhada. Você pode apagá-la a qualquer momento.",
   },
 ] as const;
 
@@ -95,6 +106,14 @@ const LIFECYCLE_QA_EN = [
     q: "How can I erase it?",
     a: "Tap “Erase” at the top of the result, close the browser tab, or use the button below to also clear local data on this device.",
   },
+  {
+    q: "Do I need an account?",
+    a: "No. Accounts are optional: you can use the whole app without signing in. An account (run by the Clerk service) only stores your own Gemini API key. Your documents and analyses are never linked to the account.",
+  },
+  {
+    q: "How is my Gemini key stored?",
+    a: "Encrypted (AES-256-GCM) with a secret only the server knows, in your Clerk account's private data. It never stays on the phone and the browser only sees its first and last characters. It is used only for your analyses and read-aloud. If your key fails, we tell you instead of using the shared key. You can delete it at any time.",
+  },
 ] as const;
 
 const DATA_SOURCES_EN = [
@@ -151,6 +170,7 @@ interface PrivacyAndSourcesViewProps {
 
 export function PrivacyAndSourcesView({ onEraseLocalData }: PrivacyAndSourcesViewProps) {
   const { isEn } = useLanguage();
+  const authAvailable = useAuthAvailable();
   const [alsoResetDisclaimer, setAlsoResetDisclaimer] = useState(false);
   const community = useSyncExternalStore(
     communityStore.subscribe,
@@ -168,7 +188,12 @@ export function PrivacyAndSourcesView({ onEraseLocalData }: PrivacyAndSourcesVie
     <div className="flex flex-1 flex-col gap-5 pb-nav animate-fade-in">
       <ScreenHeader
         leading={<StatusChip tone="dark">{isEn ? "Your data protected" : "Seus dados protegidos"}</StatusChip>}
-        actions={<LanguageToggle />}
+        actions={
+          <>
+            <LanguageToggle />
+            <AuthControl />
+          </>
+        }
         title={isEn ? "Privacy" : "Privacidade"}
         subtitle={
           isEn
@@ -211,6 +236,8 @@ export function PrivacyAndSourcesView({ onEraseLocalData }: PrivacyAndSourcesVie
             ))}
           </div>
         </section>
+
+        {authAvailable ? <ByokPanel /> : null}
 
         <section aria-labelledby="clear-heading" className="card-paper space-y-4 p-5">
           <div className="flex items-start gap-3.5">
@@ -266,7 +293,7 @@ export function PrivacyAndSourcesView({ onEraseLocalData }: PrivacyAndSourcesVie
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
                     <p className="min-w-0 text-small font-medium text-snow">{name}</p>
-                    <span className="shrink-0 text-meta text-fog-dark">{mode}</span>
+                    <span className="max-w-[45%] text-right text-meta text-fog-dark">{mode}</span>
                   </div>
                   <p className="text-meta text-fog-dark">{detail}</p>
                 </div>

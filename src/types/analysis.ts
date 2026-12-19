@@ -211,6 +211,8 @@ export interface PipelineMeta {
   noticesPtBr: string[];
   /** The same notices in English, same order. */
   noticesEn?: string[];
+  /** Whose Gemini key paid for this analysis: the signed-in user's own key or the shared server key. */
+  keySource?: "user" | "server";
 }
 
 export interface AnalyzeDocumentResponse extends AnalysisResponse {
@@ -227,6 +229,8 @@ export type AnalyzeErrorCode =
   | "ai_quota_exceeded"
   | "ai_timeout"
   | "ai_unreadable_document"
+  | "user_key_quota_exceeded"
+  | "user_key_invalid"
   | "internal_error";
 
 export interface AnalyzeDocumentError {

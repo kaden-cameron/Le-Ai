@@ -70,7 +70,12 @@ You are building **Lê AÍ**, a free ($0), mobile-first web application for resi
   GEMINI_API_KEY=your_google_ai_studio_free_key
   GEMINI_MODEL=gemini-2.5-flash
   NEXT_PUBLIC_USE_MOCK=false
+  # Optional accounts + bring-your-own-key (the app must work fully without them)
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
+  CLERK_SECRET_KEY=
+  BYOK_ENCRYPTION_KEY=   # 32 random bytes, base64
   ```
+- **Optional accounts (Clerk) and bring-your-own Gemini key:** sign-in is never required. A signed-in user may store their own Gemini API key, encrypted (AES-256-GCM) in Clerk `privateMetadata` only; the browser only sees a masked form. When present it is used for all Gemini calls of that user's requests (`meta.keySource: "user"`); if it fails, the user is told, and the shared key is not used instead. Documents and analyses are never linked to accounts.
 - **Visual Design Direction (Phase 4 UI):**
   - The UI follows the reference design supplied by the project owner (soft graphite and grey surfaces, light grey and white cards, a charcoal list panel, round icon buttons, pill-shaped status chips, and a semicircle gauge for the attention score). The pitch-deck palette is **not** required.
   - Colors are chosen by the implementation for legibility and contrast (WCAG AA for body text), not fixed by this spec.

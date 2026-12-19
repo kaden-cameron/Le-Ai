@@ -343,7 +343,13 @@ export function computeDeterministicRisk({
     );
   }
 
-  if (consumerComplaints && consumerComplaints.resolutionRatePct < LOW_RESOLUTION_THRESHOLD_PCT) {
+  // Only official data may change the score; illustrative example figures never do.
+  if (
+    consumerComplaints &&
+    consumerComplaints.dataKind === "official" &&
+    consumerComplaints.resolutionRatePct !== null &&
+    consumerComplaints.resolutionRatePct < LOW_RESOLUTION_THRESHOLD_PCT
+  ) {
     add(
       "low_complaint_resolution",
       `Índice de solução de ${formatPct(consumerComplaints.resolutionRatePct)} (${consumerComplaints.snapshotPeriod}). Isso indica atendimento, não ilegalidade.`,

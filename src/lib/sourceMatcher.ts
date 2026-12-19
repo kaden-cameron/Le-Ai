@@ -1,8 +1,9 @@
 import legalRulesData from "@/data/legal_rules.json";
 import complaintsData from "@/data/complaints.json";
+import bcbComplaintsData from "@/data/bcb_complaints.json";
 import type {
+  BcbComplaintsFile,
   BrasilApiCompany,
-  ComplaintSnapshotEntry,
   ComplaintStats,
   ComplaintsSnapshotFile,
   DocumentType,
@@ -23,6 +24,7 @@ import { normalizeCnpj } from "@/lib/externalApis";
 
 const legalRules: readonly LegalRuleEntry[] = (legalRulesData as LegalRulesFile).rules;
 const complaintsSnapshot = complaintsData as ComplaintsSnapshotFile;
+const bcbComplaints = bcbComplaintsData as BcbComplaintsFile;
 
 /** Fallback sources when nothing was flagged, so the user still gets a starting point. */
 const GENERIC_RULE_IDS = ["cdc_art_46_47", "procon_sp_guide"] as const;
@@ -157,7 +159,12 @@ export function matchLegalSources(
 
 /* ───────────────────────── Consumer complaints ───────────────────────── */
 
-function scoreComplaintEntry(entry: ComplaintSnapshotEntry, haystacks: string[], cnpjRoot: string | null): number {
+interface MatchableEntry {
+  matchTokens: string[];
+  cnpjRoot?: string;
+}
+
+function scoreComplaintEntry(entry: MatchableEntry, haystacks: string[], cnpjRoot: string | null): number {
   if (cnpjRoot && entry.cnpjRoot === cnpjRoot) return 100;
 
   let best = 0;
@@ -176,9 +183,50 @@ function scoreComplaintEntry(entry: ComplaintSnapshotEntry, haystacks: string[],
   return best;
 }
 
+/** Every company we can show complaint data for. Official (Banco Central) entries come first and win ties. */
+const COMPLAINT_CANDIDATES: ReadonlyArray<{ entry: MatchableEntry; toStats: () => ComplaintStats }> = [
+  ...bcbComplaints.entries.map((entry) => ({
+    entry,
+    toStats: (): ComplaintStats => ({
+      companyMatched: entry.companyName,
+      dataKind: "official",
+      sourceName: bcbComplaints.sourceName,
+      sourceUrl: bcbComplaints.sourceUrl,
+      snapshotPeriod: bcbComplaints.snapshotPeriod,
+      totalComplaints: entry.totalComplaintsAnswered,
+      resolutionRatePct: null,
+      avgResponseDays: null,
+      satisfactionScoreOutOf5: null,
+      validComplaints: entry.validComplaints,
+      complaintIndexPerMillionClients: entry.complaintIndexPerMillionClients,
+      totalClients: entry.totalClients,
+      legalDisclaimer: COMPLAINTS_DISCLAIMER_PTBR,
+    }),
+  })),
+  ...complaintsSnapshot.entries.map((entry) => ({
+    entry,
+    toStats: (): ComplaintStats => ({
+      companyMatched: entry.companyName,
+      dataKind: "illustrative",
+      sourceName: complaintsSnapshot.sourceName,
+      sourceUrl: complaintsSnapshot.sourceUrl,
+      snapshotPeriod: complaintsSnapshot.snapshotPeriod,
+      totalComplaints: entry.totalComplaints,
+      resolutionRatePct: entry.resolutionRatePct,
+      avgResponseDays: entry.avgResponseDays,
+      satisfactionScoreOutOf5: entry.satisfactionScoreOutOf5,
+      validComplaints: null,
+      complaintIndexPerMillionClients: null,
+      totalClients: null,
+      legalDisclaimer: COMPLAINTS_DISCLAIMER_PTBR,
+    }),
+  })),
+];
+
 /**
- * Fuzzy lowercase match of a company against the local complaints snapshot:
- * exact CNPJ root first, then curated multi-word tokens, then whole-word tokens.
+ * Fuzzy lowercase match of a company against the complaint data (Banco Central
+ * ranking first, then the illustrative snapshot): exact CNPJ root first, then
+ * curated multi-word tokens, then whole-word tokens.
  * Generic words ("financeira", "cartão", "banco") never match on their own.
  */
 export function matchComplaints(
@@ -200,28 +248,18 @@ export function matchComplaints(
 
   if (haystacks.length === 0 && !cnpjRoot) return null;
 
-  let bestEntry: ComplaintSnapshotEntry | null = null;
+  let best: (typeof COMPLAINT_CANDIDATES)[number] | null = null;
   let bestScore = 0;
-  for (const entry of complaintsSnapshot.entries) {
-    const score = scoreComplaintEntry(entry, haystacks, cnpjRoot);
+  for (const candidate of COMPLAINT_CANDIDATES) {
+    const score = scoreComplaintEntry(candidate.entry, haystacks, cnpjRoot);
     if (score > bestScore) {
       bestScore = score;
-      bestEntry = entry;
+      best = candidate;
     }
   }
 
-  if (!bestEntry || bestScore < COMPLAINT_MATCH_THRESHOLD) return null;
-
-  return {
-    companyMatched: bestEntry.companyName,
-    sourceName: complaintsSnapshot.sourceName,
-    snapshotPeriod: complaintsSnapshot.snapshotPeriod,
-    totalComplaints: bestEntry.totalComplaints,
-    resolutionRatePct: bestEntry.resolutionRatePct,
-    avgResponseDays: bestEntry.avgResponseDays,
-    satisfactionScoreOutOf5: bestEntry.satisfactionScoreOutOf5,
-    legalDisclaimer: COMPLAINTS_DISCLAIMER_PTBR,
-  };
+  if (!best || bestScore < COMPLAINT_MATCH_THRESHOLD) return null;
+  return best.toStats();
 }
 
 /* ───────────────────────── Entry point ───────────────────────── */
@@ -237,6 +275,16 @@ export function matchSourcesAndComplaints(
     consumerComplaints: matchComplaints(extracted.companyName, extracted.cnpj, companyCheck),
   };
 }
+
+export const BCB_COMPLAINTS_META = {
+  sourceName: bcbComplaints.sourceName,
+  sourceUrl: bcbComplaints.sourceUrl,
+  downloadUrl: bcbComplaints.downloadUrl,
+  snapshotPeriod: bcbComplaints.snapshotPeriod,
+  periodEndDate: bcbComplaints.periodEndDate,
+  dataQuality: bcbComplaints.dataQuality,
+  methodologyNote: bcbComplaints.methodologyNote,
+} as const;
 
 export const COMPLAINTS_SNAPSHOT_META = {
   sourceName: complaintsSnapshot.sourceName,

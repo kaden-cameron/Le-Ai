@@ -14,15 +14,20 @@ import { makeCompany, makeDoc } from "./helpers";
 
 const BCB: BcbBenchmark = { seriesCode: "25477", monthlyAvgRatePct: 14.5, referenceDate: "2026-10-01", dataSource: "live_bcb_sgs" };
 
-function complaints(resolutionRatePct: number): ComplaintStats {
+function complaints(resolutionRatePct: number, dataKind: ComplaintStats["dataKind"] = "official"): ComplaintStats {
   return {
     companyMatched: "Empresa X",
+    dataKind,
     sourceName: "Consumidor.gov.br (Dados Abertos)",
+    sourceUrl: "https://www.consumidor.gov.br/pages/dadosabertos/externo/",
     snapshotPeriod: "Dados Abertos Consumidor.gov.br (2024)",
     totalComplaints: 100,
     resolutionRatePct,
     avgResponseDays: 7,
     satisfactionScoreOutOf5: 3,
+    validComplaints: null,
+    complaintIndexPerMillionClients: null,
+    totalClients: null,
     legalDisclaimer: COMPLAINTS_DISCLAIMER_PTBR,
   };
 }
@@ -157,6 +162,11 @@ describe("computeDeterministicRisk", () => {
     const base = { extracted: makeDoc(), companyCheck: null, bcbBenchmark: BCB };
     expect(computeDeterministicRisk({ ...base, consumerComplaints: complaints(66.4) }).score).toBe(15);
     expect(computeDeterministicRisk({ ...base, consumerComplaints: complaints(70) }).score).toBe(0);
+  });
+
+  it("never lets illustrative complaint figures change the score", () => {
+    const base = { extracted: makeDoc(), companyCheck: null, bcbBenchmark: BCB };
+    expect(computeDeterministicRisk({ ...base, consumerComplaints: complaints(10, "illustrative") }).score).toBe(0);
   });
 
   it("caps the score at 100 while keeping every factor visible", () => {

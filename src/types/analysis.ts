@@ -68,14 +68,27 @@ export interface BcbBenchmark {
   dataSource: "live_bcb_sgs" | "cached_fallback";
 }
 
+/**
+ * "official": real figures extracted from a government source (Banco Central ranking).
+ * "illustrative": made-up example figures. Must be labelled as such in the UI and never affect the risk score.
+ */
+export type ComplaintDataKind = "official" | "illustrative";
+
 export interface ComplaintStats {
   companyMatched: string;
-  sourceName: string;           // "Consumidor.gov.br (Dados Abertos)"
-  snapshotPeriod: string;       // e.g., "2024–2025 (Snapshot local)"
-  totalComplaints: number;
-  resolutionRatePct: number;
-  avgResponseDays: number;
-  satisfactionScoreOutOf5: number;
+  dataKind: ComplaintDataKind;
+  sourceName: string;           // e.g. "Banco Central do Brasil — Ranking de Reclamações"
+  sourceUrl: string;
+  snapshotPeriod: string;       // e.g. "Ranking de Reclamações do Banco Central (3º trimestre de 2026)"
+  totalComplaints: number;      // complaints received/answered in the period
+  /** Consumidor.gov.br-style metrics (illustrative snapshot only; null for Banco Central data). */
+  resolutionRatePct: number | null;
+  avgResponseDays: number | null;
+  satisfactionScoreOutOf5: number | null;
+  /** Banco Central-style metrics (null for the illustrative snapshot). */
+  validComplaints: number | null;                  // "reclamações procedentes"
+  complaintIndexPerMillionClients: number | null;  // BCB publishes it only for some institutions
+  totalClients: number | null;
   legalDisclaimer: string;      // Mandatory note: complaints do not prove illegality
 }
 
@@ -339,10 +352,37 @@ export interface ComplaintsSnapshotFile {
   sourceUrl: string;
   snapshotPeriod: string;
   snapshotDate: string;
-  dataQuality: "approximate" | "official_extract";
+  dataQuality: "illustrative";
   methodologyNote: string;
   legalDisclaimer: string;
   entries: ComplaintSnapshotEntry[];
+}
+
+/** One institution from the Banco Central complaint ranking (src/data/bcb_complaints.json). */
+export interface BcbComplaintEntry {
+  companyName: string;
+  /** Exact institution name as published by the Banco Central. */
+  bcbInstitutionName: string;
+  /** Lowercase, accent-free tokens. Multi-word tokens match as substrings; single words match whole words. */
+  matchTokens: string[];
+  cnpjRoot?: string;
+  segment: string;
+  totalComplaintsAnswered: number;
+  validComplaints: number;
+  complaintIndexPerMillionClients: number | null;
+  totalClients: number;
+}
+
+export interface BcbComplaintsFile {
+  sourceName: string;
+  sourceUrl: string;
+  downloadUrl: string;
+  snapshotPeriod: string;
+  periodEndDate: string;
+  dataQuality: "official_extract";
+  methodologyNote: string;
+  legalDisclaimer: string;
+  entries: BcbComplaintEntry[];
 }
 
 export type CaseStudyCategory = "moradia_energia" | "contratos" | "cartoes_credito";

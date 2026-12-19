@@ -26,10 +26,10 @@ describe("matchComplaints", () => {
     ["Enel", "Enel Distribuição São Paulo"],
     ["Sabesp", "Sabesp — Companhia de Saneamento Básico do Estado de São Paulo"],
     ["Lojas Renner S.A.", "Realize Crédito (Cartão Renner)"],
-    ["C&A Modas Ltda", "Bradescard (Cartões de loja C&A / Casas Bahia)"],
+    ["C&A Modas Ltda", "Bradesco (inclui Bradescard, cartão C&A)"],
     ["Itaú Unibanco S.A.", "Itaú Unibanco"],
     ["TIM S.A.", "TIM"],
-    ["Banco Pan S.A.", "Banco Pan"],
+    ["Banco Pan S.A.", "Banco Pan (BTG Pactual)"],
     ["Caixa Econômica Federal", "Caixa Econômica Federal"],
   ])("matches %s", (name, expected) => {
     expect(matchComplaints(name, null)?.companyMatched).toBe(expected);
@@ -160,5 +160,36 @@ describe("demo documents end-to-end (offline)", () => {
       expect.arrayContaining(["aneel_ren_1000_corte", "aneel_ren_1000_solar", "aneel_ren_1000_toi", "aneel_ouvidoria_guide"]),
     );
     expect(sources.consumerComplaints?.companyMatched).toBe("Enel Distribuição São Paulo");
+    expect(sources.consumerComplaints?.dataKind).toBe("illustrative");
+  });
+});
+
+describe("Banco Central complaint ranking", () => {
+  it("matches a store card by the store's name and returns official figures", () => {
+    const stats = matchComplaints("Cartão Pernambucanas", null);
+    expect(stats?.companyMatched).toBe("Pefisa (Cartão Pernambucanas)");
+    expect(stats?.dataKind).toBe("official");
+    expect(stats?.totalComplaints).toBe(930);
+    expect(stats?.validComplaints).toBe(160);
+    expect(stats?.complaintIndexPerMillionClients).toBe(77.48);
+    expect(stats?.resolutionRatePct).toBeNull();
+    expect(stats?.sourceName).toMatch(/Banco Central/);
+  });
+
+  it("matches banks by name", () => {
+    expect(matchComplaints("NU PAGAMENTOS S.A.", null)?.companyMatched).toBe("Nubank (Nu Pagamentos)");
+    expect(matchComplaints("Lojas Renner S.A.", null)?.companyMatched).toBe("Realize Crédito (Cartão Renner)");
+    expect(matchComplaints("Banco Bradesco Cartões", null)?.dataKind).toBe("official");
+  });
+
+  it("keeps the institution's own name when the BCB does not publish an index", () => {
+    const stats = matchComplaints("Cartão Riachuelo", null);
+    expect(stats?.complaintIndexPerMillionClients).toBeNull();
+    expect(stats?.totalComplaints).toBe(1232);
+  });
+
+  it("does not match generic financial words", () => {
+    expect(matchComplaints("Financeira Exemplo S.A. (fictícia)", null)).toBeNull();
+    expect(matchComplaints("Banco", null)).toBeNull();
   });
 });

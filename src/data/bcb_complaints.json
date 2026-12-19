@@ -1,0 +1,426 @@
+{
+  "sourceName": "Banco Central do Brasil — Ranking de Reclamações",
+  "sourceUrl": "https://dadosabertos.bcb.gov.br/dataset/ranking-de-instituicoes-por-indice-de-reclamacoes",
+  "downloadUrl": "https://www3.bcb.gov.br/rdrweb/rest/ext/ranking/arquivo?ano=2026&periodicidade=TRIMESTRAL&periodo=3&tipo=Bancos+e+financeiras",
+  "snapshotPeriod": "Ranking de Reclamações do Banco Central (3º trimestre de 2026)",
+  "periodEndDate": "2026-09-30",
+  "dataQuality": "official_extract",
+  "methodologyNote": "Extraído sem alterações do Ranking de Reclamações do Banco Central (3º trimestre de 2026). 'Reclamações procedentes' são as que o Banco Central considerou fundamentadas. O índice é o número de reclamações procedentes por 1 milhão de clientes; o Banco Central só publica o índice para parte das instituições.",
+  "legalDisclaimer": "Reclamações indicam o histórico de atendimento de uma empresa, mas não provam que uma cláusula ou cobrança seja ilegal.",
+  "entries": [
+    {
+      "companyName": "Nubank (Nu Pagamentos)",
+      "bcbInstitutionName": "NU PAGAMENTOS (conglomerado)",
+      "matchTokens": [
+        "nubank",
+        "nu pagamentos",
+        "nu financeira"
+      ],
+      "segment": "Banco digital / Cartão de crédito",
+      "totalComplaintsAnswered": 29782,
+      "validComplaints": 85,
+      "complaintIndexPerMillionClients": 10.68,
+      "totalClients": 119583925
+    },
+    {
+      "companyName": "Itaú Unibanco",
+      "bcbInstitutionName": "ITAU (conglomerado)",
+      "matchTokens": [
+        "itau",
+        "itau unibanco",
+        "itaucard"
+      ],
+      "segment": "Banco / Cartão de crédito",
+      "totalComplaintsAnswered": 29086,
+      "validComplaints": 307,
+      "complaintIndexPerMillionClients": 43.2,
+      "totalClients": 98429795
+    },
+    {
+      "companyName": "Bradesco (inclui Bradescard, cartão C&A)",
+      "bcbInstitutionName": "BRADESCO (conglomerado)",
+      "matchTokens": [
+        "bradesco",
+        "banco bradesco",
+        "bradescard",
+        "c&a"
+      ],
+      "segment": "Banco / Cartão de crédito",
+      "totalComplaintsAnswered": 38377,
+      "validComplaints": 396,
+      "complaintIndexPerMillionClients": 57.23,
+      "totalClients": 110653421
+    },
+    {
+      "companyName": "Santander",
+      "bcbInstitutionName": "SANTANDER (conglomerado)",
+      "matchTokens": [
+        "santander",
+        "banco santander"
+      ],
+      "segment": "Banco / Cartão de crédito",
+      "totalComplaintsAnswered": 24189,
+      "validComplaints": 145,
+      "complaintIndexPerMillionClients": 29.75,
+      "totalClients": 72919598
+    },
+    {
+      "companyName": "Caixa Econômica Federal",
+      "bcbInstitutionName": "CAIXA ECONÔMICA FEDERAL (conglomerado)",
+      "matchTokens": [
+        "caixa economica",
+        "caixa economica federal"
+      ],
+      "segment": "Banco público / Habitação",
+      "totalComplaintsAnswered": 24095,
+      "validComplaints": 99,
+      "complaintIndexPerMillionClients": 17.15,
+      "totalClients": 160906922
+    },
+    {
+      "companyName": "Banco do Brasil",
+      "bcbInstitutionName": "BB (conglomerado)",
+      "matchTokens": [
+        "banco do brasil"
+      ],
+      "segment": "Banco público / Cartão de crédito",
+      "totalComplaintsAnswered": 24759,
+      "validComplaints": 100,
+      "complaintIndexPerMillionClients": 29.94,
+      "totalClients": 85075920
+    },
+    {
+      "companyName": "Realize Crédito (Cartão Renner)",
+      "bcbInstitutionName": "REALIZE SCFI (conglomerado)",
+      "matchTokens": [
+        "realize",
+        "realize credito",
+        "renner"
+      ],
+      "segment": "Cartão de loja / Financeira",
+      "totalComplaintsAnswered": 1128,
+      "validComplaints": 56,
+      "complaintIndexPerMillionClients": 20.57,
+      "totalClients": 6464897
+    },
+    {
+      "companyName": "Midway Financeira (Cartão Riachuelo)",
+      "bcbInstitutionName": "MIDWAY S.A. - SCFI (conglomerado)",
+      "matchTokens": [
+        "midway",
+        "riachuelo"
+      ],
+      "segment": "Cartão de loja / Financeira",
+      "totalComplaintsAnswered": 1232,
+      "validComplaints": 18,
+      "complaintIndexPerMillionClients": null,
+      "totalClients": 9967067
+    },
+    {
+      "companyName": "Pefisa (Cartão Pernambucanas)",
+      "bcbInstitutionName": "PEFISA S.A. (conglomerado)",
+      "matchTokens": [
+        "pefisa",
+        "pernambucanas"
+      ],
+      "segment": "Cartão de loja / Financeira",
+      "totalComplaintsAnswered": 930,
+      "validComplaints": 160,
+      "complaintIndexPerMillionClients": 77.48,
+      "totalClients": 4849735
+    },
+    {
+      "companyName": "Banco CSF (Cartão Carrefour)",
+      "bcbInstitutionName": "BCO CSF S.A. (conglomerado)",
+      "matchTokens": [
+        "carrefour",
+        "banco csf",
+        "bco csf",
+        "atacadao"
+      ],
+      "segment": "Cartão de loja / Financeira",
+      "totalComplaintsAnswered": 1860,
+      "validComplaints": 66,
+      "complaintIndexPerMillionClients": 20.31,
+      "totalClients": 9923417
+    },
+    {
+      "companyName": "Casas Bahia Pay",
+      "bcbInstitutionName": "CASAS BAHIA PAY IP (conglomerado)",
+      "matchTokens": [
+        "casas bahia",
+        "casas bahia pay"
+      ],
+      "segment": "Cartão de loja / Pagamentos",
+      "totalComplaintsAnswered": 183,
+      "validComplaints": 25,
+      "complaintIndexPerMillionClients": null,
+      "totalClients": 5358410
+    },
+    {
+      "companyName": "MagaluPay",
+      "bcbInstitutionName": "MAGALUPAY IP (conglomerado)",
+      "matchTokens": [
+        "magalupay"
+      ],
+      "segment": "Conta digital de varejo",
+      "totalComplaintsAnswered": 143,
+      "validComplaints": 19,
+      "complaintIndexPerMillionClients": null,
+      "totalClients": 3938554
+    },
+    {
+      "companyName": "Quero-Quero Verdecard",
+      "bcbInstitutionName": "QUERO-QUERO VERDECARD IP (conglomerado)",
+      "matchTokens": [
+        "verdecard",
+        "quero quero"
+      ],
+      "segment": "Cartão de loja / Pagamentos",
+      "totalComplaintsAnswered": 67,
+      "validComplaints": 3,
+      "complaintIndexPerMillionClients": null,
+      "totalClients": 743210
+    },
+    {
+      "companyName": "Crefisa",
+      "bcbInstitutionName": "CREFISA S.A. CFI (conglomerado)",
+      "matchTokens": [
+        "crefisa"
+      ],
+      "segment": "Empréstimo pessoal / Financeira",
+      "totalComplaintsAnswered": 2430,
+      "validComplaints": 189,
+      "complaintIndexPerMillionClients": 64.61,
+      "totalClients": 8264414
+    },
+    {
+      "companyName": "Banco Pan (BTG Pactual)",
+      "bcbInstitutionName": "BTG PACTUAL/BANCO PAN (conglomerado)",
+      "matchTokens": [
+        "banco pan",
+        "pan s.a",
+        "btg pactual"
+      ],
+      "segment": "Banco / Crédito consignado",
+      "totalComplaintsAnswered": 8775,
+      "validComplaints": 245,
+      "complaintIndexPerMillionClients": 40.6,
+      "totalClients": 27766130
+    },
+    {
+      "companyName": "Banco BMG",
+      "bcbInstitutionName": "BMG (conglomerado)",
+      "matchTokens": [
+        "banco bmg",
+        "bmg"
+      ],
+      "segment": "Banco / Crédito consignado",
+      "totalComplaintsAnswered": 4808,
+      "validComplaints": 144,
+      "complaintIndexPerMillionClients": 82.84,
+      "totalClients": 9153764
+    },
+    {
+      "companyName": "Agibank",
+      "bcbInstitutionName": "AGIBANK (conglomerado)",
+      "matchTokens": [
+        "agibank"
+      ],
+      "segment": "Banco / Crédito consignado",
+      "totalComplaintsAnswered": 3892,
+      "validComplaints": 173,
+      "complaintIndexPerMillionClients": 108.74,
+      "totalClients": 8668294
+    },
+    {
+      "companyName": "Facta Financeira",
+      "bcbInstitutionName": "FACTA S.A. CFI (conglomerado)",
+      "matchTokens": [
+        "facta financeira",
+        "facta s.a"
+      ],
+      "segment": "Crédito consignado / Financeira",
+      "totalComplaintsAnswered": 2967,
+      "validComplaints": 143,
+      "complaintIndexPerMillionClients": 396.25,
+      "totalClients": 1540621
+    },
+    {
+      "companyName": "Credsystem",
+      "bcbInstitutionName": "CREDSYSTEM IP (conglomerado)",
+      "matchTokens": [
+        "credsystem"
+      ],
+      "segment": "Cartão de loja / Pagamentos",
+      "totalComplaintsAnswered": 416,
+      "validComplaints": 40,
+      "complaintIndexPerMillionClients": 17.0,
+      "totalClients": 3519893
+    },
+    {
+      "companyName": "PicPay",
+      "bcbInstitutionName": "PICPAY (conglomerado)",
+      "matchTokens": [
+        "picpay"
+      ],
+      "segment": "Banco digital / Pagamentos",
+      "totalComplaintsAnswered": 11164,
+      "validComplaints": 442,
+      "complaintIndexPerMillionClients": 35.51,
+      "totalClients": 72189706
+    },
+    {
+      "companyName": "Mercado Pago",
+      "bcbInstitutionName": "MERCADO PAGO IP (conglomerado)",
+      "matchTokens": [
+        "mercado pago"
+      ],
+      "segment": "Banco digital / Pagamentos",
+      "totalComplaintsAnswered": 12215,
+      "validComplaints": 247,
+      "complaintIndexPerMillionClients": 30.57,
+      "totalClients": 77507600
+    },
+    {
+      "companyName": "Banco Inter",
+      "bcbInstitutionName": "INTER (conglomerado)",
+      "matchTokens": [
+        "banco inter"
+      ],
+      "segment": "Banco digital",
+      "totalComplaintsAnswered": 7701,
+      "validComplaints": 95,
+      "complaintIndexPerMillionClients": 18.45,
+      "totalClients": 45938075
+    },
+    {
+      "companyName": "C6 Bank",
+      "bcbInstitutionName": "BANCO C6 (conglomerado)",
+      "matchTokens": [
+        "c6 bank",
+        "banco c6"
+      ],
+      "segment": "Banco digital",
+      "totalComplaintsAnswered": 8435,
+      "validComplaints": 363,
+      "complaintIndexPerMillionClients": 52.31,
+      "totalClients": 36191709
+    },
+    {
+      "companyName": "PagBank (PagSeguro)",
+      "bcbInstitutionName": "PAGSEGURO (conglomerado)",
+      "matchTokens": [
+        "pagseguro",
+        "pagbank"
+      ],
+      "segment": "Banco digital / Pagamentos",
+      "totalComplaintsAnswered": 4779,
+      "validComplaints": 213,
+      "complaintIndexPerMillionClients": 28.52,
+      "totalClients": 33634784
+    },
+    {
+      "companyName": "Neon",
+      "bcbInstitutionName": "NEON PAGAMENTOS IP (conglomerado)",
+      "matchTokens": [
+        "neon pagamentos",
+        "banco neon"
+      ],
+      "segment": "Banco digital",
+      "totalComplaintsAnswered": 2748,
+      "validComplaints": 182,
+      "complaintIndexPerMillionClients": 18.02,
+      "totalClients": 27846180
+    },
+    {
+      "companyName": "Porto Seguro (Porto Bank)",
+      "bcbInstitutionName": "PORTO SEGURO (conglomerado)",
+      "matchTokens": [
+        "porto seguro",
+        "porto bank"
+      ],
+      "segment": "Cartão de crédito / Financeira",
+      "totalComplaintsAnswered": 2038,
+      "validComplaints": 152,
+      "complaintIndexPerMillionClients": 149.78,
+      "totalClients": 3706405
+    },
+    {
+      "companyName": "Banco BV (Votorantim)",
+      "bcbInstitutionName": "VOTORANTIM (conglomerado)",
+      "matchTokens": [
+        "banco bv",
+        "banco votorantim",
+        "bv financeira"
+      ],
+      "segment": "Banco / Financiamento",
+      "totalComplaintsAnswered": 3138,
+      "validComplaints": 268,
+      "complaintIndexPerMillionClients": 68.6,
+      "totalClients": 10284907
+    },
+    {
+      "companyName": "Banco Safra",
+      "bcbInstitutionName": "SAFRA (conglomerado)",
+      "matchTokens": [
+        "banco safra"
+      ],
+      "segment": "Banco",
+      "totalComplaintsAnswered": 2756,
+      "validComplaints": 267,
+      "complaintIndexPerMillionClients": 207.93,
+      "totalClients": 4028001
+    },
+    {
+      "companyName": "Banco Mercantil do Brasil",
+      "bcbInstitutionName": "MERCANTIL DO BRASIL (conglomerado)",
+      "matchTokens": [
+        "mercantil do brasil",
+        "banco mercantil"
+      ],
+      "segment": "Banco / Crédito consignado",
+      "totalComplaintsAnswered": 4924,
+      "validComplaints": 336,
+      "complaintIndexPerMillionClients": 206.61,
+      "totalClients": 9290292
+    },
+    {
+      "companyName": "Sicoob",
+      "bcbInstitutionName": "BANCO SICOOB (conglomerado)",
+      "matchTokens": [
+        "sicoob"
+      ],
+      "segment": "Cooperativa de crédito",
+      "totalComplaintsAnswered": 1134,
+      "validComplaints": 32,
+      "complaintIndexPerMillionClients": 11.95,
+      "totalClients": 7439658
+    },
+    {
+      "companyName": "Banrisul",
+      "bcbInstitutionName": "BANRISUL (conglomerado)",
+      "matchTokens": [
+        "banrisul"
+      ],
+      "segment": "Banco público estadual",
+      "totalComplaintsAnswered": 1536,
+      "validComplaints": 68,
+      "complaintIndexPerMillionClients": 31.05,
+      "totalClients": 5966223
+    },
+    {
+      "companyName": "BRB — Banco de Brasília",
+      "bcbInstitutionName": "BRB (conglomerado)",
+      "matchTokens": [
+        "brb",
+        "banco de brasilia"
+      ],
+      "segment": "Banco público estadual",
+      "totalComplaintsAnswered": 3737,
+      "validComplaints": 486,
+      "complaintIndexPerMillionClients": 232.74,
+      "totalClients": 8825186
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import legalRulesData from "@/data/legal_rules.json";
 import complaintsData from "@/data/complaints.json";
+import bcbComplaintsData from "@/data/bcb_complaints.json";
 import caseStudiesData from "@/data/case_studies.json";
 import localResourcesData from "@/data/local_resources.json";
 import { DEMO_SAMPLES } from "@/data/demo_samples";
@@ -9,6 +10,7 @@ import { normalizeText, matchSourcesAndComplaints } from "@/lib/sourceMatcher";
 import { computeDeterministicRisk, computeFinancialImpact } from "@/lib/riskEngine";
 import { BCB_FALLBACK } from "@/lib/externalApis";
 import type {
+  BcbComplaintsFile,
   CaseStudiesFile,
   ComplaintsSnapshotFile,
   LegalRulesFile,
@@ -24,6 +26,7 @@ import { makeCompany } from "./helpers";
 
 const legal = legalRulesData as LegalRulesFile;
 const complaints = complaintsData as ComplaintsSnapshotFile;
+const bcbComplaints = bcbComplaintsData as BcbComplaintsFile;
 const cases = caseStudiesData as CaseStudiesFile;
 const resources = localResourcesData as LocalResourcesFile;
 
@@ -85,10 +88,15 @@ describe("legal_rules.json", () => {
 describe("complaints.json", () => {
   it("carries the exact mandatory disclaimer and dated snapshot metadata", () => {
     expect(complaints.legalDisclaimer).toBe(COMPLAINTS_DISCLAIMER_PTBR);
-    expect(complaints.snapshotPeriod).toBe("Dados Abertos Consumidor.gov.br (2024)");
     expect(complaints.snapshotDate).toMatch(ISO_DATE);
     expect(complaints.sourceUrl).toMatch(/^https:\/\/www\.consumidor\.gov\.br\//);
-    expect(["approximate", "official_extract"]).toContain(complaints.dataQuality);
+  });
+
+  it("is clearly labelled as illustrative, not official", () => {
+    expect(complaints.dataQuality).toBe("illustrative");
+    expect(complaints.sourceName).toMatch(/ilustrativ/i);
+    expect(complaints.snapshotPeriod).toMatch(/ilustrativ/i);
+    expect(complaints.methodologyNote).toMatch(/ILUSTRATIVOS/);
   });
 
   it("has sane statistics", () => {
@@ -119,6 +127,37 @@ describe("complaints.json", () => {
     const names = complaints.entries.map((e) => e.companyName).join(" | ");
     expect(names).toContain("Enel");
     expect(names).toContain("Sabesp");
+  });
+});
+
+describe("bcb_complaints.json", () => {
+  it("is an official Banco Central extract with the mandatory disclaimer", () => {
+    expect(bcbComplaints.dataQuality).toBe("official_extract");
+    expect(bcbComplaints.legalDisclaimer).toBe(COMPLAINTS_DISCLAIMER_PTBR);
+    expect(bcbComplaints.periodEndDate).toMatch(ISO_DATE);
+    expect(bcbComplaints.sourceUrl).toMatch(/^https:\/\/dadosabertos\.bcb\.gov\.br\//);
+  });
+
+  it("has sane statistics", () => {
+    for (const entry of bcbComplaints.entries) {
+      expect(Number.isInteger(entry.totalComplaintsAnswered)).toBe(true);
+      expect(Number.isInteger(entry.validComplaints)).toBe(true);
+      expect(entry.validComplaints).toBeLessThanOrEqual(entry.totalComplaintsAnswered);
+      expect(entry.totalClients).toBeGreaterThan(0);
+      if (entry.complaintIndexPerMillionClients !== null) expect(entry.complaintIndexPerMillionClients).toBeGreaterThan(0);
+      expect(entry.bcbInstitutionName.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("uses normalized match tokens that no other company (in either file) uses", () => {
+    const owner = new Map<string, string>();
+    for (const entry of [...bcbComplaints.entries, ...complaints.entries]) {
+      for (const token of entry.matchTokens) {
+        expect(token, `${entry.companyName}: "${token}" must be pre-normalized`).toBe(normalizeText(token));
+        expect(owner.get(token), `token "${token}" used twice`).toBeUndefined();
+        owner.set(token, entry.companyName);
+      }
+    }
   });
 });
 
@@ -224,7 +263,7 @@ describe("demo_samples.ts", () => {
   });
 
   it("produce the expected deterministic scores offline", () => {
-    const expected = { demo_music_contract: [85, "high"], demo_store_card: [40, "moderate"], demo_energy_solar: [55, "moderate"] };
+    const expected = { demo_music_contract: [85, "high"], demo_store_card: [40, "moderate"], demo_energy_solar: [40, "moderate"] }; // Enel complaint figures are illustrative, so they no longer add points
     for (const demo of DEMO_SAMPLES) {
       const companyCheck = demo.extracted.cnpj ? makeCompany({ cnpj: demo.extracted.cnpj }) : null;
       const sources = matchSourcesAndComplaints(demo.extracted, companyCheck);

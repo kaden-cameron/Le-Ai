@@ -237,6 +237,14 @@ function levelPhrase(risk: DeterministicRiskResult): string {
   return risk.labelPtBr.split("—")[1]?.trim() ?? risk.labelPtBr;
 }
 
+function formatCount(value: number): string {
+  return value.toLocaleString("pt-BR");
+}
+
+function formatIndex(value: number): string {
+  return value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 function formatMonths(months: number): string {
   if (months < 12) return `${months} ${months === 1 ? "mês" : "meses"}`;
   const years = Math.floor(months / 12);
@@ -381,9 +389,18 @@ export function buildDeterministicOverview(data: VerifiedAnalysisData): string {
     parts.push("Não conseguimos confirmar a empresa na Receita Federal agora.");
   }
 
-  if (sources.consumerComplaints) {
+  const complaints = sources.consumerComplaints;
+  if (complaints?.dataKind === "official") {
+    const index =
+      complaints.complaintIndexPerMillionClients !== null
+        ? ` (${formatIndex(complaints.complaintIndexPerMillionClients)} reclamações procedentes por milhão de clientes)`
+        : "";
     parts.push(
-      `No Consumidor.gov.br, ${sources.consumerComplaints.companyMatched} resolveu ${formatPct(sources.consumerComplaints.resolutionRatePct)} das reclamações — isso mostra o atendimento, não prova irregularidade.`,
+      `No Ranking de Reclamações do Banco Central, ${complaints.companyMatched} teve ${formatCount(complaints.totalComplaints)} reclamações respondidas, das quais ${formatCount(complaints.validComplaints ?? 0)} foram consideradas procedentes${index} — isso mostra o atendimento, não prova irregularidade.`,
+    );
+  } else if (complaints?.dataKind === "illustrative" && complaints.resolutionRatePct !== null) {
+    parts.push(
+      `Exemplo ilustrativo (não são dados oficiais): ${complaints.companyMatched} resolveria ${formatPct(complaints.resolutionRatePct)} das reclamações. Confira os números reais no Consumidor.gov.br.`,
     );
   }
 

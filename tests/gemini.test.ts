@@ -118,6 +118,12 @@ describe("sanitizeExtractedDocument", () => {
     ocrConfidenceNote: "",
   };
 
+  it("tells the AI about the rental exceptions and the subtle one-sided patterns", () => {
+    expect(EXTRACTION_SYSTEM_INSTRUCTION).toContain("Súmula 335");
+    expect(EXTRACTION_SYSTEM_INSTRUCTION).toContain("Not for rental contracts");
+    expect(EXTRACTION_SYSTEM_INSTRUCTION).toContain("extraordinary condominium expenses");
+  });
+
   it("reads the late-payment fine and ignores impossible values", () => {
     expect(sanitizeExtractedDocument({ ...raw, lateFeePct: "20" }).lateFeePct).toBe(20);
     expect(sanitizeExtractedDocument({ ...raw, lateFeePct: 250 }).lateFeePct).toBeNull();

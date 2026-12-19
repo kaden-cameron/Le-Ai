@@ -82,6 +82,11 @@ describe("late-payment fine above the CDC 2% cap", () => {
   it("scores the AI tag when no percentage was read", () => {
     expect(score({ detectedFlags: ["excessive_late_fee"] }).score).toBe(15);
   });
+
+  it("never scores late fees on rental contracts (the CDC 2% cap does not govern rent)", () => {
+    expect(score({ docType: "rental_contract", lateFeePct: 10 }).score).toBe(0);
+    expect(score({ docType: "rental_contract", detectedFlags: ["excessive_late_fee"] }).score).toBe(0);
+  });
 });
 
 describe("contracts that sign rights away", () => {

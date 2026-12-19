@@ -339,7 +339,7 @@ Implement pure, unit-testable functions with ZERO LLM calls:
    - `copyright_or_image_rights_transfer`: **+25 pts** (*"Entrega de direitos autorais, de gravações ou de imagem"*)
    - `excessive_exit_penalty`: **+20 pts** (*"Multa para sair do contrato antes do fim"*)
    - `unclear_or_one_sided_terms`: **+15 pts** (*"Regras confusas ou que dão poder só para um lado"*)
-   - `lateFeePct > 2` (or `excessive_late_fee` flagged with no percentage read): **+15 pts** (*"Multa por atraso acima de 2%"*, CDC art. 52, § 1º)
+   - `lateFeePct > 2` (or `excessive_late_fee` flagged with no percentage read), **except on `rental_contract`** (rent follows the Lei do Inquilinato, not the CDC cap): **+15 pts** (*"Multa por atraso acima de 2%"*, CDC art. 52, § 1º)
    - `companyCheck` status is NOT `"ATIVA"`: **+30 pts** (*"Situação cadastral da empresa na Receita Federal não está ATIVA"*)
    - `companyCheck.companyAgeMonths !== null && companyCheck.companyAgeMonths < 6`: **+15 pts** (*"Empresa aberta há menos de 6 meses"*)
    - 4 or more extracted clauses: **+10 pts** (*"Muitos trechos que merecem atenção (4 ou mais)"*)

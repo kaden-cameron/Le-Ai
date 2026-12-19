@@ -375,7 +375,9 @@ export function computeDeterministicRisk({
   }
 
   const lateFee = plausible(extracted.lateFeePct ?? null, 100) ? (extracted.lateFeePct as number) : null;
-  if ((lateFee !== null && lateFee > LATE_FEE_CAP_PCT) || (lateFee === null && flags.has("excessive_late_fee"))) {
+  // The CDC 2% cap applies to consumer credit and services, not to rent (Lei do Inquilinato): never score it on rentals.
+  const capApplies = extracted.docType !== "rental_contract";
+  if (capApplies && ((lateFee !== null && lateFee > LATE_FEE_CAP_PCT) || (lateFee === null && flags.has("excessive_late_fee")))) {
     add(
       "excessive_late_fee",
       lateFee !== null

@@ -161,11 +161,11 @@ const FLAG_DEFINITIONS: Record<FlagCode, string> = {
   power_diversion_accusation: "accusation of meter irregularity, desvio, fraude, TOI or 'recuperação de consumo' charge",
   utility_shutoff_warning: "warning that electricity or water may be cut/suspended",
   illegal_double_rental_guarantee: "a rental contract requiring more than one guarantee type (caução, fiador, seguro-fiança, título de capitalização)",
-  unclear_or_one_sided_terms: "terms letting only one side change prices/rules or cancel the contract at will, or confusing/contradictory wording",
-  rights_waiver: "the person gives up or waives rights in advance, or the company excludes or caps its own liability (e.g. 'renuncia a qualquer direito', 'não poderá reclamar', 'abre mão de indenização', 'não se responsabiliza', compensation limited to one payment, giving up the right to sue or to cancel). Use this rather than unclear_or_one_sided_terms whenever rights are waived or liability is limited",
+  unclear_or_one_sided_terms: "terms letting only one side change prices/rules or cancel the contract at will, or confusing/contradictory wording. Includes: one side alone chooses the price/rent adjustment index ('a critério da locadora', 'índice que melhor reflita'); the consumer or tenant pays costs the law normally puts on the other side (e.g. a tenant paying extraordinary condominium expenses, reserve fund or building renovation works); inspections or entry 'sempre que julgar conveniente'",
+  rights_waiver: "the person gives up or waives rights in advance, or the company excludes or caps its own liability (e.g. 'renuncia a qualquer direito', 'não poderá reclamar', 'abre mão de indenização', 'não se responsabiliza', compensation limited to one payment, giving up the right to sue or to cancel). Use this rather than unclear_or_one_sided_terms whenever rights are waived or liability is limited. Exception: in rental contracts, giving up compensation or retention for improvements (benfeitorias) is generally allowed (STJ Súmula 335) — do not flag that alone",
   copyright_or_image_rights_transfer: "the person hands over copyright, music/song rights, recordings, name or image rights to the other side (cessão de direitos autorais, direitos de imagem, licença exclusiva), especially for free, forever or worldwide",
   excessive_exit_penalty: "a fine, penalty or payment owed for leaving, cancelling or breaking the contract early, or for breaking a non-compete or exclusivity (multa rescisória, multa por quebra de exclusividade, multa diária por concorrência)",
-  excessive_late_fee: "a late-payment fine (multa moratória/multa por atraso) above 2% of the installment",
+  excessive_late_fee: "a late-payment fine (multa moratória/multa por atraso) above 2% of the installment, in consumer credit, installment purchases or consumer services. Not for rental contracts (rent late fees follow other rules); still fill lateFeePct",
 };
 
 export const EXTRACTION_SYSTEM_INSTRUCTION = [

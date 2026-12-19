@@ -202,7 +202,7 @@ const FLAG_TEMPLATES: Record<FlagCode, FlagTemplate> = {
   },
   excessive_late_fee: {
     plain: () => "Em palavras simples: se você atrasar um pagamento, a multa cobrada é maior que 2% da parcela.",
-    why: "Em compras a prazo e no crédito ao consumidor, o Código de Defesa do Consumidor limita a multa por atraso a 2%. Vale conferir antes de pagar.",
+    why: "Em compras a prazo e no crédito ao consumidor, o Código de Defesa do Consumidor limita a multa por atraso a 2%. Em contratos de aluguel a regra é outra. Vale conferir antes de pagar.",
     glossary: glossaryItems("Multa moratória", "Encargos"),
   },
 };

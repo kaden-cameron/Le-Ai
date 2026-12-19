@@ -202,6 +202,13 @@ describe("laws for the new problem types", () => {
     expect(ids(legislation)).toContain("cdc_art_52");
   });
 
+  it("does not cite the CDC late-fee cap for a rental contract", () => {
+    const { legislation } = matchLegalSources(
+      makeDoc({ docType: "rental_contract", lateFeePct: 10, detectedFlags: ["excessive_late_fee"] }),
+    );
+    expect(ids(legislation)).not.toContain("cdc_art_52");
+  });
+
   it("cites the arbitration and one-sided cancellation items of CDC art. 51", () => {
     const { legislation } = matchLegalSources(makeDoc({ docType: "other", detectedFlags: ["unclear_or_one_sided_terms"] }));
     expect(ids(legislation)).toContain("cdc_art_51_vii_xi");

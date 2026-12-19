@@ -92,7 +92,7 @@ export function deriveEffectiveFlags(
   extracted: Pick<
     ExtractedDocument,
     "detectedFlags" | "extractedClauses" | "monthlyInterestRatePct" | "annualFeeBrl" | "contractDurationMonths" | "lateFeePct"
-  >,
+  > & { docType?: ExtractedDocument["docType"] },
 ): Set<FlagCode> {
   const flags = new Set<FlagCode>([
     ...extracted.detectedFlags,
@@ -104,7 +104,10 @@ export function deriveEffectiveFlags(
   if (typeof extracted.contractDurationMonths === "number" && extracted.contractDurationMonths >= 18) {
     flags.add("long_exclusivity_lockin");
   }
-  if (typeof extracted.lateFeePct === "number" && extracted.lateFeePct > LATE_FEE_CAP_PCT) {
+  // The CDC 2% cap does not govern rent (Lei do Inquilinato), so rentals never get this flag.
+  if (extracted.docType === "rental_contract") {
+    flags.delete("excessive_late_fee");
+  } else if (typeof extracted.lateFeePct === "number" && extracted.lateFeePct > LATE_FEE_CAP_PCT) {
     flags.add("excessive_late_fee");
   }
   return flags;

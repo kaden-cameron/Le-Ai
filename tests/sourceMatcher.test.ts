@@ -166,6 +166,24 @@ describe("demo documents end-to-end (offline)", () => {
   });
 });
 
+describe("legal rule fit (reviewed 2026-12-19)", () => {
+  it("music contract cites lesão, good faith and payment for services", () => {
+    const sources = matchSourcesAndComplaints(getDemoSample("demo_music_contract")!.extracted, null);
+    expect(ids(sources.legislation)).toEqual(expect.arrayContaining(["cc_art_157", "cc_art_422", "cc_art_596"]));
+  });
+
+  it("store card cites the unilateral-change items of CDC art. 51 and not the essential-services rule", () => {
+    const sources = matchSourcesAndComplaints(getDemoSample("demo_store_card")!.extracted, null);
+    expect(ids(sources.legislation)).toContain("cdc_art_51_x_xiii");
+    expect(ids(sources.legislation)).not.toContain("cdc_art_22");
+  });
+
+  it("only uses the penalty-reduction rule for penalty-type clauses", () => {
+    const { legislation } = matchLegalSources(makeDoc({ detectedFlags: ["long_exclusivity_lockin"] }));
+    expect(ids(legislation)).not.toContain("cc_art_413");
+  });
+});
+
 describe("Banco Central complaint ranking", () => {
   it("matches a store card by the store's name and returns official figures", () => {
     const stats = matchComplaints("Cartão Pernambucanas", null);

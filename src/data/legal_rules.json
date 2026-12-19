@@ -1,5 +1,5 @@
 {
-  "lastReviewed": "2026-12-18",
+  "lastReviewed": "2026-12-19",
   "rules": [
     {
       "id": "cdc_art_51",
@@ -20,6 +20,18 @@
       "applicabilityNotePtBr": "Vale quando existe relação de consumo. Em contratos entre artista e agência, se o CDC se aplica depende do caso — confirme com um profissional."
     },
     {
+      "id": "cdc_art_51_x_xiii",
+      "category": "legislation",
+      "citation": "CDC (Lei 8.078/1990), Art. 51, X e XIII",
+      "title": "A empresa não pode mudar preço ou contrato sozinha",
+      "summaryPtBr": "O Código de Defesa do Consumidor diz que podem ser questionadas as cláusulas que deixam a empresa mudar o preço sozinha ou alterar o conteúdo do contrato depois de assinado, sem o acordo do consumidor.",
+      "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
+      "lastVerified": "2026-12-19",
+      "appliesToFlags": ["unclear_or_one_sided_terms", "hidden_annual_or_admin_fee"],
+      "appliesToDocTypes": ["credit_card_or_loan", "electricity_or_water_bill", "other"],
+      "applicabilityNotePtBr": "Vale quando existe relação de consumo. Bancos e financeiras também seguem regras do Banco Central sobre aviso de mudança de tarifas — confirme com o Procon-SP."
+    },
+    {
       "id": "cdc_art_46_47",
       "category": "legislation",
       "citation": "CDC (Lei 8.078/1990), Arts. 46 e 47",
@@ -27,12 +39,14 @@
       "summaryPtBr": "O contrato precisa ser escrito de forma clara, e o consumidor precisa ter a chance de conhecer o conteúdo antes de assinar. Quando uma cláusula é confusa, ela deve ser interpretada da forma mais favorável ao consumidor.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
       "lastVerified": "2026-12-18",
-      "appliesToFlags": [
-        "unpaid_extra_chores_clause",
-        "hidden_annual_or_admin_fee",
-        "unclear_or_one_sided_terms"
+      "appliesToFlags": ["unpaid_extra_chores_clause", "hidden_annual_or_admin_fee", "unclear_or_one_sided_terms"],
+      "appliesToDocTypes": [
+        "credit_card_or_loan",
+        "music_or_service_contract",
+        "electricity_or_water_bill",
+        "utility_shutoff_notice",
+        "other"
       ],
-      "appliesToDocTypes": ["credit_card_or_loan", "music_or_service_contract", "electricity_or_water_bill", "utility_shutoff_notice", "other"],
       "applicabilityNotePtBr": "Vale quando existe relação de consumo."
     },
     {
@@ -111,8 +125,8 @@
       "title": "Serviços essenciais devem ser adequados e contínuos",
       "summaryPtBr": "Empresas que prestam serviços públicos, como energia e água, devem oferecer serviço adequado, eficiente e seguro. Para serviços essenciais, o fornecimento deve ser contínuo, e a empresa responde pelos danos que causar.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
-      "lastVerified": "2026-12-18",
-      "appliesToFlags": ["utility_shutoff_warning", "power_diversion_accusation", "unclear_or_one_sided_terms"],
+      "lastVerified": "2026-12-19",
+      "appliesToFlags": ["utility_shutoff_warning", "power_diversion_accusation"],
       "appliesToDocTypes": ["electricity_or_water_bill", "utility_shutoff_notice"]
     },
     {
@@ -154,15 +168,39 @@
       "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "other"]
     },
     {
+      "id": "cc_art_422",
+      "category": "legislation",
+      "citation": "Código Civil (Lei 10.406/2002), Art. 422 (Boa-fé)",
+      "title": "Os dois lados devem agir com boa-fé",
+      "summaryPtBr": "Quem assina um contrato deve agir com honestidade e boa-fé, tanto na hora de fechar o acordo quanto durante todo o tempo em que ele vale.",
+      "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
+      "lastVerified": "2026-12-19",
+      "appliesToFlags": ["minimum_revenue_penalty_trap", "unpaid_extra_chores_clause", "long_exclusivity_lockin"],
+      "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "other"]
+    },
+    {
+      "id": "cc_art_157",
+      "category": "legislation",
+      "citation": "Código Civil (Lei 10.406/2002), Art. 157 (Lesão)",
+      "title": "Obrigação desproporcional assumida por necessidade ou inexperiência",
+      "summaryPtBr": "Quando alguém, por necessidade urgente ou por inexperiência, assume uma obrigação claramente desproporcional ao que vai receber em troca, a lei chama isso de lesão. Nesses casos, o contrato pode ser revisto ou desfeito pela Justiça.",
+      "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
+      "lastVerified": "2026-12-19",
+      "appliesToFlags": ["minimum_revenue_penalty_trap"],
+      "appliesToDocTypes": ["music_or_service_contract", "other"],
+      "applicabilityNotePtBr": "A lesão precisa ser reconhecida pela Justiça, e há prazo de 4 anos para pedir (Código Civil, art. 178). Confirme com a Defensoria ou um advogado."
+    },
+    {
       "id": "cc_art_412",
       "category": "legislation",
       "citation": "Código Civil (Lei 10.406/2002), Art. 412",
       "title": "A multa não pode ser maior que a obrigação principal",
       "summaryPtBr": "O valor da multa prevista no contrato (cláusula penal) não pode ser maior que o valor da obrigação principal do contrato.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["minimum_revenue_penalty_trap"],
-      "appliesToDocTypes": ["music_or_service_contract", "other"]
+      "appliesToDocTypes": ["music_or_service_contract", "other"],
+      "applicabilityNotePtBr": "Só se aplica se a cobrança for tratada como multa (cláusula penal). Uma \"meta mínima\" pode ser vista de outra forma — confirme com um profissional."
     },
     {
       "id": "cc_art_413",
@@ -171,9 +209,22 @@
       "title": "Multa contratual pode ser reduzida quando é excessiva",
       "summaryPtBr": "O valor da multa contratual (cláusula penal) deve ser reduzido de forma equilibrada pelo juiz se parte do contrato já foi cumprida ou se o valor for claramente excessivo.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
-      "lastVerified": "2026-12-18",
-      "appliesToFlags": ["minimum_revenue_penalty_trap", "long_exclusivity_lockin"],
-      "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "other"]
+      "lastVerified": "2026-12-19",
+      "appliesToFlags": ["minimum_revenue_penalty_trap"],
+      "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "other"],
+      "applicabilityNotePtBr": "Só se aplica se a cobrança for tratada como multa (cláusula penal). Uma \"meta mínima\" pode ser vista de outra forma — confirme com um profissional."
+    },
+    {
+      "id": "cc_art_596",
+      "category": "legislation",
+      "citation": "Código Civil (Lei 10.406/2002), Arts. 594 e 596 (Prestação de serviço)",
+      "title": "Serviço prestado deve ser pago",
+      "summaryPtBr": "Pela lei, a prestação de serviço é feita em troca de pagamento. Quando o contrato não diz quanto se paga por um serviço, o valor deve ser definido conforme o costume do lugar, o tempo de trabalho e a qualidade do serviço.",
+      "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
+      "lastVerified": "2026-12-19",
+      "appliesToFlags": ["unpaid_extra_chores_clause"],
+      "appliesToDocTypes": ["music_or_service_contract", "other"],
+      "applicabilityNotePtBr": "Se houver ordens, horário fixo e trabalho regular, pode ser relação de emprego. Nesse caso, procure a Defensoria Pública ou a Justiça do Trabalho."
     },
     {
       "id": "lei_inquilinato_art_37",
@@ -200,11 +251,11 @@
     {
       "id": "aneel_ren_1000_corte",
       "category": "official_guidance",
-      "citation": "ANEEL — Resolução Normativa nº 1.000/2021 (Suspensão do fornecimento)",
+      "citation": "ANEEL — Resolução Normativa nº 1.000/2021, art. 359 (Suspensão do fornecimento)",
       "title": "Aviso prévio antes do corte de energia",
-      "summaryPtBr": "A regra da ANEEL exige aviso prévio por escrito de 15 dias antes de suspender a energia por falta de pagamento, e não permite o corte por inadimplência em sextas-feiras, sábados, domingos, feriados e vésperas de feriado.",
+      "summaryPtBr": "A regra da ANEEL exige aviso prévio por escrito de 15 dias antes de suspender a energia por falta de pagamento. O corte por falta de pagamento só pode acontecer entre 8h e 18h, e nunca em sextas-feiras, sábados, domingos, feriados e vésperas de feriado.",
       "officialUrl": "https://www2.aneel.gov.br/cedoc/ren20211000.html",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["utility_shutoff_warning"],
       "appliesToDocTypes": ["utility_shutoff_notice", "electricity_or_water_bill"]
     },
@@ -253,6 +304,23 @@
       "appliesToDocTypes": ["credit_card_or_loan"]
     },
     {
+      "id": "procon_sp_guide",
+      "category": "official_guidance",
+      "citation": "Fundação Procon-SP",
+      "title": "Orientação e mediação gratuita para consumidores",
+      "summaryPtBr": "O Procon-SP orienta e faz mediação gratuita em problemas de consumo, como cartões de loja, cobranças e serviços essenciais (luz e água). Telefone: 151.",
+      "officialUrl": "https://www.procon.sp.gov.br",
+      "lastVerified": "2026-12-18",
+      "appliesToFlags": [
+        "high_credit_interest",
+        "hidden_annual_or_admin_fee",
+        "utility_shutoff_warning",
+        "solar_grid_connection_dispute",
+        "unclear_or_one_sided_terms"
+      ],
+      "appliesToDocTypes": ["credit_card_or_loan", "electricity_or_water_bill", "utility_shutoff_notice", "other"]
+    },
+    {
       "id": "consumidor_gov_guide",
       "category": "official_guidance",
       "citation": "Consumidor.gov.br — Secretaria Nacional do Consumidor (Senacon)",
@@ -279,23 +347,6 @@
         "illegal_double_rental_guarantee"
       ],
       "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "utility_shutoff_notice", "other"]
-    },
-    {
-      "id": "procon_sp_guide",
-      "category": "official_guidance",
-      "citation": "Fundação Procon-SP",
-      "title": "Orientação e mediação gratuita para consumidores",
-      "summaryPtBr": "O Procon-SP orienta e faz mediação gratuita em problemas de consumo, como cartões de loja, cobranças e serviços essenciais (luz e água). Telefone: 151.",
-      "officialUrl": "https://www.procon.sp.gov.br",
-      "lastVerified": "2026-12-18",
-      "appliesToFlags": [
-        "high_credit_interest",
-        "hidden_annual_or_admin_fee",
-        "utility_shutoff_warning",
-        "solar_grid_connection_dispute",
-        "unclear_or_one_sided_terms"
-      ],
-      "appliesToDocTypes": ["credit_card_or_loan", "electricity_or_water_bill", "utility_shutoff_notice", "other"]
     }
   ]
 }

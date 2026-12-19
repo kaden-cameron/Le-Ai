@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Outfit } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const outfit = Outfit({
+  variable: "--font-outfit",
   subsets: ["latin", "latin-ext"],
   display: "swap",
 });
@@ -53,21 +53,24 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#080C24",
+  themeColor: "#5E636B",
   colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="pt-BR" dir="ltr" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-dvh bg-navy font-sans text-ink">
+    <html lang="pt-BR" dir="ltr" className={`${outfit.variable} h-full antialiased`}>
+      <body className="min-h-dvh font-sans">
         <a
           href="#conteudo"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-cyan focus:px-4 focus:py-3 focus:font-semibold focus:text-on-cyan"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-lime focus:px-5 focus:py-3 focus:font-semibold focus:text-ink"
         >
           Pular para o conteúdo
         </a>
-        <div id="conteudo" className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col">
+        <div
+          id="conteudo"
+          className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col bg-graphite min-[30rem]:my-6 min-[30rem]:min-h-[calc(100dvh-3rem)] min-[30rem]:overflow-clip min-[30rem]:rounded-[2.75rem] min-[30rem]:shadow-[0_40px_80px_-30px_rgb(20_22_27/0.6)]"
+        >
           {children}
         </div>
       </body>

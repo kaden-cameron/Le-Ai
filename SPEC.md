@@ -71,16 +71,12 @@ You are building **Lê AÍ**, a free ($0), mobile-first web application for resi
   GEMINI_MODEL=gemini-2.5-flash
   NEXT_PUBLIC_USE_MOCK=false
   ```
-- **Visual Brand System (Match Pitch Deck):**
-  - App Background: Deep Midnight Navy `#080C24`
-  - Surface / Cards: Navy Slate `#11183C` with subtle border `border-slate-700/60`
-  - Primary Accent: Electric Cyan `#22D3EE` (Hover `#06B6D4`, dark text `#080C24` on cyan buttons for high contrast)
-  - Primary Text: Crisp White `#F8FAFC`, Secondary Text: `#94A3B8`
-  - Attention Level Colors:
-    - Low (`0–34`): Emerald `#10B981`
-    - Moderate (`35–64`): Amber `#F59E0B`
-    - High (`65–100`): Rose/Red `#F43F5E`
-  - Typography: Clean sans-serif (`Inter` via `next/font/google`), minimum `15px–16px` body text for accessibility on phones, minimum `44px` tap targets.
+- **Visual Design Direction (Phase 4 UI):**
+  - The UI follows the reference design supplied by the project owner (soft graphite and grey surfaces, light grey and white cards, a charcoal list panel, round icon buttons, pill-shaped status chips, and a semicircle gauge for the attention score). The pitch-deck palette is **not** required.
+  - Colors are chosen by the implementation for legibility and contrast (WCAG AA for body text), not fixed by this spec.
+  - Attention levels must be distinguishable by more than color alone (label + score), and must never read as verdicts.
+  - Keep the Lê AÍ identity: name, tagline "Entenda seus direitos. Proteja seu lar.", and the Team K-MAP credit.
+  - Typography: Clean sans-serif (`Outfit` via `next/font/google`, as in the reference), minimum `15px–16px` body text for accessibility on phones, minimum `44px` tap targets.
 
 ---
 
@@ -91,7 +87,7 @@ Create this exact structure:
 ```text
 src/
 ├── app/
-│   ├── layout.tsx                      # Root layout: lang="pt-BR", Inter font, dark navy theme, viewport config
+│   ├── layout.tsx                      # Root layout: lang="pt-BR", Outfit font (per the reference), dark theme, viewport config
 │   ├── globals.css                     # Tailwind directives + custom scrollbar/focus styles
 │   ├── page.tsx                        # Main shell: DisclaimerGate + 3-tab BottomNav (Analisar | Comunidade | Privacidade)
 │   └── api/
@@ -407,17 +403,17 @@ Implement pure, unit-testable functions with ZERO LLM calls:
 
 ## 7. MOBILE-FIRST UI & INTERACTION SPECS
 
-Design strictly for a phone screen (`max-w-md mx-auto`), visually cohesive with the dark navy (`#080C24`) and electric cyan (`#22D3EE`) Lê AÍ pitch deck:
+Design strictly for a phone screen (`max-w-md mx-auto`), following the reference design direction in §2 (Visual Design Direction):
 
 1. **`DisclaimerGate.tsx` (Mandatory First Entry):**
    - Full-screen modal blocking the app until accepted.
-   - Displays Lê AÍ logo, tagline, 3 clear bullet points (O que o Lê AÍ faz / O que ele NÃO faz / Como protegemos sua foto), checkbox *"Entendi que o Lê AÍ é uma ferramenta informativa e não substitui um advogado"*, and primary cyan button **"Continuar para o Lê AÍ"**.
+   - Displays Lê AÍ logo, tagline, 3 clear bullet points (O que o Lê AÍ faz / O que ele NÃO faz / Como protegemos sua foto), checkbox *"Entendi que o Lê AÍ é uma ferramenta informativa e não substitui um advogado"*, and primary button **"Continuar para o Lê AÍ"**.
 
 2. **Tab 1 — `Analisar` (3-State Flow: `capture` -> `analyzing` -> `result`):**
    - **`CaptureView.tsx`:**
      - Brand header: **Lê AÍ** + subtitle *"Entenda seus direitos. Proteja seu lar."*
      - Prominent Privacy Nudge Card: *"Antes de fotografar, cubra seu CPF, RG ou dados bancários."*
-     - Primary CTA Button (large, cyan): **"Tirar Foto do Documento"** wired to `<input type="file" accept="image/*" capture="environment" />`.
+     - Primary CTA Button (large, most prominent action): **"Tirar Foto do Documento"** wired to `<input type="file" accept="image/*" capture="environment" />`.
      - Secondary Button: **"Escolher da Galeria"** wired to `<input type="file" accept="image/*" />`.
      - Quick Demo Section (*"Ou teste agora com um exemplo anônimo"*): 3 tappable chips (**Contrato Musical**, **Cartão de Loja**, **Aviso de Energia/Solar**).
      - Client-side compression via `src/lib/compressImage.ts` runs automatically before `fetch('/api/analyze-document')`.
@@ -465,7 +461,7 @@ Design strictly for a phone screen (`max-w-md mx-auto`), visually cohesive with 
 
 Execute in this exact order and run `npm run build` / `npx tsc --noEmit` after completing Phase 3 and Phase 5:
 
-1. **Phase 1:** Initialize project dependencies (`lucide-react`, `@google/genai`), configure Tailwind dark navy theme in `layout.tsx` & `globals.css`, and write `src/types/analysis.ts`.
+1. **Phase 1:** Initialize project dependencies (`lucide-react`, `@google/genai`), configure the Tailwind theme in `layout.tsx` & `globals.css` per §2 Visual Design Direction, and write `src/types/analysis.ts`.
 2. **Phase 2:** Create all curated data files (`legal_rules.json`, `complaints.json`, `case_studies.json`, `local_resources.json`, `demo_samples.ts`) and build the pure deterministic modules (`externalApis.ts`, `sourceMatcher.ts`, `riskEngine.ts`).
 3. **Phase 3:** Implement `src/lib/gemini.ts` and `src/app/api/analyze-document/route.ts` with strict JSON schemas, ephemeral memory-only image handling, and safe fallback when `GEMINI_API_KEY` is absent.
 4. **Phase 4:** Build `compressImage.ts`, `communityStore.ts`, and all UI components (`DisclaimerGate`, `BottomNav`, `CaptureView`, `LoadingView`, `ResultView`, `AudioSummaryPlayer`, `RiskBreakdownModal`, `ClauseReviewCard`, `SourcesSection`, `NextStepsCard`, `CommunityView`, `PrivacyAndSourcesView`).

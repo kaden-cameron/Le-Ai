@@ -206,6 +206,13 @@ const PENALTY_CLAUSE_NOTE_EN =
   "Only applies if the charge is treated as a fine (penalty clause). A \"minimum target\" may be seen in another way — check with a professional.";
 
 export const LEGAL_RULES_EN: Record<string, LegalRuleEn> = {
+  tarifa_social_energia: {
+    title: "Power can be free up to 80 kWh for low-income families",
+    summary:
+      "Families registered in CadÚnico with income of up to half a minimum wage per person can get the Social Tariff: a 100% discount on electricity used up to 80 kWh a month. Anything above 80 kWh is charged normally.",
+    applicabilityNote:
+      "You need to be in CadÚnico with up-to-date information. Check whether you qualify with the power company or at your neighborhood CRAS.",
+  },
   cdc_art_51: {
     title: "Clauses that put the consumer at an unfair disadvantage",
     summary:

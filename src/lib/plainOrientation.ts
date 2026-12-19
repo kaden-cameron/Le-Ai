@@ -517,7 +517,7 @@ export function toSpeakable(text: string): string {
 
 export function buildDeterministicSpokenScript(data: VerifiedAnalysisData, clauses: PlainClauseExplanation[]): string {
   const docLabel = DOC_TYPE_LABELS_PTBR[data.extracted.docType].toLowerCase();
-  const highlights = clauses.slice(0, 2).map((c) => c.plainPortuguese.replace(/^(em palavras simples|in (plain|simple) words):\s*/i, ""));
+  const highlights = clauses.slice(0, 2).map((c) => c.plainPortuguese.replace(/^Em palavras simples:\s*/i, ""));
   const parts = [
     "Olá! Aqui é o Lê AÍ.",
     `Este documento parece ser: ${docLabel}.`,
@@ -613,7 +613,12 @@ function cleanString(value: unknown, maxLength: number): string | null {
  * data is replaced by the deterministic standard text. Quotes, badges and
  * citations are always anchored to verified data.
  */
-export function guardPlainSummary(raw: unknown, data: VerifiedAnalysisData, now: Date = new Date()): GuardResult {
+export function guardPlainSummary(
+  raw: unknown,
+  data: VerifiedAnalysisData,
+  now: Date = new Date(),
+  lang: "pt" | "en" = "pt",
+): GuardResult {
   const fallback = buildDeterministicPlainSummary(data, now);
   const replaced: string[] = [];
   const allowedNumbers = collectAllowedNumbers(data);
@@ -655,9 +660,16 @@ export function guardPlainSummary(raw: unknown, data: VerifiedAnalysisData, now:
   // Clauses: one per verified clause, in extraction order. Quote and badge are never taken from the AI.
   const aiClauses = Array.isArray(ai.clauses) ? ai.clauses.map(asRecord) : [];
   const allowedCitations = availableCitations(data);
+  const usedAiClauses = new Set<number>();
+  const sameLabel = (c: Record<string, unknown> | null, label: string) =>
+    Boolean(c) && normalizeText(String(c?.clauseLabel ?? "")) === normalizeText(label);
   const clauses = fallback.clauses.map((base, index) => {
-    const byLabel = aiClauses.find((c) => c && normalizeText(String(c.clauseLabel ?? "")) === normalizeText(base.clauseLabel));
-    const candidate = byLabel ?? aiClauses[index] ?? null;
+    // Several clauses can share a label (e.g. lines of one fee table), so each AI clause is used once.
+    let aiIndex = sameLabel(aiClauses[index], base.clauseLabel) ? index : -1;
+    if (aiIndex < 0) aiIndex = aiClauses.findIndex((c, i) => !usedAiClauses.has(i) && sameLabel(c, base.clauseLabel));
+    if (aiIndex < 0 && !usedAiClauses.has(index)) aiIndex = index;
+    const candidate = aiIndex >= 0 ? (aiClauses[aiIndex] ?? null) : null;
+    if (candidate) usedAiClauses.add(aiIndex);
     const path = `clauses[${index}]`;
     if (!candidate) {
       replaced.push(path);
@@ -665,7 +677,7 @@ export function guardPlainSummary(raw: unknown, data: VerifiedAnalysisData, now:
     }
 
     let plain = safeText(candidate.plainPortuguese, `${path}.plainPortuguese`, 900, 20);
-    if (plain && !/^(em palavras simples|in (plain|simple) words)/i.test(plain)) plain = `Em palavras simples: ${plain}`;
+    if (plain && lang === "pt" && !/^em palavras simples/i.test(plain)) plain = `Em palavras simples: ${plain}`;
     const why = safeText(candidate.whyItMattersForHomeOrBudget, `${path}.whyItMattersForHomeOrBudget`, 700, 15);
 
     const aiCitations = Array.isArray(candidate.relatedSourceCitations) ? candidate.relatedSourceCitations : [];

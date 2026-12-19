@@ -164,9 +164,22 @@ describe("guardPlainSummary", () => {
           : c,
       ),
     };
-    const { summary, replacedFields } = guardPlainSummary(ai, data, NOW);
+    const { summary, replacedFields } = guardPlainSummary(ai, data, NOW, "en");
     expect(replacedFields).not.toContain("clauses[0].plainPortuguese");
     expect(summary.clauses[0].plainPortuguese).toBe(ai.clauses[0].plainPortuguese);
+  });
+
+  it("matches each AI clause once when several clauses share a label", () => {
+    const shared = structuredClone(data);
+    shared.extracted.extractedClauses[1].clauseLabel = shared.extracted.extractedClauses[0].clauseLabel;
+    const sharedBase = buildDeterministicPlainSummary(shared, NOW);
+    expect(sharedBase.clauses[0].clauseLabel).toBe(sharedBase.clauses[1].clauseLabel);
+    const ai = {
+      ...sharedBase,
+      clauses: sharedBase.clauses.map((c, i) => ({ ...c, plainPortuguese: `Em palavras simples: explicação própria do ponto ${i + 1}.` })),
+    };
+    const { summary } = guardPlainSummary(ai, shared, NOW);
+    expect(summary.clauses.map((c) => c.plainPortuguese)).toEqual(ai.clauses.map((c) => c.plainPortuguese));
   });
 
   it("replaces fields with verdicts or invented figures", () => {

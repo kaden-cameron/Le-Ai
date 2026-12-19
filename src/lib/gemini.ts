@@ -559,5 +559,5 @@ export async function generatePlainOrientationWithGemini(
     { systemInstruction, responseSchema: ORIENTATION_RESPONSE_SCHEMA, maxOutputTokens: 8192 },
     PASS2_TIMEOUT_MS,
   );
-  return guardPlainSummary(raw, data, now);
+  return guardPlainSummary(raw, data, now, lang);
 }

@@ -15,7 +15,7 @@ interface ClauseReviewCardProps {
 
 /** Strips the fixed "Em palavras simples:" / "In plain words:" lead-in, which the card already shows as a label. */
 function stripLead(text: string): string {
-  return text.replace(/^(em palavras simples|in (plain|simple) words):\s*/i, "");
+  return text.replace(/^(em palavras simples|in (plain|simple) words|simply put):\s*/i, "");
 }
 
 export function ClauseReviewCard({ clause, index, open, onToggle }: ClauseReviewCardProps) {

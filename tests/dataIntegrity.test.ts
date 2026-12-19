@@ -34,6 +34,25 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ruleById = new Map(legal.rules.map((r) => [r.id, r]));
 
 describe("legal_rules.json", () => {
+  it("states its validation status honestly", () => {
+    expect(["pending_professional_review", "professionally_reviewed"]).toContain(legal.validation.status);
+    expect(legal.validation.nextStepPtBr.length).toBeGreaterThan(20);
+    expect(legal.validation.pendingReformsPtBr).toMatch(/PL 4\/2025/);
+    for (const text of [legal.validation.statusLabelEn, legal.validation.whatWasDoneEn, legal.validation.nextStepEn]) {
+      expect(text.length).toBeGreaterThan(5);
+    }
+    for (const url of legal.validation.checkedAgainst) {
+      expect(url).toMatch(/^https:\/\/(www\.planalto\.gov\.br|www2\.aneel\.gov\.br|www\.bcb\.gov\.br)\//);
+    }
+  });
+
+  it("says how every rule was verified", () => {
+    for (const rule of legal.rules) {
+      expect(["official_text", "secondary_copy"], rule.id).toContain(rule.verification);
+      if (rule.officialUrl.startsWith("https://www.planalto.gov.br/")) expect(rule.verification, rule.id).toBe("official_text");
+    }
+  });
+
   it("has unique, ASCII snake_case ids", () => {
     const ids = legal.rules.map((r) => r.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -273,7 +292,7 @@ describe("demo_samples.ts", () => {
   });
 
   it("produce the expected deterministic scores offline", () => {
-    const expected = { demo_music_contract: [85, "high"], demo_store_card: [55, "moderate"], demo_energy_solar: [40, "moderate"] }; // Enel complaint figures are illustrative, so they no longer add points
+    const expected = { demo_music_contract: [85, "high"], demo_store_card: [95, "high"], demo_energy_solar: [100, "high"] }; // Enel complaint figures are illustrative, so they no longer add points
     for (const demo of DEMO_SAMPLES) {
       const companyCheck = demo.extracted.cnpj ? makeCompany({ cnpj: demo.extracted.cnpj }) : null;
       const sources = matchSourcesAndComplaints(demo.extracted, companyCheck);

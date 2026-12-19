@@ -27,6 +27,16 @@ const DOC_TYPE_LABELS_EN: Record<DocumentType, string> = {
 const LEGAL_FOOTER_EN =
   "Lê AÍ is informational and does not replace a lawyer, Public Defender, or Procon.";
 
+/** "2026-10-01" → "out/2026" (or "Oct 2026"); anything else (e.g. a cache label) is shown as is. */
+function formatReferenceMonth(referenceDate: string, isEn: boolean): string {
+  const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(referenceDate);
+  if (!match) return referenceDate;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, 1);
+  return isEn
+    ? date.toLocaleDateString("en-US", { month: "short", year: "numeric" })
+    : date.toLocaleDateString("pt-BR", { month: "short", year: "numeric" }).replace(".", "").replace(" de ", "/");
+}
+
 type ResultTab = "resumo" | "pontos" | "fontes" | "agir";
 
 interface ResultViewProps {
@@ -186,7 +196,7 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
           <>
             {meta.noticesPtBr.length > 0 ? (
               <div className="space-y-2 rounded-[1.375rem] border border-white/20 p-4 text-small text-fog">
-                {meta.noticesPtBr.map((notice) => (
+                {(isEn && meta.noticesEn?.length ? meta.noticesEn : meta.noticesPtBr).map((notice) => (
                   <p key={notice} className="flex items-start gap-2.5">
                     <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-lime" />
                     <span>{notice}</span>
@@ -252,7 +262,7 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
                     {[
                       { label: isEn ? "This document" : "Este documento", value: rateComparison.doc, bar: "bg-panel", strong: true },
                       {
-                        label: `${isEn ? "BCB average" : "Média BCB"} (${rateComparison.bcb.referenceDate})`,
+                        label: `${isEn ? "BCB average" : "Média BCB"} (${formatReferenceMonth(rateComparison.bcb.referenceDate, isEn)})`,
                         value: rateComparison.bcb.monthlyAvgRatePct,
                         bar: "bg-lime",
                         strong: false,
@@ -289,7 +299,10 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
                 ) : null}
 
                 <ul className="space-y-2 text-small text-ink">
-                  {financialMath.plainMathHighlights.map((line) => (
+                  {(isEn && financialMath.plainMathHighlightsEn?.length
+                    ? financialMath.plainMathHighlightsEn
+                    : financialMath.plainMathHighlights
+                  ).map((line) => (
                     <li key={line} className="flex items-start gap-2.5">
                       <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-ink" />
                       <span>{line}</span>

@@ -33,6 +33,23 @@ If Gemini is unavailable, the whole pipeline still works with the pre-written te
 | 4. User interface | Not started (the home page is a placeholder) |
 | 5. Final verification | Not started |
 
+## Legal validation status
+
+**The legal library is not yet professionally validated.** It is a prototype for orientation, not legal advice.
+
+What has been done (19/12/2026):
+- Every law cited from Planalto (CDC, Código Civil, Lei do Inquilinato, Lei 9.610/1998, Lei 14.300/2022, Tarifa Social / Lei 15.235/2025) was checked against the official compiled text, including recent amendments.
+- ANEEL (REN 1.000/2021, art. 359) and Banco Central (Res. CMN 4.549/2017) rules were checked by a team member on the official sites, which block automated tools. Each source shows how it was verified in the app ("texto oficial" or "em cópia").
+- Complaint figures are unaltered official extracts (Banco Central ranking, Q3 2026; Senacon Sindec ranking, 2025).
+- Pending change: the Código Civil reform (PL 4/2025) is still in the Senate and may change cited articles.
+
+What still has to happen before any public use (estimated **2–3 weeks**):
+1. Review of all rules, summaries and applicability notes by a licensed legal professional (e.g. a law school clinic or the Defensoria Pública).
+2. A fixed re-check schedule for laws that change often (ANEEL, Banco Central).
+3. Field testing of the explanations with residents of Perus.
+
+The status lives in `src/data/legal_rules.json` (`validation`) and is shown on every result and in the Privacy tab, so it can be updated in one place once the review is done.
+
 ## Getting started
 
 Requirements: Node.js 20.9 or newer (developed on Node 24).

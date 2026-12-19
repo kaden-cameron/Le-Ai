@@ -39,7 +39,7 @@ const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 10;
 
 const EPHEMERAL_NOTICE =
-  "Sua imagem foi processada apenas na memória do servidor e descartada ao final desta análise. O Lê AÍ não guarda documentos. Para apagar o resultado do seu celular, toque em “Apagar agora” ou feche a aba.";
+  "Sua imagem foi processada apenas na memória do servidor e descartada ao final desta análise. O Lê AÍ não guarda documentos. Para apagar o resultado do seu celular, toque em “Apagar” no topo do resultado ou feche a aba.";
 
 const NOTICES = {
   mock: "Modo demonstração: a leitura por IA está desligada (sem chave da API ou modo de teste). Mostramos a análise de um exemplo anônimo, não da sua foto.",
@@ -50,6 +50,16 @@ const NOTICES = {
   companyUnavailable: "Não foi possível consultar a Receita Federal agora. A empresa não entrou na pontuação.",
   bcbCached: "A taxa média do Banco Central usada é um valor de referência em cache, porque a consulta ao vivo não respondeu.",
 } as const;
+
+const NOTICES_EN: Record<keyof typeof NOTICES, string> = {
+  mock: "Demo mode: AI reading is turned off (no API key or test mode). We are showing the analysis of an anonymous example, not your photo.",
+  demoMock: "Demo mode: AI reading is turned off. This anonymous example uses its already-read text and Lê AÍ's verified standard explanations.",
+  demoAiFallback: "AI reading of the example was not available right now; we used this example's already-read text.",
+  orientationFallback: "The explanation was built from Lê AÍ's verified standard texts, because the AI was not available right now.",
+  orientationAdjusted: "Some parts of the AI explanation were replaced by Lê AÍ's verified standard texts.",
+  companyUnavailable: "We could not check the Federal Revenue registry right now. The company was not included in the score.",
+  bcbCached: "The Central Bank average rate used is a cached reference value, because the live lookup did not respond.",
+};
 
 /* ───────────────────────── Responses ───────────────────────── */
 
@@ -196,7 +206,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const settings = getGeminiSettings();
   const aiEnabled = isGeminiEnabled(settings);
-  const notices: string[] = [];
+  const noticeKeys: (keyof typeof NOTICES)[] = [];
 
   try {
     /* ── Pass 1: extraction ─────────────────────────────────────────── */
@@ -216,7 +226,7 @@ export async function POST(request: Request): Promise<Response> {
       const fallbackSample = DEMO_SAMPLES[0];
       extracted = structuredClone(fallbackSample.extracted);
       meta = { mode: "mock", extraction: "demo_reference", demoSampleId: fallbackSample.id };
-      notices.push(NOTICES.mock);
+      noticeKeys.push("mock");
     } else if (aiEnabled) {
       meta = { mode: "demo", extraction: "gemini_text", demoSampleId: input.sample.id };
       try {
@@ -226,12 +236,12 @@ export async function POST(request: Request): Promise<Response> {
         logFailure("demo_pass1_fallback", asPassError(1, error));
         extracted = structuredClone(input.sample.extracted);
         meta.extraction = "demo_reference";
-        notices.push(NOTICES.demoAiFallback);
+        noticeKeys.push("demoAiFallback");
       }
     } else {
       extracted = structuredClone(input.sample.extracted);
       meta = { mode: "demo", extraction: "demo_reference", demoSampleId: input.sample.id };
-      notices.push(NOTICES.demoMock);
+      noticeKeys.push("demoMock");
     }
 
     /* ── Middle: deterministic verification ─────────────────────────── */
@@ -249,10 +259,10 @@ export async function POST(request: Request): Promise<Response> {
     });
 
     if (companyCheck?.dataSource === "unavailable" && companyCheck.situacaoCadastral === "NÃO CONSULTADA") {
-      notices.push(NOTICES.companyUnavailable);
+      noticeKeys.push("companyUnavailable");
     }
     if (bcbBenchmark.dataSource === "cached_fallback" && extracted.monthlyInterestRatePct !== null) {
-      notices.push(NOTICES.bcbCached);
+      noticeKeys.push("bcbCached");
     }
 
     const verified: VerifiedAnalysisData = { extracted, companyCheck, bcbBenchmark, financialMath, risk, sources };
@@ -279,11 +289,11 @@ export async function POST(request: Request): Promise<Response> {
           aiAdjustedFields = aiAdjustedFields.filter((field) => field !== "spokenScriptPtBr");
         }
         orientation = "gemini";
-        if (aiAdjustedFields.length > 0) notices.push(NOTICES.orientationAdjusted);
+        if (aiAdjustedFields.length > 0) noticeKeys.push("orientationAdjusted");
       } catch (error) {
         logFailure("pass2_fallback", asPassError(2, error));
         plainSummary = buildDeterministicPlainSummary(verified, now);
-        notices.push(NOTICES.orientationFallback);
+        noticeKeys.push("orientationFallback");
       }
     } else {
       plainSummary = buildDeterministicPlainSummary(verified, now);
@@ -295,7 +305,7 @@ export async function POST(request: Request): Promise<Response> {
       ephemeralNotice: EPHEMERAL_NOTICE,
       ...verified,
       plainSummary,
-      meta: { ...meta, orientation, aiAdjustedFields, noticesPtBr: notices },
+      meta: { ...meta, orientation, aiAdjustedFields, noticesPtBr: noticeKeys.map((key) => NOTICES[key]), noticesEn: noticeKeys.map((key) => NOTICES_EN[key]) },
     };
     return Response.json(body, { status: 200, headers: NO_STORE_HEADERS });
   } catch (error) {

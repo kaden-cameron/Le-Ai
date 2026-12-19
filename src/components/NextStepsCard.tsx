@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { Check, Copy, MessageCircle, Phone } from "lucide-react";
 import { ExternalLink, telHref } from "@/components/ui";
+import { localizeActionStep, PROFESSIONAL_REFERRAL_NOTICE_EN } from "@/data/content_en";
 import { useLanguage } from "@/lib/languageStore";
+import { PROFESSIONAL_REFERRAL_NOTICE } from "@/lib/plainOrientation";
 import type { ActionStep } from "@/types/analysis";
 
 interface NextStepsCardProps {
@@ -39,7 +41,8 @@ export function NextStepsCard({ steps, copyableSummary, referralNotice }: NextSt
         </div>
 
         <ol className="relative">
-          {steps.map((step, index) => {
+          {steps.map((original, index) => {
+            const step = localizeActionStep(original, isEn);
             const last = index === steps.length - 1;
             return (
               <li key={`${step.title}-${index}`} className="relative flex gap-3.5 pb-4 last:pb-1">
@@ -125,7 +128,9 @@ export function NextStepsCard({ steps, copyableSummary, referralNotice }: NextSt
           </p>
         ) : null}
 
-        <p className="text-meta text-ink-muted">{referralNotice}</p>
+        <p className="text-meta text-ink-muted">
+          {isEn && referralNotice === PROFESSIONAL_REFERRAL_NOTICE ? PROFESSIONAL_REFERRAL_NOTICE_EN : referralNotice}
+        </p>
       </section>
     </div>
   );

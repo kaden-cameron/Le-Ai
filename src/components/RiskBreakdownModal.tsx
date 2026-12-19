@@ -3,8 +3,10 @@
 import { useEffect, useRef } from "react";
 import { CheckCircle2, ChevronDown, Circle, X } from "lucide-react";
 import { useLanguage } from "@/lib/languageStore";
-import { RISK_RUBRIC } from "@/lib/riskEngine";
+import { RISK_LEVEL_LABELS_EN, RISK_RUBRIC } from "@/lib/riskEngine";
 import type { DeterministicRiskResult } from "@/types/analysis";
+
+const RUBRIC_EN = new Map<string, string>(RISK_RUBRIC.map((rule) => [rule.ruleId, rule.labelEn]));
 
 interface RiskBreakdownModalProps {
   open: boolean;
@@ -64,7 +66,7 @@ export function RiskBreakdownModal({ open, onClose, risk }: RiskBreakdownModalPr
               <p className="text-small font-medium text-ink-muted">
                 {isEn ? "Score for this document" : "Pontuação deste documento"}
               </p>
-              <p className="font-semibold text-ink">{risk.labelPtBr}</p>
+              <p className="font-semibold text-ink">{isEn ? RISK_LEVEL_LABELS_EN[risk.level] : risk.labelPtBr}</p>
             </div>
             <span className="rounded-full bg-panel px-4 py-2 text-xl font-semibold text-lime">
               {risk.score}/100
@@ -90,13 +92,15 @@ export function RiskBreakdownModal({ open, onClose, risk }: RiskBreakdownModalPr
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-2.5">
                         <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-lime" />
-                        <p className="font-medium text-snow">{item.labelPtBr}</p>
+                        <p className="font-medium text-snow">
+                          {isEn ? (item.labelEn ?? RUBRIC_EN.get(item.ruleId) ?? item.labelPtBr) : item.labelPtBr}
+                        </p>
                       </div>
                       <span className="shrink-0 rounded-full bg-lime px-2.5 py-0.5 text-small font-semibold text-ink">
                         +{item.pointsAdded}
                       </span>
                     </div>
-                    <p className="mt-1.5 pl-7 text-small text-fog">{item.reasonPtBr}</p>
+                    <p className="mt-1.5 pl-7 text-small text-fog">{isEn ? (item.reasonEn ?? item.reasonPtBr) : item.reasonPtBr}</p>
                   </li>
                 ))}
               </ul>
@@ -125,11 +129,11 @@ export function RiskBreakdownModal({ open, onClose, risk }: RiskBreakdownModalPr
                         ) : (
                           <Circle aria-hidden className="mt-0.5 size-4 shrink-0 text-fog-dark" />
                         )}
-                        <p className="text-small font-medium text-snow">{rule.labelPtBr}</p>
+                        <p className="text-small font-medium text-snow">{isEn ? rule.labelEn : rule.labelPtBr}</p>
                       </div>
                       <span className="shrink-0 text-small font-medium text-fog-dark">+{rule.points} pts</span>
                     </div>
-                    <p className="mt-1 pl-6 text-small text-fog-dark">{rule.triggerPtBr}</p>
+                    <p className="mt-1 pl-6 text-small text-fog-dark">{isEn ? rule.triggerEn : rule.triggerPtBr}</p>
                   </li>
                 );
               })}

@@ -24,6 +24,7 @@ const {
   ORIENTATION_SYSTEM_INSTRUCTION,
   GeminiPassError,
   DEFAULT_GEMINI_MODEL,
+  FALLBACK_GEMINI_MODEL,
   thinkingConfigFor,
 } = await import("@/lib/gemini");
 const { getDemoSample } = await import("@/data/demo_samples");
@@ -211,7 +212,9 @@ describe("extractDocumentWithGemini (mocked SDK)", () => {
   it("classifies quota, timeout, invalid JSON and blocked responses", async () => {
     const input = { kind: "image" as const, base64: "AAAA", mimeType: "image/png" };
 
-    generateContent.mockRejectedValueOnce(new ApiError({ message: "RESOURCE_EXHAUSTED", status: 429 }));
+    generateContent
+      .mockRejectedValueOnce(new ApiError({ message: "RESOURCE_EXHAUSTED", status: 429 }))
+      .mockRejectedValueOnce(new ApiError({ message: "RESOURCE_EXHAUSTED", status: 429 }));
     await expect(extractDocumentWithGemini(input, SETTINGS)).rejects.toMatchObject({ reason: "quota", pass: 1 });
 
     generateContent.mockRejectedValueOnce(Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" }));
@@ -241,9 +244,24 @@ describe("extractDocumentWithGemini (mocked SDK)", () => {
       expect(generateContent).toHaveBeenCalledTimes(2);
     });
 
-    it("does not retry client errors such as a retired model (404)", async () => {
+    it("switches to the fallback model when the main model's quota runs out", async () => {
+      generateContent
+        .mockRejectedValueOnce(new ApiError({ message: "RESOURCE_EXHAUSTED", status: 429 }))
+        .mockResolvedValueOnce({ text: JSON.stringify(getDemoSample("demo_store_card")!.extracted) });
+      await expect(extractDocumentWithGemini(input, SETTINGS)).resolves.toMatchObject({ monthlyInterestRatePct: 18.9 });
+      expect(generateContent).toHaveBeenCalledTimes(2);
+      expect(generateContent.mock.calls[1][0]).toMatchObject({ model: FALLBACK_GEMINI_MODEL });
+    });
+
+    it("tries the fallback model once for a retired model (404), then gives up", async () => {
       generateContent.mockRejectedValue(new ApiError({ message: "NOT_FOUND", status: 404 }));
       await expect(extractDocumentWithGemini(input, SETTINGS)).rejects.toMatchObject({ reason: "api_error", status: 404 });
+      expect(generateContent).toHaveBeenCalledTimes(2);
+    });
+
+    it("does not retry other client errors (400)", async () => {
+      generateContent.mockRejectedValue(new ApiError({ message: "INVALID_ARGUMENT", status: 400 }));
+      await expect(extractDocumentWithGemini(input, SETTINGS)).rejects.toMatchObject({ reason: "api_error", status: 400 });
       expect(generateContent).toHaveBeenCalledTimes(1);
     });
   });

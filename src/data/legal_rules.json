@@ -1,5 +1,24 @@
 {
   "lastReviewed": "2026-12-19",
+  "validation": {
+    "status": "pending_professional_review",
+    "statusLabelPtBr": "Em validação",
+    "statusLabelEn": "Under validation",
+    "whatWasDonePtBr": "Cada lei e norma citada foi conferida pela equipe no texto oficial (Planalto, ANEEL e Banco Central) em 19/12/2026.",
+    "whatWasDoneEn": "The team checked every cited law and regulation against the official text (Planalto, ANEEL and Banco Central) on 19 Dec 2026.",
+    "nextStepPtBr": "Revisão completa por um profissional do Direito, estimada em 2 a 3 semanas, antes de qualquer uso público.",
+    "nextStepEn": "Full review by a licensed legal professional, estimated at 2 to 3 weeks, before any public use.",
+    "pendingReformsPtBr": "A reforma do Código Civil (PL 4/2025) está em discussão no Senado e pode mudar artigos citados aqui.",
+    "pendingReformsEn": "The Civil Code reform (PL 4/2025) is still being debated in the Senate and may change articles cited here.",
+    "checkedAgainst": [
+      "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
+      "https://www.planalto.gov.br/ccivil_03/leis/l8245.htm",
+      "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
+      "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12212.htm",
+      "https://www2.aneel.gov.br/cedoc/ren20211000.html",
+      "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o&numero=4549"
+    ]
+  },
   "rules": [
     {
       "id": "cdc_art_51",
@@ -19,7 +38,8 @@
         "excessive_exit_penalty"
       ],
       "appliesToDocTypes": ["credit_card_or_loan", "music_or_service_contract", "electricity_or_water_bill", "other"],
-      "applicabilityNotePtBr": "Vale quando existe relação de consumo. Em contratos entre artista e agência, se o CDC se aplica depende do caso — confirme com um profissional."
+      "applicabilityNotePtBr": "Vale quando existe relação de consumo. Em contratos entre artista e agência, se o CDC se aplica depende do caso — confirme com um profissional.",
+      "verification": "official_text"
     },
     {
       "id": "cdc_art_51_i",
@@ -37,7 +57,8 @@
         "rental_contract",
         "other"
       ],
-      "applicabilityNotePtBr": "Vale quando existe relação de consumo. Em contratos entre artista e agência, se o CDC se aplica depende do caso — confirme com um profissional."
+      "applicabilityNotePtBr": "Vale quando existe relação de consumo. Em contratos entre artista e agência, se o CDC se aplica depende do caso — confirme com um profissional.",
+      "verification": "official_text"
     },
     {
       "id": "cdc_art_51_x_xiii",
@@ -49,7 +70,8 @@
       "lastVerified": "2026-12-19",
       "appliesToFlags": ["unclear_or_one_sided_terms", "hidden_annual_or_admin_fee"],
       "appliesToDocTypes": ["credit_card_or_loan", "electricity_or_water_bill", "other"],
-      "applicabilityNotePtBr": "Vale quando existe relação de consumo. Bancos e financeiras também seguem regras do Banco Central sobre aviso de mudança de tarifas — confirme com o Procon-SP."
+      "applicabilityNotePtBr": "Vale quando existe relação de consumo. Bancos e financeiras também seguem regras do Banco Central sobre aviso de mudança de tarifas — confirme com o Procon-SP.",
+      "verification": "official_text"
     },
     {
       "id": "cdc_art_51_vii_xi",
@@ -67,7 +89,8 @@
         "rental_contract",
         "other"
       ],
-      "applicabilityNotePtBr": "Vale quando existe relação de consumo. Em contratos entre artista e agência, se o CDC se aplica depende do caso — confirme com um profissional."
+      "applicabilityNotePtBr": "Vale quando existe relação de consumo. Em contratos entre artista e agência, se o CDC se aplica depende do caso — confirme com um profissional.",
+      "verification": "official_text"
     },
     {
       "id": "cdc_art_46_47",
@@ -76,7 +99,7 @@
       "title": "Contratos devem ser claros — e dúvidas favorecem o consumidor",
       "summaryPtBr": "O contrato precisa ser escrito de forma clara, e o consumidor precisa ter a chance de conhecer o conteúdo antes de assinar. Quando uma cláusula é confusa, ela deve ser interpretada da forma mais favorável ao consumidor.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["unpaid_extra_chores_clause", "hidden_annual_or_admin_fee", "unclear_or_one_sided_terms"],
       "appliesToDocTypes": [
         "credit_card_or_loan",
@@ -85,7 +108,8 @@
         "utility_shutoff_notice",
         "other"
       ],
-      "applicabilityNotePtBr": "Vale quando existe relação de consumo."
+      "applicabilityNotePtBr": "Vale quando existe relação de consumo.",
+      "verification": "official_text"
     },
     {
       "id": "cdc_art_54",
@@ -94,10 +118,11 @@
       "title": "Contrato de adesão: letra legível e destaque para o que limita seus direitos",
       "summaryPtBr": "Em contratos prontos (de adesão), o texto deve ser claro, com letra de tamanho não menor que 12. As cláusulas que limitam direitos do consumidor devem aparecer com destaque, para serem vistas e entendidas com facilidade.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["hidden_annual_or_admin_fee", "unclear_or_one_sided_terms"],
       "appliesToDocTypes": ["credit_card_or_loan", "music_or_service_contract", "other"],
-      "applicabilityNotePtBr": "Vale quando existe relação de consumo."
+      "applicabilityNotePtBr": "Vale quando existe relação de consumo.",
+      "verification": "official_text"
     },
     {
       "id": "cdc_art_49",
@@ -106,10 +131,11 @@
       "title": "Direito de arrependimento em 7 dias",
       "summaryPtBr": "Quando a contratação acontece fora da loja (por internet, telefone ou em domicílio), o consumidor pode desistir em até 7 dias a partir da assinatura ou do recebimento do produto ou serviço, com devolução dos valores pagos.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["hidden_annual_or_admin_fee", "high_credit_interest"],
       "appliesToDocTypes": ["credit_card_or_loan"],
-      "applicabilityNotePtBr": "Só vale para contratações feitas fora do estabelecimento comercial."
+      "applicabilityNotePtBr": "Só vale para contratações feitas fora do estabelecimento comercial.",
+      "verification": "official_text"
     },
     {
       "id": "cdc_art_52",
@@ -121,7 +147,8 @@
       "lastVerified": "2026-12-19",
       "appliesToFlags": ["high_credit_interest", "hidden_annual_or_admin_fee", "excessive_late_fee"],
       "appliesToDocTypes": ["credit_card_or_loan", "music_or_service_contract", "other"],
-      "applicabilityNotePtBr": "O limite de 2% para a multa por atraso vale para compras a prazo e crédito ao consumidor. Em outros contratos, confirme com um profissional."
+      "applicabilityNotePtBr": "O limite de 2% para a multa por atraso vale para compras a prazo e crédito ao consumidor. Em outros contratos, confirme com um profissional.",
+      "verification": "official_text"
     },
     {
       "id": "cdc_art_54b",
@@ -130,9 +157,10 @@
       "title": "Oferta de crédito deve mostrar o CET e os juros por mês",
       "summaryPtBr": "Antes de contratar crédito, o consumidor deve receber informações claras sobre o Custo Efetivo Total (CET), a taxa efetiva mensal de juros, os juros e encargos em caso de atraso, o valor das parcelas e o direito de quitar a dívida antes do prazo.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["high_credit_interest", "hidden_annual_or_admin_fee"],
-      "appliesToDocTypes": ["credit_card_or_loan"]
+      "appliesToDocTypes": ["credit_card_or_loan"],
+      "verification": "official_text"
     },
     {
       "id": "lei_14690_2023_rotativo",
@@ -141,10 +169,11 @@
       "title": "Juros do rotativo do cartão não podem passar de 100% da dívida",
       "summaryPtBr": "Desde janeiro de 2024, a soma de juros e encargos do rotativo e do parcelamento da fatura do cartão de crédito não pode passar do valor original da dívida. Exemplo: uma dívida de R$ 500 não pode passar de R$ 1.000 só com juros e encargos.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14690.htm",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["high_credit_interest"],
       "appliesToDocTypes": ["credit_card_or_loan"],
-      "applicabilityNotePtBr": "Vale para cartões de crédito emitidos por instituições autorizadas pelo Banco Central, o que inclui a maioria dos cartões de loja ligados a financeiras."
+      "applicabilityNotePtBr": "Vale para cartões de crédito emitidos por instituições autorizadas pelo Banco Central, o que inclui a maioria dos cartões de loja ligados a financeiras.",
+      "verification": "official_text"
     },
     {
       "id": "cdc_art_42",
@@ -153,9 +182,10 @@
       "title": "Cobrança sem ameaça — e devolução em dobro do que foi cobrado indevidamente",
       "summaryPtBr": "Na cobrança de dívidas, o consumidor não pode ser exposto a constrangimento nem a ameaça. Quem paga uma cobrança indevida tem direito a receber de volta o dobro do que pagou a mais, com correção, salvo engano justificável da empresa.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["power_diversion_accusation"],
-      "appliesToDocTypes": ["electricity_or_water_bill", "utility_shutoff_notice"]
+      "appliesToDocTypes": ["electricity_or_water_bill", "utility_shutoff_notice"],
+      "verification": "official_text"
     },
     {
       "id": "cdc_art_22",
@@ -166,7 +196,8 @@
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
       "lastVerified": "2026-12-19",
       "appliesToFlags": ["utility_shutoff_warning", "power_diversion_accusation"],
-      "appliesToDocTypes": ["electricity_or_water_bill", "utility_shutoff_notice"]
+      "appliesToDocTypes": ["electricity_or_water_bill", "utility_shutoff_notice"],
+      "verification": "official_text"
     },
     {
       "id": "lei_8987_art_6",
@@ -175,9 +206,10 @@
       "title": "Corte por falta de pagamento: só com aviso prévio e nunca no fim de semana",
       "summaryPtBr": "O corte de um serviço público por falta de pagamento só pode acontecer depois de aviso prévio. Ele não pode começar em sexta-feira, sábado, domingo, feriado ou no dia anterior a um feriado.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l8987cons.htm",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["utility_shutoff_warning"],
-      "appliesToDocTypes": ["utility_shutoff_notice", "electricity_or_water_bill"]
+      "appliesToDocTypes": ["utility_shutoff_notice", "electricity_or_water_bill"],
+      "verification": "official_text"
     },
     {
       "id": "lei_14300_2022",
@@ -186,9 +218,23 @@
       "title": "Energia solar em casa é um direito regulamentado",
       "summaryPtBr": "A lei garante que o consumidor pode gerar a própria energia, por exemplo com placas solares, e ligá-la à rede da distribuidora. Para isso, é preciso fazer a solicitação de acesso e seguir as regras de conexão da distribuidora.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/l14300.htm",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["solar_grid_connection_dispute"],
-      "appliesToDocTypes": ["utility_shutoff_notice", "electricity_or_water_bill"]
+      "appliesToDocTypes": ["utility_shutoff_notice", "electricity_or_water_bill"],
+      "verification": "official_text"
+    },
+    {
+      "id": "tarifa_social_energia",
+      "category": "legislation",
+      "citation": "Lei 12.212/2010, Art. 1º (redação da Lei 15.235/2025) — Tarifa Social de Energia Elétrica",
+      "title": "Conta de luz pode ser gratuita até 80 kWh para famílias de baixa renda",
+      "summaryPtBr": "Famílias inscritas no CadÚnico com renda de até meio salário mínimo por pessoa podem receber a Tarifa Social: desconto de 100% na energia usada até 80 kWh por mês. O que passar de 80 kWh é cobrado normalmente.",
+      "officialUrl": "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12212.htm",
+      "lastVerified": "2026-12-19",
+      "verification": "official_text",
+      "appliesToFlags": ["utility_shutoff_warning", "power_diversion_accusation", "solar_grid_connection_dispute"],
+      "appliesToDocTypes": ["electricity_or_water_bill", "utility_shutoff_notice"],
+      "applicabilityNotePtBr": "É preciso estar no CadÚnico com os dados atualizados. Confirme se você tem direito com a distribuidora ou no CRAS do seu bairro."
     },
     {
       "id": "cc_art_423",
@@ -197,14 +243,15 @@
       "title": "Contrato de adesão: cláusula ambígua favorece quem assinou",
       "summaryPtBr": "Em contratos prontos (de adesão), em que você só assina sem poder mudar as cláusulas, se alguma cláusula for ambígua ou contraditória, deve valer a interpretação mais favorável a quem aderiu ao contrato.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": [
         "minimum_revenue_penalty_trap",
         "unpaid_extra_chores_clause",
         "long_exclusivity_lockin",
         "unclear_or_one_sided_terms"
       ],
-      "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "other"]
+      "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "other"],
+      "verification": "official_text"
     },
     {
       "id": "cc_art_424",
@@ -216,7 +263,8 @@
       "lastVerified": "2026-12-19",
       "appliesToFlags": ["rights_waiver"],
       "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "credit_card_or_loan", "other"],
-      "applicabilityNotePtBr": "Só vale para contratos de adesão, em que você não pôde negociar as cláusulas."
+      "applicabilityNotePtBr": "Só vale para contratos de adesão, em que você não pôde negociar as cláusulas.",
+      "verification": "official_text"
     },
     {
       "id": "cc_art_422",
@@ -234,7 +282,8 @@
         "copyright_or_image_rights_transfer",
         "excessive_exit_penalty"
       ],
-      "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "other"]
+      "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "other"],
+      "verification": "official_text"
     },
     {
       "id": "cc_art_157",
@@ -246,7 +295,8 @@
       "lastVerified": "2026-12-19",
       "appliesToFlags": ["minimum_revenue_penalty_trap"],
       "appliesToDocTypes": ["music_or_service_contract", "other"],
-      "applicabilityNotePtBr": "A lesão precisa ser reconhecida pela Justiça, e há prazo de 4 anos para pedir (Código Civil, art. 178). Confirme com a Defensoria ou um advogado."
+      "applicabilityNotePtBr": "A lesão precisa ser reconhecida pela Justiça, e há prazo de 4 anos para pedir (Código Civil, art. 178). Confirme com a Defensoria ou um advogado.",
+      "verification": "official_text"
     },
     {
       "id": "cc_art_412",
@@ -258,7 +308,8 @@
       "lastVerified": "2026-12-19",
       "appliesToFlags": ["minimum_revenue_penalty_trap", "excessive_exit_penalty"],
       "appliesToDocTypes": ["music_or_service_contract", "other"],
-      "applicabilityNotePtBr": "Só se aplica se a cobrança for tratada como multa (cláusula penal). Uma \"meta mínima\" pode ser vista de outra forma — confirme com um profissional."
+      "applicabilityNotePtBr": "Só se aplica se a cobrança for tratada como multa (cláusula penal). Uma \"meta mínima\" pode ser vista de outra forma — confirme com um profissional.",
+      "verification": "official_text"
     },
     {
       "id": "cc_art_413",
@@ -270,7 +321,8 @@
       "lastVerified": "2026-12-19",
       "appliesToFlags": ["minimum_revenue_penalty_trap", "excessive_exit_penalty"],
       "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "other"],
-      "applicabilityNotePtBr": "Só se aplica se a cobrança for tratada como multa (cláusula penal). Uma \"meta mínima\" pode ser vista de outra forma — confirme com um profissional."
+      "applicabilityNotePtBr": "Só se aplica se a cobrança for tratada como multa (cláusula penal). Uma \"meta mínima\" pode ser vista de outra forma — confirme com um profissional.",
+      "verification": "official_text"
     },
     {
       "id": "cc_art_596",
@@ -282,7 +334,8 @@
       "lastVerified": "2026-12-19",
       "appliesToFlags": ["unpaid_extra_chores_clause"],
       "appliesToDocTypes": ["music_or_service_contract", "other"],
-      "applicabilityNotePtBr": "Se houver ordens, horário fixo e trabalho regular, pode ser relação de emprego. Nesse caso, procure a Defensoria Pública ou a Justiça do Trabalho."
+      "applicabilityNotePtBr": "Se houver ordens, horário fixo e trabalho regular, pode ser relação de emprego. Nesse caso, procure a Defensoria Pública ou a Justiça do Trabalho.",
+      "verification": "official_text"
     },
     {
       "id": "lei_9610_direitos_autorais",
@@ -293,7 +346,8 @@
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "lastVerified": "2026-12-19",
       "appliesToFlags": ["copyright_or_image_rights_transfer"],
-      "appliesToDocTypes": ["music_or_service_contract", "other"]
+      "appliesToDocTypes": ["music_or_service_contract", "other"],
+      "verification": "official_text"
     },
     {
       "id": "cc_art_20",
@@ -304,7 +358,8 @@
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
       "lastVerified": "2026-12-19",
       "appliesToFlags": ["copyright_or_image_rights_transfer"],
-      "appliesToDocTypes": ["music_or_service_contract", "other"]
+      "appliesToDocTypes": ["music_or_service_contract", "other"],
+      "verification": "official_text"
     },
     {
       "id": "lei_inquilinato_art_37",
@@ -313,9 +368,10 @@
       "title": "Só uma garantia por contrato de aluguel",
       "summaryPtBr": "A lei lista as garantias possíveis no aluguel (caução, fiança, seguro-fiança e cessão de quotas de fundo de investimento) e proíbe exigir mais de uma delas no mesmo contrato. Por exemplo: caução e fiador ao mesmo tempo.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l8245.htm",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["illegal_double_rental_guarantee"],
-      "appliesToDocTypes": ["rental_contract"]
+      "appliesToDocTypes": ["rental_contract"],
+      "verification": "official_text"
     },
     {
       "id": "lei_inquilinato_art_38",
@@ -324,9 +380,10 @@
       "title": "Caução em dinheiro tem limite de 3 aluguéis",
       "summaryPtBr": "A caução em dinheiro não pode passar do valor de três meses de aluguel e deve ser depositada em caderneta de poupança. O rendimento pertence ao inquilino quando a caução for devolvida.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l8245.htm",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["illegal_double_rental_guarantee"],
-      "appliesToDocTypes": ["rental_contract"]
+      "appliesToDocTypes": ["rental_contract"],
+      "verification": "official_text"
     },
     {
       "id": "aneel_ren_1000_corte",
@@ -337,7 +394,8 @@
       "officialUrl": "https://www2.aneel.gov.br/cedoc/ren20211000.html",
       "lastVerified": "2026-12-19",
       "appliesToFlags": ["utility_shutoff_warning"],
-      "appliesToDocTypes": ["utility_shutoff_notice", "electricity_or_water_bill"]
+      "appliesToDocTypes": ["utility_shutoff_notice", "electricity_or_water_bill"],
+      "verification": "official_text"
     },
     {
       "id": "aneel_ren_1000_solar",
@@ -346,9 +404,10 @@
       "title": "Energia solar em casa é permitida, mas precisa de aprovação da distribuidora",
       "summaryPtBr": "Ter energia solar em casa é permitido no Brasil. Porém, ligar o sistema na rede elétrica exige pedido e aprovação formal da distribuidora. Quando há divergência na medição, existe um caminho próprio para apresentar defesa.",
       "officialUrl": "https://www2.aneel.gov.br/cedoc/ren20211000.html",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["solar_grid_connection_dispute"],
-      "appliesToDocTypes": ["utility_shutoff_notice", "electricity_or_water_bill"]
+      "appliesToDocTypes": ["utility_shutoff_notice", "electricity_or_water_bill"],
+      "verification": "official_text"
     },
     {
       "id": "aneel_ren_1000_toi",
@@ -357,9 +416,10 @@
       "title": "Direitos em caso de acusação de irregularidade no medidor",
       "summaryPtBr": "Quando a distribuidora aponta irregularidade na medição, o consumidor tem direito de acompanhar a perícia, receber cópia do Termo de Ocorrência e Inspeção (TOI) e apresentar defesa administrativa antes de aceitar a cobrança.",
       "officialUrl": "https://www2.aneel.gov.br/cedoc/ren20211000.html",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["power_diversion_accusation"],
-      "appliesToDocTypes": ["utility_shutoff_notice", "electricity_or_water_bill"]
+      "appliesToDocTypes": ["utility_shutoff_notice", "electricity_or_water_bill"],
+      "verification": "official_text"
     },
     {
       "id": "aneel_ouvidoria_guide",
@@ -368,9 +428,10 @@
       "title": "Reclamação contra a distribuidora de energia",
       "summaryPtBr": "Primeiro registre a reclamação na distribuidora e anote o protocolo. Se o problema não for resolvido, você pode reclamar gratuitamente na ANEEL pelo telefone 167 ou pelo site.",
       "officialUrl": "https://www.gov.br/aneel",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["utility_shutoff_warning", "power_diversion_accusation", "solar_grid_connection_dispute"],
-      "appliesToDocTypes": ["utility_shutoff_notice", "electricity_or_water_bill"]
+      "appliesToDocTypes": ["utility_shutoff_notice", "electricity_or_water_bill"],
+      "verification": "official_text"
     },
     {
       "id": "bcb_cartao_rotativo",
@@ -379,9 +440,11 @@
       "title": "O rotativo do cartão tem prazo para acabar",
       "summaryPtBr": "A dívida só pode ficar no rotativo do cartão até o vencimento da fatura seguinte. Depois disso, o banco ou a financeira deve oferecer um parcelamento, em condições mais vantajosas que as do rotativo.",
       "officialUrl": "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o&numero=4549",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["high_credit_interest"],
-      "appliesToDocTypes": ["credit_card_or_loan"]
+      "appliesToDocTypes": ["credit_card_or_loan"],
+      "verification": "official_text",
+      "applicabilityNotePtBr": "A partir de 1º de julho de 2027, quem deixar 3 ou mais faturas no rotativo em 6 meses poderá ter o limite do cartão reduzido aos poucos (Resolução BCB nº 610/2026)."
     },
     {
       "id": "procon_sp_guide",
@@ -401,7 +464,8 @@
         "excessive_exit_penalty",
         "excessive_late_fee"
       ],
-      "appliesToDocTypes": ["credit_card_or_loan", "electricity_or_water_bill", "utility_shutoff_notice", "other"]
+      "appliesToDocTypes": ["credit_card_or_loan", "electricity_or_water_bill", "utility_shutoff_notice", "other"],
+      "verification": "official_text"
     },
     {
       "id": "consumidor_gov_guide",
@@ -410,9 +474,10 @@
       "title": "Reclamação online direto com a empresa",
       "summaryPtBr": "Plataforma pública e gratuita em que o consumidor registra a reclamação e a empresa tem até 10 dias para responder. Bom primeiro passo para cobranças indevidas e problemas com cartões e serviços.",
       "officialUrl": "https://www.consumidor.gov.br",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": ["hidden_annual_or_admin_fee", "high_credit_interest", "unclear_or_one_sided_terms"],
-      "appliesToDocTypes": ["credit_card_or_loan", "electricity_or_water_bill"]
+      "appliesToDocTypes": ["credit_card_or_loan", "electricity_or_water_bill"],
+      "verification": "official_text"
     },
     {
       "id": "defensoria_sp_guide",
@@ -432,7 +497,8 @@
         "copyright_or_image_rights_transfer",
         "excessive_exit_penalty"
       ],
-      "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "utility_shutoff_notice", "other"]
+      "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "utility_shutoff_notice", "other"],
+      "verification": "official_text"
     }
   ]
 }

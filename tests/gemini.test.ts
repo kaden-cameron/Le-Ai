@@ -227,6 +227,15 @@ describe("extractDocumentWithGemini (mocked SDK)", () => {
     await expect(extractDocumentWithGemini(input, SETTINGS)).rejects.toBeInstanceOf(GeminiPassError);
   });
 
+  it("pins a fixed seed and greedy sampling for extraction so the same photo scores the same", async () => {
+    generateContent.mockResolvedValueOnce({ text: JSON.stringify(getDemoSample("demo_store_card")!.extracted) });
+    await extractDocumentWithGemini({ kind: "image", base64: "AAAA", mimeType: "image/png" }, SETTINGS);
+    const config = generateContent.mock.calls[0][0].config;
+    expect(config.temperature).toBe(0);
+    expect(config.topK).toBe(1);
+    expect(typeof config.seed).toBe("number");
+  });
+
   describe("transient errors", () => {
     const input = { kind: "image" as const, base64: "AAAA", mimeType: "image/png" };
 

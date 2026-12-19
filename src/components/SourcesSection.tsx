@@ -232,33 +232,76 @@ export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
               <span className="text-meta text-fog-dark">{complaints.snapshotPeriod}</span>
             </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-baseline justify-between text-small">
-                <span className="text-fog">Reclamações resolvidas</span>
-                <span className="text-xl font-semibold text-lime">{formatPct(complaints.resolutionRatePct)}</span>
+            {complaints.resolutionRatePct !== null ? (
+              <div className="space-y-1.5">
+                <div className="flex items-baseline justify-between text-small">
+                  <span className="text-fog">Reclamações resolvidas</span>
+                  <span className="text-xl font-semibold text-lime">{formatPct(complaints.resolutionRatePct)}</span>
+                </div>
+                <div className="h-2.5 overflow-hidden rounded-full bg-panel">
+                  <div
+                    className="h-full origin-left rounded-full bg-lime animate-grow-x"
+                    style={{ width: `${Math.min(100, complaints.resolutionRatePct)}%` }}
+                  />
+                </div>
               </div>
-              <div className="h-2.5 overflow-hidden rounded-full bg-panel">
-                <div
-                  className="h-full origin-left rounded-full bg-lime animate-grow-x"
-                  style={{ width: `${Math.min(100, complaints.resolutionRatePct)}%` }}
-                />
-              </div>
-            </div>
+            ) : null}
 
-            <dl className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
-                <dt className="text-meta text-fog-dark">Reclamações</dt>
-                <dd className="font-medium text-snow">{complaints.totalComplaints.toLocaleString("pt-BR")}</dd>
-              </div>
-              <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
-                <dt className="text-meta text-fog-dark">Resposta</dt>
-                <dd className="font-medium text-snow">{complaints.avgResponseDays.toFixed(1).replace(".", ",")} dias</dd>
-              </div>
-              <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
-                <dt className="text-meta text-fog-dark">Nota</dt>
-                <dd className="font-medium text-snow">{complaints.satisfactionScoreOutOf5.toFixed(1).replace(".", ",")}/5</dd>
-              </div>
-            </dl>
+            {complaints.dataKind === "official" ? (
+              <dl className="grid grid-cols-2 gap-2 text-center">
+                <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
+                  <dt className="text-meta text-fog-dark">Reclamações respondidas</dt>
+                  <dd className="font-medium text-snow">{complaints.totalComplaints.toLocaleString("pt-BR")}</dd>
+                </div>
+                <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
+                  <dt className="text-meta text-fog-dark">Procedentes</dt>
+                  <dd className="font-medium text-snow">
+                    {complaints.validComplaints !== null ? complaints.validComplaints.toLocaleString("pt-BR") : "Não publicado"}
+                  </dd>
+                </div>
+                <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
+                  <dt className="text-meta text-fog-dark">Índice por 1 mi de clientes</dt>
+                  <dd className="font-medium text-snow">
+                    {complaints.complaintIndexPerMillionClients !== null
+                      ? complaints.complaintIndexPerMillionClients.toLocaleString("pt-BR", { maximumFractionDigits: 2 })
+                      : "Não publicado"}
+                  </dd>
+                </div>
+                <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
+                  <dt className="text-meta text-fog-dark">Clientes</dt>
+                  <dd className="font-medium text-snow">
+                    {complaints.totalClients !== null ? complaints.totalClients.toLocaleString("pt-BR") : "Não publicado"}
+                  </dd>
+                </div>
+              </dl>
+            ) : (
+              <dl className="grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
+                  <dt className="text-meta text-fog-dark">Reclamações</dt>
+                  <dd className="font-medium text-snow">{complaints.totalComplaints.toLocaleString("pt-BR")}</dd>
+                </div>
+                <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
+                  <dt className="text-meta text-fog-dark">Resposta</dt>
+                  <dd className="font-medium text-snow">
+                    {complaints.avgResponseDays !== null
+                      ? `${complaints.avgResponseDays.toFixed(1).replace(".", ",")} dias`
+                      : "—"}
+                  </dd>
+                </div>
+                <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
+                  <dt className="text-meta text-fog-dark">Nota</dt>
+                  <dd className="font-medium text-snow">
+                    {complaints.satisfactionScoreOutOf5 !== null
+                      ? `${complaints.satisfactionScoreOutOf5.toFixed(1).replace(".", ",")}/5`
+                      : "—"}
+                  </dd>
+                </div>
+              </dl>
+            )}
+
+            <ExternalLink href={complaints.sourceUrl} className="min-h-11 text-small font-medium text-lime">
+              {complaints.dataKind === "official" ? "Ver dados oficiais do Banco Central" : "Fonte dos dados"}
+            </ExternalLink>
           </div>
         ) : (
           <p className="rounded-[1.125rem] bg-panel-raised p-3.5 text-small text-fog-dark">

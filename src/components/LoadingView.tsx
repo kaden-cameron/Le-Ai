@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { Check, FileText, Loader2, X } from "lucide-react";
 import { ScreenHeader } from "@/components/ui";
 
 const STEPS = [
-  "Comprimindo imagem no seu celular...",
-  "Extraindo cláusulas e valores...",
-  "Consultando Receita Federal, Banco Central e fontes oficiais...",
-  "Traduzindo juridiquês para português simples...",
+  { label: "Preparando a foto", meta: "no seu celular" },
+  { label: "Lendo cláusulas e valores", meta: "IA · só extração" },
+  { label: "Conferindo fontes oficiais", meta: "Receita · BCB · Leis" },
+  { label: "Traduzindo para português simples", meta: "revisado por regras" },
 ] as const;
 
 interface LoadingViewProps {
@@ -24,8 +24,8 @@ export function LoadingView({ previewUrl, previewAlt, stage, onCancel }: Loading
   useEffect(() => {
     if (stage !== "analyzing") return;
     const t0 = window.setTimeout(() => setAnalyzingStep(1), 0);
-    const t1 = window.setTimeout(() => setAnalyzingStep(2), 1600);
-    const t2 = window.setTimeout(() => setAnalyzingStep(3), 3800);
+    const t1 = window.setTimeout(() => setAnalyzingStep(2), 1800);
+    const t2 = window.setTimeout(() => setAnalyzingStep(3), 4200);
     return () => {
       window.clearTimeout(t0);
       window.clearTimeout(t1);
@@ -34,56 +34,77 @@ export function LoadingView({ previewUrl, previewAlt, stage, onCancel }: Loading
   }, [stage]);
 
   const stepIndex = stage === "compressing" ? 0 : analyzingStep;
+  const progress = Math.round(((stepIndex + 0.5) / STEPS.length) * 100);
 
   return (
     <div className="flex flex-1 flex-col gap-5 pb-nav animate-fade-in">
       <ScreenHeader
-        title="Analisando"
-        subtitle="Isso leva alguns segundos..."
+        title="Lendo seu documento"
+        subtitle="Leva uns 10 segundos. Pode deixar a tela aberta."
         onBack={onCancel}
         backLabel="Cancelar análise"
+        actions={
+          <button type="button" onClick={onCancel} className="pill-btn">
+            <X aria-hidden className="size-4" />
+            Cancelar
+          </button>
+        }
       />
 
       <div className="space-y-4 px-5">
-        {previewUrl ? (
-          <div className="card overflow-hidden p-3">
-            <div className="relative h-44 w-full overflow-hidden rounded-[1.25rem] bg-panel">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+        <div className="card-paper p-3">
+          <div className="viewfinder relative h-56 w-full overflow-hidden rounded-[1.375rem] bg-panel p-5">
+            {previewUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={previewUrl}
                 alt={previewAlt}
-                className="h-full w-full object-cover opacity-80 blur-[2px]"
+                className="h-full w-full rounded-lg object-cover object-top opacity-90"
               />
-              <div className="absolute inset-0 flex items-center justify-center bg-panel/35">
-                <span className="inline-flex items-center gap-2 rounded-full bg-panel px-4 py-2 text-small font-medium text-lime">
-                  <Loader2 aria-hidden className="size-4 animate-spin" />
-                  Lendo em memória...
-                </span>
+            ) : (
+              <div className="flex h-full items-center justify-center text-fog">
+                <FileText aria-hidden className="size-14" />
               </div>
+            )}
+            <span
+              aria-hidden
+              className="absolute inset-x-3 h-10 -translate-y-1/2 bg-[linear-gradient(180deg,transparent,rgb(238_255_26/0.35)_50%,transparent)] animate-scan"
+            >
+              <span className="absolute inset-x-0 top-1/2 h-0.5 bg-lime shadow-[0_0_12px_2px_rgb(238_255_26/0.7)]" />
+            </span>
+          </div>
+
+          <div className="space-y-2 px-2 pb-1 pt-4">
+            <div className="flex items-center justify-between text-small">
+              <span className="font-medium text-ink">{STEPS[stepIndex].label}...</span>
+              <span className="font-semibold text-ink tabular-nums">{progress}%</span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label="Progresso da análise"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={progress}
+              className="h-2.5 overflow-hidden rounded-full bg-card"
+            >
+              <div className="h-full rounded-full bg-panel transition-[width] duration-700 ease-out" style={{ width: `${progress}%` }} />
             </div>
           </div>
-        ) : null}
+        </div>
 
-        <section aria-live="polite" className="panel space-y-3 p-5">
-          <p className="text-small font-medium text-fog-dark">Etapas da verificação</p>
-          <ol className="space-y-2.5">
-            {STEPS.map((label, index) => {
+        <section aria-live="polite" aria-label="Etapas da verificação" className="panel p-3">
+          <ol>
+            {STEPS.map(({ label, meta }, index) => {
               const done = index < stepIndex;
               const current = index === stepIndex;
               return (
                 <li
                   key={label}
-                  className={`flex items-center gap-3.5 rounded-2xl p-3.5 transition-colors ${
-                    current ? "bg-panel-raised text-snow" : done ? "bg-panel-raised/60 text-fog" : "text-fog-dark"
-                  }`}
+                  className={`flex items-center gap-3.5 rounded-[1.125rem] p-2.5 transition-colors ${current ? "bg-panel-raised" : ""}`}
                 >
                   <span
-                    className={`flex size-8 shrink-0 items-center justify-center rounded-full ${
-                      done
-                        ? "bg-lime text-ink"
-                        : current
-                          ? "bg-card text-ink animate-pulse-ring"
-                          : "border border-line text-fog-dark"
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
+                      done ? "bg-lime text-ink" : current ? "bg-card text-ink animate-pulse-ring" : "border border-white/15 text-fog-dark"
                     }`}
                   >
                     {done ? (
@@ -91,19 +112,23 @@ export function LoadingView({ previewUrl, previewAlt, stage, onCancel }: Loading
                     ) : current ? (
                       <Loader2 aria-hidden className="size-4 animate-spin" />
                     ) : (
-                      <span className="text-small font-medium">{index + 1}</span>
+                      <span className="text-meta font-medium">{index + 1}</span>
                     )}
                   </span>
-                  <span className="text-small font-medium">{label}</span>
+                  <span className={`min-w-0 flex-1 text-small font-medium ${done || current ? "text-snow" : "text-fog-dark"}`}>
+                    {label}
+                    {done ? <span className="sr-only"> (concluído)</span> : current ? <span className="sr-only"> (em andamento)</span> : null}
+                  </span>
+                  <span className="shrink-0 text-meta text-fog-dark">{meta}</span>
                 </li>
               );
             })}
           </ol>
         </section>
 
-        <button type="button" onClick={onCancel} className="btn-secondary w-full">
-          Cancelar
-        </button>
+        <p className="px-2 text-center text-meta text-fog">
+          Sua foto é lida só na memória e descartada logo depois.
+        </p>
       </div>
     </div>
   );

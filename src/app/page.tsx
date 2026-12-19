@@ -8,7 +8,7 @@ import { DisclaimerGate } from "@/components/DisclaimerGate";
 import { LoadingView } from "@/components/LoadingView";
 import { PrivacyAndSourcesView } from "@/components/PrivacyAndSourcesView";
 import { ResultView } from "@/components/ResultView";
-import { BrandMark } from "@/components/ui";
+import { BrandMark, Wordmark } from "@/components/ui";
 import { getDemoSample, type DemoSampleId } from "@/data/demo_samples";
 import { compressImage, ImageCompressionError } from "@/lib/compressImage";
 import {
@@ -47,6 +47,10 @@ export default function Home() {
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToast(null), 3200);
   };
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [disclaimer, activeTab, flow.step]);
 
   useEffect(() => {
     return () => {
@@ -105,7 +109,6 @@ export default function Home() {
 
       revokePreview();
       setFlow({ step: "result", data: payload });
-      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       revokePreview();
@@ -149,7 +152,6 @@ export default function Home() {
       }
 
       setFlow({ step: "result", data: payload });
-      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       setFlow({ step: "capture" });
@@ -160,9 +162,12 @@ export default function Home() {
   /* Before hydration: neutral splash so the app is never flashed behind the disclaimer gate. */
   if (disclaimer === "unknown") {
     return (
-      <main className="flex flex-1 flex-col items-center justify-center gap-3 px-5">
-        <BrandMark size={52} />
-        <p className="text-small text-fog">Carregando Lê AÍ...</p>
+      <main className="flex flex-1 flex-col items-center justify-center gap-4 px-5">
+        <span className="animate-float">
+          <BrandMark size={64} />
+        </span>
+        <Wordmark className="text-3xl text-snow" />
+        <span className="sr-only">Carregando...</span>
       </main>
     );
   }
@@ -216,8 +221,8 @@ export default function Home() {
       <BottomNav
         activeTab={activeTab}
         onSelect={(tab) => {
+          if (tab === activeTab) window.scrollTo({ top: 0, behavior: "smooth" });
           setActiveTab(tab);
-          window.scrollTo({ top: 0, behavior: "smooth" });
         }}
       />
 
@@ -225,7 +230,7 @@ export default function Home() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed inset-x-0 bottom-24 z-50 mx-auto w-[calc(100%-2.5rem)] max-w-[23rem] rounded-full bg-lime px-5 py-3 text-center text-small font-semibold text-ink shadow-xl animate-toast"
+          className="fixed inset-x-0 bottom-28 z-50 mx-auto w-[calc(100%-2.5rem)] max-w-[23rem] rounded-full bg-lime px-5 py-3 text-center text-small font-semibold text-ink shadow-xl animate-toast"
         >
           {toast}
         </div>

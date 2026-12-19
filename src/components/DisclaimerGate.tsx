@@ -1,25 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Scale, ShieldAlert, ShieldCheck } from "lucide-react";
-import { BrandMark } from "@/components/ui";
+import { ArrowRight, Check, EyeOff, Languages, Scale } from "lucide-react";
+import { BrandMark, IconCircle, Wordmark } from "@/components/ui";
 import { acceptDisclaimer } from "@/lib/disclaimerStore";
 
 const POINTS = [
   {
-    icon: ShieldCheck,
-    title: "O que o Lê AÍ faz",
-    text: "Traduz contratos, cartões, contas de luz e avisos de corte para português simples, com contas e fontes oficiais.",
+    icon: Languages,
+    title: "Traduz para português simples",
+    text: "Contratos, cartões, contas de luz e avisos de corte, com contas e fontes oficiais.",
   },
   {
     icon: Scale,
-    title: "O que o Lê AÍ NÃO faz",
-    text: "Não é advogado, não dá parecer jurídico oficial e não diz se você vai ganhar na justiça.",
+    title: "Não é advogado",
+    text: "Não dá parecer jurídico e não diz quem ganha na justiça.",
   },
   {
-    icon: ShieldAlert,
-    title: "Como cuidamos da sua foto",
-    text: "Processamento apenas na memória, sem salvar em banco de dados. Cubra CPF, RG e dados bancários antes de fotografar.",
+    icon: EyeOff,
+    title: "Não guarda sua foto",
+    text: "Lida só na memória. Cubra CPF, RG e dados bancários antes.",
   },
 ] as const;
 
@@ -31,74 +31,78 @@ export function DisclaimerGate() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="disclaimer-title"
-      className="flex flex-1 flex-col justify-between gap-6 px-5 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-[max(env(safe-area-inset-top),2rem)] animate-fade-in"
+      aria-describedby="disclaimer-desc"
+      className="flex min-h-dvh flex-1 flex-col animate-fade-in min-[30rem]:min-h-0"
     >
-      <div className="space-y-6">
-        <header className="space-y-3">
-          <div className="flex items-center gap-3">
-            <BrandMark size={48} />
-            <div>
-              <p className="text-small font-medium text-fog">Team K-MAP · Gratuito</p>
-              <h1 id="disclaimer-title" className="text-3xl font-light tracking-tight text-snow">
-                Lê <span className="font-semibold text-lime">AÍ</span>
-              </h1>
-            </div>
+      <div className="flex-1 space-y-6 px-5 pb-6 pt-[max(env(safe-area-inset-top),1.5rem)]">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <BrandMark size={40} />
+            <Wordmark className="text-2xl text-snow" />
           </div>
-          <p className="text-lg font-light text-fog">Entenda seus direitos. Proteja seu lar.</p>
-        </header>
+          <span className="rounded-pill bg-bubble px-3.5 py-2 text-meta font-medium text-ink">Grátis · Perus</span>
+        </div>
 
-        <section className="panel space-y-4 p-5">
-          <p className="text-small font-medium text-lime">Antes de começar, leia com calma:</p>
-          <p className="text-body text-snow">
-            O Lê AÍ não é um advogado e não fornece aconselhamento jurídico oficial. As análises são apenas orientação
-            informativa para ajudar você a entender documentos e procurar ajuda qualificada.
+        <div className="space-y-2">
+          <h1 id="disclaimer-title" className="text-[2.375rem] font-light leading-[1.08] tracking-tight text-snow">
+            Antes de começar
+          </h1>
+          <p id="disclaimer-desc" className="text-body font-light text-fog">
+            O Lê AÍ é uma orientação informativa para você entender documentos e buscar ajuda certa.
           </p>
+        </div>
 
-          <ul className="space-y-3 pt-1">
-            {POINTS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex items-start gap-3.5 rounded-2xl bg-panel-raised p-3.5">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-card text-ink">
-                  <Icon aria-hidden className="size-5" />
-                </span>
-                <div className="space-y-0.5">
-                  <h2 className="font-medium text-snow">{title}</h2>
-                  <p className="text-small text-fog">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <ul className="panel space-y-1 p-2.5">
+          {POINTS.map(({ icon: Icon, title, text }, index) => (
+            <li
+              key={title}
+              className="flex items-start gap-3.5 rounded-[1.25rem] p-3 animate-slide-up"
+              style={{ animationDelay: `${120 + index * 90}ms` }}
+            >
+              <IconCircle tone={index === 1 ? "lime" : "bubble"}>
+                <Icon aria-hidden className="size-5" />
+              </IconCircle>
+              <div className="min-w-0 space-y-0.5 pt-0.5">
+                <h2 className="font-medium text-snow">{title}</h2>
+                <p className="text-small text-fog-dark">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <div className="card-paper space-y-4 p-5">
-        <label className="flex cursor-pointer items-start gap-3.5 tap-target">
-          <input
-            type="checkbox"
-            checked={checked}
-            onChange={(event) => setChecked(event.target.checked)}
-            className="sr-only"
-          />
-          <span
-            aria-hidden
-            className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg border-2 transition-colors ${
-              checked ? "border-panel bg-panel text-lime" : "border-ink-muted bg-paper text-transparent"
-            }`}
-          >
-            <Check className="size-4 stroke-[3]" />
-          </span>
-          <span className="text-small font-medium text-ink">
-            Entendi que o Lê AÍ é uma ferramenta informativa e não substitui um advogado.
-          </span>
-        </label>
+      <div className="sticky bottom-0 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+        <div className="card-paper space-y-4 p-5">
+          <label className="flex cursor-pointer items-start gap-3.5 tap-target">
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={(event) => setChecked(event.target.checked)}
+              className="peer sr-only"
+            />
+            <span
+              aria-hidden
+              className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-[0.6rem] border-2 transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-lime ${
+                checked ? "border-panel bg-panel text-lime" : "border-ink-muted bg-paper text-transparent"
+              }`}
+            >
+              <Check className="size-4 stroke-[3]" />
+            </span>
+            <span className="text-body font-medium text-ink">
+              Entendi que o Lê AÍ é informativo e não substitui um advogado.
+            </span>
+          </label>
 
-        <button
-          type="button"
-          disabled={!checked}
-          onClick={() => acceptDisclaimer()}
-          className="btn-primary w-full text-body"
-        >
-          Entendi e concordo · Continuar
-        </button>
+          <button
+            type="button"
+            disabled={!checked}
+            onClick={() => acceptDisclaimer()}
+            className="btn-primary w-full text-body disabled:bg-card disabled:text-ink-muted disabled:opacity-100"
+          >
+            Entendi e concordo · Continuar
+            <ArrowRight aria-hidden className="size-5" />
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -1,93 +1,128 @@
 "use client";
 
-import { useState } from "react";
-import { BookOpen, ChevronDown, Quote } from "lucide-react";
+import { useId, useState } from "react";
+import { BookOpen, ChevronDown, Quote, Scale } from "lucide-react";
 import { StatusChip } from "@/components/ui";
 import type { PlainClauseExplanation } from "@/types/analysis";
 
 interface ClauseReviewCardProps {
   clause: PlainClauseExplanation;
-  highlighted?: boolean;
+  index: number;
+  open: boolean;
+  onToggle: () => void;
 }
 
-export function ClauseReviewCard({ clause, highlighted = false }: ClauseReviewCardProps) {
+/** Strips the fixed "Em palavras simples:" lead-in, which the card already shows as a label. */
+function stripLead(text: string): string {
+  return text.replace(/^em palavras simples:\s*/i, "");
+}
+
+export function ClauseReviewCard({ clause, index, open, onToggle }: ClauseReviewCardProps) {
   const [selectedTerm, setSelectedTerm] = useState<string | null>(null);
   const activeGlossary = clause.glossary.find((item) => item.term === selectedTerm) ?? null;
+  const detailsId = useId();
 
-  const badgeTone = clause.statusBadge === "Vale revisar com atenção" ? "coral" : "lime";
+  const strong = clause.statusBadge === "Vale revisar com atenção";
 
   return (
-    <article className={`${highlighted ? "card-paper" : "card"} space-y-4 p-5`}>
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold text-ink">{clause.clauseLabel}</h3>
-        <StatusChip tone={badgeTone}>{clause.statusBadge}</StatusChip>
-      </header>
-
-      {/* Highlighted plain Portuguese box */}
-      <div className="rounded-2xl bg-panel p-4 text-snow">
-        <p className="text-body leading-relaxed">{clause.plainPortuguese}</p>
-        <p className="mt-2.5 border-t border-line pt-2.5 text-small text-fog">
-          <span className="font-semibold text-lime">Por que importa: </span>
-          {clause.whyItMattersForHomeOrBudget}
-        </p>
-      </div>
-
-      {/* Collapsible original quote */}
-      <details className="group rounded-2xl bg-card-soft/80 p-3.5">
-        <summary className="flex items-center justify-between gap-2 text-small font-medium text-ink-muted tap-target">
-          <span className="inline-flex items-center gap-2">
-            <Quote aria-hidden className="size-4 shrink-0" />
-            Texto original encontrado
+    <article
+      className={`overflow-hidden rounded-card shadow-card transition-colors ${open ? "bg-paper" : "bg-card"} text-ink`}
+    >
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={detailsId}
+        className="flex w-full flex-col gap-3 p-5 text-left"
+      >
+        <span className="flex w-full items-center gap-3">
+          <span
+            className={`flex size-11 shrink-0 items-center justify-center rounded-full text-body font-semibold ${
+              strong ? "bg-panel text-lime" : "bg-bubble text-ink"
+            }`}
+          >
+            {index + 1}
           </span>
-          <ChevronDown aria-hidden className="size-4 shrink-0 transition-transform group-open:rotate-180" />
-        </summary>
-        <blockquote className="mt-2.5 border-l-2 border-ink-muted/40 pl-3 text-small italic text-ink">
-          “{clause.originalQuote}”
-        </blockquote>
-      </details>
+          <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+            <span className="block max-w-full truncate font-semibold">{clause.clauseLabel}</span>
+            <StatusChip tone={strong ? "coral" : "lime"}>{clause.statusBadge}</StatusChip>
+          </span>
+        </span>
 
-      {/* Mini-glossary chips */}
-      {clause.glossary.length > 0 ? (
-        <div className="space-y-2.5">
-          <p className="inline-flex items-center gap-1.5 text-small font-medium text-ink-muted">
-            <BookOpen aria-hidden className="size-4" />
-            Mini-Glossário (toque para entender):
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {clause.glossary.map((item) => {
-              const active = item.term === selectedTerm;
-              return (
-                <button
-                  key={item.term}
-                  type="button"
-                  onClick={() => setSelectedTerm(active ? null : item.term)}
-                  aria-expanded={active}
-                  className={`rounded-full px-3.5 py-2 text-small font-medium transition-colors tap-target ${
-                    active ? "bg-panel text-lime" : "bg-bubble text-ink hover:bg-card-soft"
-                  }`}
-                >
-                  {item.term}
-                </button>
-              );
-            })}
+        <span className="text-body leading-relaxed">{stripLead(clause.plainPortuguese)}</span>
+
+        <span className="flex items-center justify-between gap-2 border-t border-line-dark pt-3 text-small font-medium text-ink-muted">
+          <span>{open ? "Ocultar detalhes" : "Por que importa · texto original"}</span>
+          <ChevronDown aria-hidden className={`size-5 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+        </span>
+      </button>
+
+      {open ? (
+        <div id={detailsId} className="space-y-4 px-5 pb-5 animate-fade-in">
+          <div className="rounded-[1.25rem] bg-panel p-4 text-snow">
+            <p className="text-meta font-semibold uppercase tracking-wide text-lime">Por que importa</p>
+            <p className="mt-1.5 text-small text-fog">{clause.whyItMattersForHomeOrBudget}</p>
           </div>
-          {activeGlossary ? (
-            <div className="rounded-2xl bg-paper p-3.5 text-small text-ink shadow-sm animate-fade-in">
-              <p className="font-semibold text-ink">{activeGlossary.term}</p>
-              <p className="mt-1 text-ink-muted">{activeGlossary.simpleExplanation}</p>
+
+          <figure className="space-y-2">
+            <figcaption className="inline-flex items-center gap-1.5 text-meta font-medium text-ink-muted">
+              <Quote aria-hidden className="size-3.5" />
+              Texto original encontrado
+            </figcaption>
+            <blockquote className="rounded-[1.25rem] bg-card px-4 py-3 text-small italic text-ink">
+              “{clause.originalQuote}”
+            </blockquote>
+          </figure>
+
+          {clause.glossary.length > 0 ? (
+            <div className="space-y-2.5">
+              <p className="inline-flex items-center gap-1.5 text-meta font-medium text-ink-muted">
+                <BookOpen aria-hidden className="size-3.5" />
+                Palavras difíceis · toque para entender
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {clause.glossary.map((item) => {
+                  const active = item.term === selectedTerm;
+                  return (
+                    <button
+                      key={item.term}
+                      type="button"
+                      onClick={() => setSelectedTerm(active ? null : item.term)}
+                      aria-expanded={active}
+                      className={`min-h-11 rounded-pill px-4 text-small font-medium transition-colors ${
+                        active ? "bg-panel text-lime" : "bg-bubble text-ink hover:bg-card-soft"
+                      }`}
+                    >
+                      {item.term}
+                    </button>
+                  );
+                })}
+              </div>
+              {activeGlossary ? (
+                <div className="rounded-[1.25rem] border border-line-dark bg-paper p-3.5 text-small animate-fade-in">
+                  <p className="font-semibold">{activeGlossary.term}</p>
+                  <p className="mt-0.5 text-ink-muted">{activeGlossary.simpleExplanation}</p>
+                </div>
+              ) : null}
             </div>
           ) : null}
-        </div>
-      ) : null}
 
-      {/* Related source citations */}
-      {clause.relatedSourceCitations.length > 0 ? (
-        <div className="flex flex-wrap gap-1.5 border-t border-line-dark pt-3">
-          {clause.relatedSourceCitations.map((citation) => (
-            <span key={citation} className="rounded-full bg-paper/80 px-2.5 py-1 text-small text-ink-muted">
-              {citation}
-            </span>
-          ))}
+          {clause.relatedSourceCitations.length > 0 ? (
+            <div className="space-y-2 pt-1">
+              <div aria-hidden className="dash-line h-px" />
+              <p className="inline-flex items-center gap-1.5 pt-1 text-meta font-medium text-ink-muted">
+                <Scale aria-hidden className="size-3.5" />
+                Fontes ligadas a este ponto
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {clause.relatedSourceCitations.map((citation) => (
+                  <span key={citation} className="rounded-pill bg-card px-3 py-1 text-meta text-ink">
+                    {citation}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </article>

@@ -1,10 +1,18 @@
 "use client";
 
 import { useRef } from "react";
-import { AlertCircle, Camera, ChevronRight, FileText, Image as ImageIcon, ShieldAlert, Sparkles } from "lucide-react";
+import { AlertCircle, ArrowRight, Camera, FileSearch, Image as ImageIcon, Landmark, ShieldAlert, X } from "lucide-react";
 import { DEMO_SAMPLES, type DemoSampleId } from "@/data/demo_samples";
-import { BrandMark, ScreenHeader, StatusChip } from "@/components/ui";
+import { BrandMark, IconCircle, ListPanel, ScreenHeader, StatStrip, Wordmark } from "@/components/ui";
 import { LEGAL_FOOTER_PTBR } from "@/types/analysis";
+
+const DOC_KINDS = ["Contratos", "Cartão de loja", "Conta de luz", "Aviso de corte", "Aluguel"] as const;
+
+const HOW_IT_WORKS = [
+  { icon: Camera, title: "Você fotografa", meta: "1 foto" },
+  { icon: FileSearch, title: "A IA lê o texto e os valores", meta: "~10 s" },
+  { icon: Landmark, title: "Conferimos com fontes oficiais", meta: "Leis, BCB, Receita" },
+] as const;
 
 interface CaptureViewProps {
   onSelectFile: (file: File) => void;
@@ -26,51 +34,59 @@ export function CaptureView({ onSelectFile, onSelectDemo, errorMessage, onDismis
   return (
     <div className="flex flex-1 flex-col gap-5 pb-nav animate-fade-in">
       <ScreenHeader
-        title="Lê AÍ"
+        leading={
+          <div className="flex items-center gap-2.5">
+            <BrandMark size={44} />
+            <Wordmark className="text-2xl text-snow" />
+          </div>
+        }
+        actions={<span className="pill-btn">Grátis · Perus</span>}
+        title="O que vamos ler hoje?"
         subtitle="Entenda seus direitos. Proteja seu lar."
-        leading={<BrandMark size={44} />}
-        actions={<StatusChip tone="dark">Gratuito · Perus</StatusChip>}
       />
 
-      <div className="space-y-4 px-5">
+      <StatStrip
+        label="Resumo do serviço"
+        items={[
+          { label: "Custo", value: "R$ 0", tone: "dark", weight: 0.9 },
+          { label: "Fotos salvas", value: "Nenhuma", tone: "lime", weight: 1.35 },
+          { label: "Fontes", value: "Oficiais", tone: "hatched", weight: 1.15 },
+        ]}
+      />
+
+      <div className="space-y-5 px-5">
         {errorMessage ? (
-          <div role="alert" className="card-paper flex items-start gap-3 border-2 border-risk-high p-4 animate-slide-up">
+          <div role="alert" className="card-paper flex items-start gap-3 p-4 ring-2 ring-risk-high animate-slide-up">
             <AlertCircle aria-hidden className="mt-0.5 size-5 shrink-0 text-risk-high-ink" />
-            <div className="flex-1 space-y-1">
+            <div className="min-w-0 flex-1 space-y-0.5">
               <p className="font-semibold text-risk-high-ink">Não foi possível analisar</p>
               <p className="text-small text-ink">{errorMessage}</p>
             </div>
-            <button
-              type="button"
-              onClick={onDismissError}
-              className="rounded-full bg-bubble px-3 py-1.5 text-small font-medium text-ink tap-target"
-            >
-              Fechar
+            <button type="button" onClick={onDismissError} className="icon-btn size-10" aria-label="Fechar aviso">
+              <X aria-hidden className="size-4" />
             </button>
           </div>
         ) : null}
 
-        {/* Privacy nudge banner (SPEC guardrail 6) */}
-        <div className="panel flex items-start gap-3.5 p-4">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-lime text-ink">
-            <ShieldAlert aria-hidden className="size-5" />
-          </span>
-          <div className="space-y-0.5">
-            <p className="text-small font-semibold text-lime">Dica de privacidade</p>
-            <p className="text-small text-snow">
-              Dica de privacidade: cubra seu CPF, RG ou dados bancários antes de tirar a foto.
-            </p>
-          </div>
-        </div>
-
         {/* Main capture card */}
-        <section className="card-paper space-y-3.5 p-5">
-          <div className="space-y-1">
-            <h2 className="text-xl font-semibold text-ink">Fotografe um documento</h2>
-            <p className="text-small text-ink-muted">
-              Contrato, proposta de cartão, conta de luz ou água, aviso de corte ou aluguel.
-            </p>
-          </div>
+        <section aria-labelledby="capture-heading" className="card-paper space-y-4 p-4 animate-slide-up">
+          <button
+            type="button"
+            onClick={() => cameraInputRef.current?.click()}
+            className="viewfinder group relative flex h-44 w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-[1.375rem] bg-panel text-snow"
+            aria-describedby="capture-hint"
+          >
+            <span className="flex size-16 items-center justify-center rounded-full bg-lime text-ink shadow-[0_0_0_10px_rgb(238_255_26/0.12)] transition-transform group-active:scale-95 animate-float">
+              <Camera aria-hidden className="size-7" />
+            </span>
+            <span id="capture-heading" className="text-lg font-medium">
+              Fotografar documento
+            </span>
+          </button>
+
+          <p id="capture-hint" className="px-1 text-center text-small text-ink-muted">
+            Foto da página inteira, com boa luz e sem reflexo.
+          </p>
 
           <input
             ref={cameraInputRef}
@@ -79,6 +95,7 @@ export function CaptureView({ onSelectFile, onSelectDemo, errorMessage, onDismis
             capture="environment"
             onChange={handleFileChange}
             className="sr-only"
+            tabIndex={-1}
             aria-label="Tirar foto do documento com a câmera traseira"
           />
           <input
@@ -87,68 +104,97 @@ export function CaptureView({ onSelectFile, onSelectDemo, errorMessage, onDismis
             accept="image/*"
             onChange={handleFileChange}
             className="sr-only"
+            tabIndex={-1}
             aria-label="Escolher foto do documento na galeria"
           />
 
-          <button
-            type="button"
-            onClick={() => cameraInputRef.current?.click()}
-            className="btn-primary w-full text-body"
-          >
-            <Camera aria-hidden className="size-5" />
-            Tirar Foto do Documento
-          </button>
-
-          <button
-            type="button"
-            onClick={() => galleryInputRef.current?.click()}
-            className="btn-secondary w-full text-body"
-          >
-            <ImageIcon aria-hidden className="size-5" />
-            Escolher da Galeria
-          </button>
-
-          <p className="text-center text-small text-ink-muted">
-            Processamento só na memória · 0 segundos salvos nos nossos servidores.
-          </p>
-        </section>
-
-        {/* 1-tap anonymized demo samples */}
-        <section aria-labelledby="demos-heading" className="panel space-y-3.5 p-5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Sparkles aria-hidden className="size-5 text-lime" />
-              <h2 id="demos-heading" className="text-lg font-medium text-snow">
-                Ou teste com um exemplo anônimo
-              </h2>
-            </div>
-            <span className="text-small text-fog-dark">1 toque</span>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button type="button" onClick={() => cameraInputRef.current?.click()} className="btn-primary px-3 text-body">
+              <Camera aria-hidden className="size-5" />
+              Tirar foto
+            </button>
+            <button type="button" onClick={() => galleryInputRef.current?.click()} className="btn-secondary px-3 text-body">
+              <ImageIcon aria-hidden className="size-5" />
+              Galeria
+            </button>
           </div>
 
-          <div className="space-y-2.5">
-            {DEMO_SAMPLES.map((sample) => (
+          <div className="flex items-start gap-2.5 rounded-[1.125rem] bg-card px-3.5 py-3">
+            <ShieldAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-ink" />
+            <p className="text-small text-ink">
+              <span className="font-semibold">Dica de privacidade:</span> cubra seu CPF, RG ou dados bancários antes de
+              tirar a foto.
+            </p>
+          </div>
+        </section>
+
+        <ul aria-label="Documentos aceitos" className="-mx-5 flex gap-2 overflow-x-auto px-5 no-scrollbar">
+          {DOC_KINDS.map((kind) => (
+            <li key={kind} className="shrink-0 rounded-pill border border-white/25 px-3.5 py-1.5 text-meta text-fog">
+              {kind}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* 1-tap anonymized demo samples, as horizontal tiles */}
+      <section aria-labelledby="demos-heading" className="space-y-3">
+        <div className="flex items-end justify-between gap-3 px-6">
+          <h2 id="demos-heading" className="text-[1.375rem] font-light tracking-tight text-snow">
+            Sem documento? Teste um exemplo
+          </h2>
+        </div>
+        <ul className="flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 no-scrollbar">
+          {DEMO_SAMPLES.map((sample, index) => (
+            <li key={sample.id} className="w-[15.5rem] shrink-0 snap-start">
               <button
-                key={sample.id}
                 type="button"
                 onClick={() => onSelectDemo(sample.id)}
-                className="flex w-full items-center gap-3.5 rounded-[1.25rem] bg-panel-raised p-3.5 text-left transition-colors hover:bg-graphite-deep active:scale-[0.99] tap-target"
+                className={`group flex h-full w-full flex-col overflow-hidden rounded-[1.5rem] text-left shadow-card transition-transform active:scale-[0.98] ${
+                  index === 0 ? "bg-paper" : "bg-card"
+                }`}
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-card text-ink">
-                  <FileText aria-hidden className="size-5" />
+                <span className="relative block h-28 overflow-hidden bg-panel">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={sample.previewImageDataUri}
+                    alt=""
+                    className="absolute inset-x-3 top-3 w-[calc(100%-1.5rem)] rounded-t-lg object-cover object-top shadow-lg transition-transform duration-300 group-hover:-translate-y-1"
+                  />
+                  <span className="absolute right-2.5 top-2.5 rounded-pill bg-panel/90 px-2.5 py-1 text-meta font-medium text-lime">
+                    Anônimo
+                  </span>
                 </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium text-snow">{sample.chipLabel}</p>
-                  <p className="line-clamp-2 text-small text-fog-dark">{sample.description}</p>
-                </div>
-                <ChevronRight aria-hidden className="size-5 shrink-0 text-lime" />
+                <span className="flex flex-1 flex-col gap-1 p-4">
+                  <span className="font-semibold text-ink">{sample.chipLabel}</span>
+                  <span className="line-clamp-2 text-small text-ink-muted">{sample.description}</span>
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-small font-semibold text-ink">
+                    Testar agora
+                    <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </span>
               </button>
-            ))}
-          </div>
-        </section>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <footer className="px-2 pt-1 text-center text-small text-fog">
-          {LEGAL_FOOTER_PTBR}
-        </footer>
+      <div className="space-y-5 px-5">
+        <ListPanel id="how-heading" title="Como funciona">
+          <ol className="space-y-1">
+            {HOW_IT_WORKS.map(({ icon: Icon, title, meta }, index) => (
+              <li key={title} className="flex items-center gap-3.5 rounded-[1.125rem] py-2">
+                <IconCircle tone={index === 2 ? "lime" : "bubble"} size="sm">
+                  <Icon aria-hidden className="size-4" />
+                </IconCircle>
+                <span className="min-w-0 flex-1 text-small text-snow">{title}</span>
+                <span className="shrink-0 text-meta text-fog-dark">{meta}</span>
+              </li>
+            ))}
+          </ol>
+        </ListPanel>
+
+        <footer className="px-2 text-center text-meta text-fog">{LEGAL_FOOTER_PTBR}</footer>
       </div>
     </div>
   );

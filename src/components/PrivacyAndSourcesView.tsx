@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { Database, ShieldCheck, Trash2 } from "lucide-react";
+import { Building2, Check, ChevronDown, Landmark, MessageSquareWarning, Percent, Scale, Sparkles, Trash2 } from "lucide-react";
 import legalRulesData from "@/data/legal_rules.json";
-import { LegalFooter, ScreenHeader, SectionTitle, StatusChip } from "@/components/ui";
+import { IconCircle, LegalFooter, ListPanel, ScreenHeader, StatStrip, StatusChip } from "@/components/ui";
 import { communityStore } from "@/lib/communityStore";
 import { resetDisclaimer } from "@/lib/disclaimerStore";
 import { COMPLAINTS_SNAPSHOT_META } from "@/lib/sourceMatcher";
@@ -33,29 +33,34 @@ const LIFECYCLE_QA = [
 
 const DATA_SOURCES = [
   {
-    name: "BrasilAPI (Receita Federal — CNPJ)",
+    icon: Building2,
+    name: "BrasilAPI · Receita Federal",
     mode: "Ao vivo",
-    detail: "Consulta situação cadastral, tempo de abertura e atividade (CNAE) da empresa citada no documento.",
+    detail: "Situação cadastral, tempo de abertura e atividade (CNAE) da empresa citada no documento.",
   },
   {
-    name: "Banco Central do Brasil (BCB SGS 25477)",
+    icon: Percent,
+    name: "Banco Central · SGS 25477",
     mode: "Ao vivo",
     detail: "Taxa média mensal do cartão de crédito rotativo para comparar com a proposta fotografada.",
   },
   {
+    icon: MessageSquareWarning,
     name: COMPLAINTS_SNAPSHOT_META.sourceName,
     mode: COMPLAINTS_SNAPSHOT_META.snapshotPeriod,
     detail: COMPLAINTS_SNAPSHOT_META.methodologyNote,
   },
   {
-    name: "Planalto (CDC, Código Civil, Lei do Inquilinato, Lei 14.300/2022)",
-    mode: `Revisado em ${LEGAL_META.lastReviewed}`,
-    detail: "Textos oficiais de legislação federal separados das demais fontes.",
+    icon: Scale,
+    name: "Planalto · leis federais",
+    mode: `Revisado ${LEGAL_META.lastReviewed}`,
+    detail: "CDC, Código Civil, Lei do Inquilinato e Lei 14.300/2022, separados das demais fontes.",
   },
   {
-    name: "ANEEL REN nº 1.000/2021, Procon-SP e Defensoria Pública SP",
-    mode: `Revisado em ${LEGAL_META.lastReviewed}`,
-    detail: "Regras de serviços essenciais e canais públicos gratuitos de orientação.",
+    icon: Landmark,
+    name: "ANEEL, Procon-SP, Defensoria",
+    mode: `Revisado ${LEGAL_META.lastReviewed}`,
+    detail: "REN ANEEL nº 1.000/2021 e canais públicos gratuitos de orientação.",
   },
 ] as const;
 
@@ -78,38 +83,51 @@ export function PrivacyAndSourcesView({ onEraseLocalData }: PrivacyAndSourcesVie
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-6 pb-nav animate-fade-in">
+    <div className="flex flex-1 flex-col gap-5 pb-nav animate-fade-in">
       <ScreenHeader
+        leading={<StatusChip tone="dark">Seus dados protegidos</StatusChip>}
         title="Privacidade"
-        subtitle="Transparência sobre seus dados e as fontes usadas pelo Lê AÍ."
+        subtitle="O que acontece com sua foto e de onde vêm as informações."
       />
 
-      <div className="space-y-6 px-5">
-        {/* Data lifecycle Q&A (SPEC guardrail 6) */}
-        <section aria-labelledby="lifecycle-heading" className="space-y-3">
-          <SectionTitle id="lifecycle-heading">Seus dados passo a passo</SectionTitle>
-          <div className="space-y-2.5">
-            {LIFECYCLE_QA.map(({ q, a }) => (
-              <article key={q} className="card space-y-1.5 p-4">
-                <h3 className="font-semibold text-ink">{q}</h3>
-                <p className="text-small text-ink-muted">{a}</p>
-              </article>
+      <StatStrip
+        label="Resumo de privacidade"
+        items={[
+          { label: "Fotos guardadas", value: "0", tone: "lime", weight: 1.1 },
+          { label: "Banco de dados", value: "Nenhum", tone: "dark", weight: 1.2 },
+          { label: "Custo", value: "R$ 0", tone: "outline", weight: 0.9 },
+        ]}
+      />
+
+      <div className="space-y-4 px-5">
+        <section aria-labelledby="lifecycle-heading" className="card overflow-hidden">
+          <h2 id="lifecycle-heading" className="px-5 pb-2 pt-5 text-xl font-light text-ink">
+            Seus dados, passo a passo
+          </h2>
+          <div className="divide-y divide-line-dark">
+            {LIFECYCLE_QA.map(({ q, a }, index) => (
+              <details key={q} className="group" open={index === 0}>
+                <summary className="flex min-h-14 items-center justify-between gap-3 px-5 py-3 font-medium text-ink">
+                  {q}
+                  <ChevronDown aria-hidden className="size-5 shrink-0 text-ink-muted transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="px-5 pb-4 text-small text-ink-muted">{a}</p>
+              </details>
             ))}
           </div>
         </section>
 
-        {/* One-tap clear local data */}
         <section aria-labelledby="clear-heading" className="card-paper space-y-4 p-5">
-          <div className="flex items-start gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-panel text-lime">
+          <div className="flex items-start gap-3.5">
+            <IconCircle tone="dark">
               <Trash2 aria-hidden className="size-5" />
-            </span>
+            </IconCircle>
             <div className="space-y-0.5">
               <h2 id="clear-heading" className="font-semibold text-ink">
-                Apagar dados locais deste celular
+                Apagar dados deste celular
               </h2>
               <p className="text-small text-ink-muted">
-                Remove a análise atual da memória e {community.localCommentCount} comentário(s) local(is) da aba Comunidade.
+                Limpa a análise aberta e {community.localCommentCount} comentário(s) seus da Comunidade.
               </p>
             </div>
           </div>
@@ -119,9 +137,17 @@ export function PrivacyAndSourcesView({ onEraseLocalData }: PrivacyAndSourcesVie
               type="checkbox"
               checked={alsoResetDisclaimer}
               onChange={(event) => setAlsoResetDisclaimer(event.target.checked)}
-              className="size-5 accent-panel"
+              className="peer sr-only"
             />
-            <span>Também pedir novamente o aviso inicial na próxima tela</span>
+            <span
+              aria-hidden
+              className={`flex size-6 shrink-0 items-center justify-center rounded-[0.5rem] border-2 transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-lime ${
+                alsoResetDisclaimer ? "border-panel bg-panel text-lime" : "border-ink-muted text-transparent"
+              }`}
+            >
+              <Check className="size-3.5 stroke-[3]" />
+            </span>
+            <span>Mostrar de novo o aviso inicial</span>
           </label>
 
           <button type="button" onClick={handleClear} className="btn-primary w-full">
@@ -130,44 +156,35 @@ export function PrivacyAndSourcesView({ onEraseLocalData }: PrivacyAndSourcesVie
           </button>
         </section>
 
-        {/* Verified Data Sources & Freshness Registry */}
-        <section aria-labelledby="registry-heading" className="space-y-3">
-          <SectionTitle id="registry-heading">Fontes e atualização</SectionTitle>
-          <div className="panel space-y-3 p-5">
-            <div className="flex items-center gap-2.5">
-              <Database aria-hidden className="size-5 text-lime" />
-              <p className="text-small font-medium text-snow">
-                Sem raspagem não autorizada (no scraping) — somente APIs públicas e dados abertos.
-              </p>
-            </div>
-
-            <ul className="space-y-2.5">
-              {DATA_SOURCES.map((source) => (
-                <li key={source.name} className="rounded-2xl bg-panel-raised p-4 space-y-1.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-semibold text-snow">{source.name}</p>
-                    <StatusChip tone="lime" dot={false}>
-                      {source.mode}
-                    </StatusChip>
+        <ListPanel id="registry-heading" title="Fontes usadas" counter={DATA_SOURCES.length}>
+          <p className="-mt-2 mb-2 text-meta text-fog-dark">Só APIs públicas e dados abertos · sem raspagem de sites</p>
+          <ul className="space-y-1">
+            {DATA_SOURCES.map(({ icon: Icon, name, mode, detail }) => (
+              <li key={name} className="flex items-start gap-3 rounded-[1.125rem] py-2.5">
+                <IconCircle size="sm" tone={mode === "Ao vivo" ? "lime" : "bubble"}>
+                  <Icon aria-hidden className="size-4" />
+                </IconCircle>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="min-w-0 text-small font-medium text-snow">{name}</p>
+                    <span className="shrink-0 text-meta text-fog-dark">{mode}</span>
                   </div>
-                  <p className="text-small text-fog">{source.detail}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+                  <p className="text-meta text-fog-dark">{detail}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </ListPanel>
 
-        {/* $0 Experimental Notice */}
-        <section className="panel space-y-2 p-5">
-          <div className="flex items-center gap-2 text-lime">
-            <ShieldCheck aria-hidden className="size-5" />
-            <h2 className="font-semibold">Protótipo gratuito ($0) · Team K-MAP</h2>
+        <section className="flex items-start gap-3.5 rounded-card border border-white/20 p-5">
+          <Sparkles aria-hidden className="mt-0.5 size-5 shrink-0 text-lime" />
+          <div className="space-y-1">
+            <h2 className="font-medium text-snow">Protótipo gratuito · Team K-MAP</h2>
+            <p className="text-small text-fog">
+              Roda sem custo com hospedagem e IA gratuitas, APIs públicas brasileiras e a voz do próprio celular. Feito
+              para interesse público e parcerias comunitárias em Perus e São Paulo.
+            </p>
           </div>
-          <p className="text-small text-fog">
-            O Lê AÍ roda sem custo usando camada gratuita de hospedagem e IA, APIs públicas brasileiras, arquivos locais e
-            a voz do próprio navegador. Foi pensado para interesse público e parcerias comunitárias ou municipais em Perus
-            e São Paulo.
-          </p>
         </section>
       </div>
 

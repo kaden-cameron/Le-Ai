@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { CheckCircle2, Circle, X } from "lucide-react";
+import { CheckCircle2, ChevronDown, Circle, X } from "lucide-react";
 import { RISK_RUBRIC } from "@/lib/riskEngine";
 import type { DeterministicRiskResult } from "@/types/analysis";
 
@@ -39,7 +39,8 @@ export function RiskBreakdownModal({ open, onClose, risk }: RiskBreakdownModalPr
       className="fixed inset-x-0 bottom-0 top-auto m-0 mx-auto max-h-[85dvh] w-full max-w-md rounded-t-[2rem] bg-panel p-0 text-snow shadow-2xl animate-sheet-up"
     >
       <div className="flex max-h-[85dvh] flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+        <span aria-hidden className="mx-auto mt-2.5 h-1.5 w-12 shrink-0 rounded-full bg-white/20" />
+        <header className="flex items-center justify-between gap-3 border-b border-line px-5 pb-4 pt-2">
           <div>
             <h2 id="risk-modal-title" className="text-xl font-medium text-snow">
               Como avaliamos os riscos?
@@ -92,11 +93,12 @@ export function RiskBreakdownModal({ open, onClose, risk }: RiskBreakdownModalPr
             )}
           </section>
 
-          <section className="space-y-2.5">
-            <h3 className="text-small font-semibold uppercase tracking-wide text-fog-dark">
-              Todas as regras da tabela ({RISK_RUBRIC.length})
-            </h3>
-            <ul className="space-y-2">
+          <details className="group space-y-2.5">
+            <summary className="flex min-h-11 items-center justify-between gap-2 rounded-pill bg-panel-raised px-4 text-small font-medium text-snow">
+              Ver todas as regras da tabela ({RISK_RUBRIC.length})
+              <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
+            </summary>
+            <ul className="mt-2.5 space-y-2">
               {RISK_RUBRIC.map((rule) => {
                 const active = triggeredIds.has(rule.ruleId);
                 return (
@@ -122,7 +124,7 @@ export function RiskBreakdownModal({ open, onClose, risk }: RiskBreakdownModalPr
                 );
               })}
             </ul>
-          </section>
+          </details>
         </div>
 
         <div className="border-t border-line p-4 pb-[max(env(safe-area-inset-bottom),1rem)]">

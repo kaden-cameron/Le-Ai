@@ -1,17 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { Calculator, HelpCircle, Info, Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { ChevronRight, Info, Sigma, Trash2 } from "lucide-react";
 import { AttentionGauge } from "@/components/AttentionGauge";
 import { AudioSummaryPlayer } from "@/components/AudioSummaryPlayer";
 import { ClauseReviewCard } from "@/components/ClauseReviewCard";
 import { NextStepsCard } from "@/components/NextStepsCard";
 import { RiskBreakdownModal } from "@/components/RiskBreakdownModal";
 import { SourcesSection } from "@/components/SourcesSection";
-import { LegalFooter, ScreenHeader, SectionTitle, StatusChip } from "@/components/ui";
+import { LegalFooter, ListPanel, ScreenHeader, SegmentedTabs, StatStrip, StatusChip, type StatItem } from "@/components/ui";
 import { formatBrl, formatPct } from "@/lib/riskEngine";
 import type { AnalyzeDocumentResponse } from "@/types/analysis";
 import { DOC_TYPE_LABELS_PTBR, LEGAL_FOOTER_PTBR } from "@/types/analysis";
+
+type ResultTab = "resumo" | "pontos" | "fontes" | "agir";
 
 interface ResultViewProps {
   result: AnalyzeDocumentResponse;
@@ -21,26 +23,70 @@ interface ResultViewProps {
 
 export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
   const [rubricOpen, setRubricOpen] = useState(false);
+  const [tab, setTab] = useState<ResultTab>("resumo");
+  const [openClause, setOpenClause] = useState<number | null>(0);
+  const tabsAnchorRef = useRef<HTMLDivElement>(null);
 
   const { extracted, risk, financialMath, bcbBenchmark, plainSummary, sources, companyCheck, meta } = result;
-  const hasRateComparison =
-    extracted.monthlyInterestRatePct !== null && bcbBenchmark !== null && extracted.monthlyInterestRatePct > 0;
-  const maxRate = hasRateComparison
-    ? Math.max(extracted.monthlyInterestRatePct!, bcbBenchmark!.monthlyAvgRatePct, 1) * 1.15
-    : 1;
+  const docRate = extracted.monthlyInterestRatePct;
+  const rateComparison =
+    docRate !== null && docRate > 0 && bcbBenchmark ? { doc: docRate, bcb: bcbBenchmark } : null;
+  const maxRate = rateComparison ? Math.max(rateComparison.doc, rateComparison.bcb.monthlyAvgRatePct, 1) * 1.1 : 1;
+  const sourceCount = sources.legislation.length + sources.officialGuidance.length + (sources.consumerComplaints ? 1 : 0);
+
+  const moneyTiles = [
+    financialMath.sixMonthDebtOn500Brl
+      ? { label: "R$ 500 parados 6 meses viram", value: formatBrl(financialMath.sixMonthDebtOn500Brl), strong: true }
+      : null,
+    financialMath.annualEffectiveRatePct
+      ? { label: "Juros em 1 ano (composto)", value: formatPct(financialMath.annualEffectiveRatePct), strong: false }
+      : null,
+    financialMath.worstCasePenaltyBrl
+      ? { label: "Multa ou cobrança citada", value: formatBrl(financialMath.worstCasePenaltyBrl), strong: true }
+      : null,
+    financialMath.monthlyBreakEvenTargetBrl
+      ? { label: "Isso dá por mês", value: formatBrl(financialMath.monthlyBreakEvenTargetBrl), strong: false }
+      : null,
+  ].filter((tile): tile is NonNullable<typeof tile> => tile !== null);
+
+  const stats: StatItem[] = [
+    { label: "Atenção", value: `${risk.score}`, tone: "dark", weight: 0.85, srLabel: `${risk.score} de 100` },
+    { label: "Pontos", value: `${plainSummary.clauses.length}`, tone: "lime", weight: 0.85 },
+    { label: "Fontes", value: `${sourceCount}`, tone: "hatched", weight: 0.85 },
+  ];
+  if (docRate !== null && docRate > 0) {
+    stats.push({ label: "Juros a.m.", value: formatPct(docRate), tone: "outline", weight: 1.25 });
+  } else if (financialMath.worstCasePenaltyBrl) {
+    stats.push({ label: "Cobrança", value: formatBrl(financialMath.worstCasePenaltyBrl), tone: "outline", weight: 1.45 });
+  }
+
+  const goToTab = (next: ResultTab) => {
+    setTab(next);
+    const anchor = tabsAnchorRef.current;
+    if (anchor) {
+      const top = anchor.getBoundingClientRect().top + window.scrollY - 8;
+      if (window.scrollY > top) window.scrollTo({ top, behavior: "smooth" });
+    }
+  };
+
+  const openClauseFromSummary = (index: number) => {
+    setOpenClause(index);
+    goToTab("pontos");
+  };
 
   return (
     <div className="flex flex-1 flex-col gap-5 pb-nav animate-fade-in">
       <ScreenHeader
+        eyebrow={DOC_TYPE_LABELS_PTBR[extracted.docType]}
         title="Resultado"
-        subtitle={DOC_TYPE_LABELS_PTBR[extracted.docType]}
+        subtitle={extracted.documentTitle}
         onBack={onBack}
         backLabel="Voltar para analisar outro documento"
         actions={
           <button
             type="button"
             onClick={onEraseNow}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-danger-on-dark bg-panel px-3.5 py-2 text-small font-semibold text-danger-on-dark transition-colors hover:bg-panel-raised tap-target"
+            className="inline-flex min-h-12 items-center gap-1.5 rounded-pill bg-panel px-4 text-small font-semibold text-danger-on-dark transition-colors hover:bg-panel-raised"
           >
             <Trash2 aria-hidden className="size-4" />
             Apagar agora
@@ -48,151 +94,187 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
         }
       />
 
-      <div className="space-y-5 px-5">
-        {/* Honest pipeline notices (demo mode, cached BCB, etc.) */}
-        {meta.noticesPtBr.length > 0 ? (
-          <div className="panel space-y-1.5 p-4 text-small text-fog">
-            {meta.noticesPtBr.map((notice) => (
-              <p key={notice} className="flex items-start gap-2">
-                <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-lime" />
-                <span>{notice}</span>
-              </p>
-            ))}
-          </div>
-        ) : null}
+      <StatStrip label="Resumo em números" items={stats} />
 
-        {/* Attention Score Card (reference "Security status" semicircle gauge card) */}
-        <section aria-label="Pontuação de atenção" className="card-paper space-y-4 p-5">
+      <div className="space-y-3 px-5">
+        {/* Attention score card (reference "Security status" gauge card) */}
+        <section aria-labelledby="score-heading" className="card relative space-y-3 px-5 pb-5 pt-4 animate-slide-up">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-medium text-ink">Nível de atenção</h2>
-            <StatusChip tone={risk.level === "high" ? "coral" : risk.level === "moderate" ? "amber" : "green"}>
-              {risk.level === "high" ? "Atenção alta" : risk.level === "moderate" ? "Atenção moderada" : "Atenção baixa"}
-            </StatusChip>
+            <h2 id="score-heading" className="text-xl font-light text-ink">
+              Nível de atenção
+            </h2>
+            <button
+              type="button"
+              onClick={() => setRubricOpen(true)}
+              className="icon-btn bg-paper"
+              aria-label="Como calculamos? Ver a tabela de pontos"
+            >
+              <Info aria-hidden className="size-5" />
+            </button>
           </div>
 
           <AttentionGauge score={risk.score} level={risk.level} />
 
-          <div className="space-y-2 border-t border-line-dark pt-4">
-            <p className="text-lg font-semibold text-ink">{plainSummary.headline}</p>
-            <p className="text-body text-ink-muted">{plainSummary.overviewPtBr}</p>
-          </div>
-
           <button
             type="button"
             onClick={() => setRubricOpen(true)}
-            className="btn-secondary w-full"
+            className="mx-auto flex min-h-11 items-center gap-1.5 rounded-pill px-3 text-small font-medium text-ink underline decoration-ink/30 underline-offset-4"
           >
-            <HelpCircle aria-hidden className="size-5" />
-            Como calculamos isso?
+            Ver como a nota foi calculada
+            <ChevronRight aria-hidden className="size-4" />
           </button>
+
+          <div className="rounded-[1.25rem] bg-paper p-4">
+            <p className="font-semibold leading-snug text-ink">{plainSummary.headline}</p>
+            <p className="mt-1.5 text-small text-ink-muted">{plainSummary.overviewPtBr}</p>
+          </div>
         </section>
 
-        {/* Browser pt-BR TTS Player */}
         <AudioSummaryPlayer scriptPtBr={plainSummary.spokenScriptPtBr} />
+      </div>
 
-        {/* Financial Math Card (when numbers exist) */}
-        {financialMath.plainMathHighlights.length > 0 ? (
-          <section aria-labelledby="math-heading" className="space-y-3">
-            <SectionTitle id="math-heading">Na ponta do lápis</SectionTitle>
-            <div className="card space-y-4 p-5">
-              <div className="flex items-center gap-2.5">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-panel text-lime">
-                  <Calculator aria-hidden className="size-4" />
-                </span>
-                <p className="font-semibold text-ink">Contas feitas pelo código (sem IA)</p>
-              </div>
+      <div ref={tabsAnchorRef} className="sticky top-0 z-30 bg-graphite/90 px-5 py-2 backdrop-blur-md">
+        <SegmentedTabs<ResultTab>
+          idPrefix="result"
+          label="Partes do resultado"
+          value={tab}
+          onChange={goToTab}
+          options={[
+            { id: "resumo", label: "Resumo" },
+            { id: "pontos", label: "Pontos", badge: plainSummary.clauses.length },
+            { id: "fontes", label: "Fontes" },
+            { id: "agir", label: "O que fazer" },
+          ]}
+        />
+      </div>
 
-              {hasRateComparison ? (
-                <div className="space-y-3 rounded-2xl bg-paper p-4">
-                  <p className="text-small font-semibold text-ink">Juros mensais vs. média do Banco Central</p>
-                  <div className="space-y-2.5 text-small">
-                    <div>
-                      <div className="flex justify-between font-medium text-ink">
-                        <span>Este documento</span>
-                        <span>{formatPct(extracted.monthlyInterestRatePct!)} a.m.</span>
-                      </div>
-                      <div className="mt-1 h-3 w-full overflow-hidden rounded-full bg-card">
-                        <div
-                          className="h-full rounded-full bg-panel"
-                          style={{ width: `${Math.min(100, (extracted.monthlyInterestRatePct! / maxRate) * 100)}%` }}
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex justify-between text-ink-muted">
-                        <span>Média Banco Central ({bcbBenchmark!.referenceDate})</span>
-                        <span>{formatPct(bcbBenchmark!.monthlyAvgRatePct)} a.m.</span>
-                      </div>
-                      <div className="mt-1 h-3 w-full overflow-hidden rounded-full bg-card">
-                        <div
-                          className="h-full rounded-full bg-lime"
-                          style={{ width: `${Math.min(100, (bcbBenchmark!.monthlyAvgRatePct / maxRate) * 100)}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : null}
-
-              {financialMath.sixMonthDebtOn500Brl || financialMath.worstCasePenaltyBrl ? (
-                <dl className="grid grid-cols-2 gap-3 text-small">
-                  {financialMath.sixMonthDebtOn500Brl ? (
-                    <div className="rounded-2xl bg-paper p-3.5">
-                      <dt className="text-ink-muted">R$ 500 por 6 meses</dt>
-                      <dd className="mt-0.5 text-lg font-semibold text-ink">
-                        {formatBrl(financialMath.sixMonthDebtOn500Brl)}
-                      </dd>
-                    </div>
-                  ) : null}
-                  {financialMath.annualEffectiveRatePct ? (
-                    <div className="rounded-2xl bg-paper p-3.5">
-                      <dt className="text-ink-muted">Juros ao ano (composto)</dt>
-                      <dd className="mt-0.5 text-lg font-semibold text-ink">
-                        {formatPct(financialMath.annualEffectiveRatePct)}
-                      </dd>
-                    </div>
-                  ) : null}
-                  {financialMath.worstCasePenaltyBrl ? (
-                    <div className="rounded-2xl bg-paper p-3.5">
-                      <dt className="text-ink-muted">Multa / cobrança citada</dt>
-                      <dd className="mt-0.5 text-lg font-semibold text-ink">
-                        {formatBrl(financialMath.worstCasePenaltyBrl)}
-                      </dd>
-                    </div>
-                  ) : null}
-                  {financialMath.monthlyBreakEvenTargetBrl ? (
-                    <div className="rounded-2xl bg-paper p-3.5">
-                      <dt className="text-ink-muted">Média por mês</dt>
-                      <dd className="mt-0.5 text-lg font-semibold text-ink">
-                        {formatBrl(financialMath.monthlyBreakEvenTargetBrl)}
-                      </dd>
-                    </div>
-                  ) : null}
-                </dl>
-              ) : null}
-
-              <ul className="space-y-2 text-small text-ink">
-                {financialMath.plainMathHighlights.map((line) => (
-                  <li key={line} className="flex items-start gap-2">
-                    <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-panel" />
-                    <span>{line}</span>
-                  </li>
+      <div
+        id="result-panel"
+        role="tabpanel"
+        aria-labelledby={`result-tab-${tab}`}
+        key={tab}
+        className="min-h-[50dvh] space-y-4 px-5 animate-fade-in"
+      >
+        {tab === "resumo" ? (
+          <>
+            {meta.noticesPtBr.length > 0 ? (
+              <div className="space-y-2 rounded-[1.375rem] border border-white/20 p-4 text-small text-fog">
+                {meta.noticesPtBr.map((notice) => (
+                  <p key={notice} className="flex items-start gap-2.5">
+                    <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-lime" />
+                    <span>{notice}</span>
+                  </p>
                 ))}
-              </ul>
-            </div>
-          </section>
+              </div>
+            ) : null}
+
+            {plainSummary.clauses.length > 0 ? (
+              <ListPanel id="top-points" title="Pontos para revisar" counter={plainSummary.clauses.length}>
+                <ul className="space-y-1">
+                  {plainSummary.clauses.map((clause, index) => (
+                    <li key={`${clause.clauseLabel}-${index}`}>
+                      <button
+                        type="button"
+                        onClick={() => openClauseFromSummary(index)}
+                        className="flex w-full items-center gap-3 rounded-[1.125rem] py-2 text-left transition-colors hover:bg-panel-raised"
+                      >
+                        <span
+                          className={`flex size-10 shrink-0 items-center justify-center rounded-full text-small font-semibold ${
+                            clause.statusBadge === "Vale revisar com atenção" ? "bg-lime text-ink" : "bg-bubble text-ink"
+                          }`}
+                        >
+                          {index + 1}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-small font-medium text-snow">{clause.clauseLabel}</span>
+                          <span className="block text-meta text-fog-dark">{clause.statusBadge}</span>
+                        </span>
+                        <ChevronRight aria-hidden className="size-5 shrink-0 text-fog" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </ListPanel>
+            ) : null}
+
+            {financialMath.plainMathHighlights.length > 0 ? (
+              <section aria-labelledby="math-heading" className="card-paper space-y-4 p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 id="math-heading" className="text-xl font-light text-ink">
+                    Na ponta do lápis
+                  </h2>
+                  <StatusChip tone="neutral" dot={false}>
+                    <Sigma aria-hidden className="size-3.5" />
+                    Conta exata, sem IA
+                  </StatusChip>
+                </div>
+
+                {rateComparison ? (
+                  <div className="space-y-3 rounded-[1.25rem] bg-card p-4">
+                    <p className="text-small font-medium text-ink">Juros por mês: documento vs. média do Banco Central</p>
+                    {[
+                      { label: "Este documento", value: rateComparison.doc, bar: "bg-panel", strong: true },
+                      {
+                        label: `Média BCB (${rateComparison.bcb.referenceDate})`,
+                        value: rateComparison.bcb.monthlyAvgRatePct,
+                        bar: "bg-lime",
+                        strong: false,
+                      },
+                    ].map((row) => (
+                      <div key={row.label} className="space-y-1">
+                        <div className={`flex justify-between gap-2 text-small ${row.strong ? "font-semibold text-ink" : "text-ink-muted"}`}>
+                          <span>{row.label}</span>
+                          <span className="tabular-nums">{formatPct(row.value)}</span>
+                        </div>
+                        <div className="h-3.5 overflow-hidden rounded-full bg-paper">
+                          <div
+                            className={`h-full origin-left rounded-full ${row.bar} animate-grow-x`}
+                            style={{ width: `${Math.min(100, (row.value / maxRate) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+
+                {moneyTiles.length > 0 ? (
+                  <dl className="grid grid-cols-2 gap-2.5">
+                    {moneyTiles.map((tile) => (
+                      <div
+                        key={tile.label}
+                        className={`flex flex-col justify-between gap-1 rounded-[1.25rem] p-3.5 ${tile.strong ? "bg-panel text-snow" : "bg-card text-ink"}`}
+                      >
+                        <dt className={`text-meta ${tile.strong ? "text-fog-dark" : "text-ink-muted"}`}>{tile.label}</dt>
+                        <dd className={`text-xl font-semibold tabular-nums ${tile.strong ? "text-lime" : ""}`}>{tile.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : null}
+
+                <ul className="space-y-2 text-small text-ink">
+                  {financialMath.plainMathHighlights.map((line) => (
+                    <li key={line} className="flex items-start gap-2.5">
+                      <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-ink" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            <button
+              type="button"
+              onClick={() => goToTab("agir")}
+              className="btn-primary w-full text-body"
+            >
+              Ver o que fazer agora
+              <ChevronRight aria-hidden className="size-5" />
+            </button>
+          </>
         ) : null}
 
-        {/* Flagged clauses */}
-        <section aria-labelledby="clauses-heading" className="space-y-3">
-          <SectionTitle
-            id="clauses-heading"
-            aside={<span className="text-small text-fog">{plainSummary.clauses.length} ponto(s)</span>}
-          >
-            Cláusulas para revisar
-          </SectionTitle>
-
-          {plainSummary.clauses.length === 0 ? (
+        {tab === "pontos" ? (
+          plainSummary.clauses.length === 0 ? (
             <div className="card p-5 text-small text-ink">
               Não encontramos cláusulas de atenção específicas neste documento. Mesmo assim, leia tudo com calma antes de
               assinar.
@@ -200,25 +282,33 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
           ) : (
             <div className="space-y-3">
               {plainSummary.clauses.map((clause, index) => (
-                <ClauseReviewCard key={`${clause.clauseLabel}-${index}`} clause={clause} highlighted={index === 0} />
+                <ClauseReviewCard
+                  key={`${clause.clauseLabel}-${index}`}
+                  clause={clause}
+                  index={index}
+                  open={openClause === index}
+                  onToggle={() => setOpenClause(openClause === index ? null : index)}
+                />
               ))}
             </div>
-          )}
-        </section>
+          )
+        ) : null}
 
-        {/* Separated Sources (Legislação | Orientação Oficial | Empresa & Reclamações) */}
-        <SourcesSection sources={sources} companyCheck={companyCheck} />
+        {tab === "fontes" ? <SourcesSection sources={sources} companyCheck={companyCheck} /> : null}
 
-        {/* Next Steps + Copyable Summary */}
-        <NextStepsCard
-          steps={plainSummary.nextSteps}
-          copyableSummary={plainSummary.copyableCaseSummaryPtBr}
-          referralNotice={plainSummary.professionalReferralNotice}
-        />
-
-        {/* Ephemeral notice */}
-        <p className="rounded-2xl bg-panel px-4 py-3.5 text-small text-fog">{result.ephemeralNotice}</p>
+        {tab === "agir" ? (
+          <NextStepsCard
+            steps={plainSummary.nextSteps}
+            copyableSummary={plainSummary.copyableCaseSummaryPtBr}
+            referralNotice={plainSummary.professionalReferralNotice}
+          />
+        ) : null}
       </div>
+
+      <p className="mx-5 flex items-start gap-2.5 rounded-[1.25rem] bg-panel px-4 py-3.5 text-meta text-fog">
+        <Trash2 aria-hidden className="mt-0.5 size-4 shrink-0 text-lime" />
+        <span>{result.ephemeralNotice}</span>
+      </p>
 
       <LegalFooter>{LEGAL_FOOTER_PTBR}</LegalFooter>
 

@@ -1,11 +1,11 @@
 "use client";
 
-import { Camera, ShieldCheck, Users } from "lucide-react";
+import { ScanLine, ShieldCheck, Users } from "lucide-react";
 
 export type AppTab = "analisar" | "comunidade" | "privacidade";
 
-const TABS: readonly { id: AppTab; label: string; icon: typeof Camera }[] = [
-  { id: "analisar", label: "Analisar", icon: Camera },
+const TABS: readonly { id: AppTab; label: string; icon: typeof ScanLine }[] = [
+  { id: "analisar", label: "Analisar", icon: ScanLine },
   { id: "comunidade", label: "Comunidade", icon: Users },
   { id: "privacidade", label: "Privacidade", icon: ShieldCheck },
 ];
@@ -21,7 +21,7 @@ export function BottomNav({ activeTab, onSelect }: BottomNavProps) {
       aria-label="Navegação principal"
       className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-2"
     >
-      <div className="panel flex items-center justify-between gap-1.5 rounded-full p-1.5 shadow-[0_18px_40px_-12px_rgb(20_22_27/0.75)]">
+      <div className="flex items-stretch justify-between gap-1 rounded-[1.75rem] bg-panel/95 p-1.5 shadow-[0_18px_40px_-12px_rgb(20_22_27/0.75)] backdrop-blur">
         {TABS.map(({ id, label, icon: Icon }) => {
           const active = activeTab === id;
           return (
@@ -30,12 +30,16 @@ export function BottomNav({ activeTab, onSelect }: BottomNavProps) {
               type="button"
               onClick={() => onSelect(id)}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-3 text-small font-medium transition-colors tap-target ${
-                active ? "bg-lime text-ink font-semibold" : "text-fog hover:bg-panel-raised hover:text-snow"
-              }`}
+              className="group flex flex-1 flex-col items-center gap-1 rounded-[1.375rem] py-1.5 tap-target"
             >
-              <Icon aria-hidden className="size-5 shrink-0" />
-              <span>{label}</span>
+              <span
+                className={`flex h-8 w-14 items-center justify-center rounded-pill transition-colors ${
+                  active ? "bg-lime text-ink" : "text-fog group-hover:bg-panel-raised group-hover:text-snow"
+                }`}
+              >
+                <Icon aria-hidden className="size-5" strokeWidth={active ? 2.4 : 2} />
+              </span>
+              <span className={`text-meta leading-none ${active ? "font-semibold text-snow" : "text-fog"}`}>{label}</span>
             </button>
           );
         })}

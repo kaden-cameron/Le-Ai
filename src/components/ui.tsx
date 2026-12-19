@@ -16,9 +16,18 @@ export function BrandMark({ size = 40 }: { size?: number }) {
   );
 }
 
+export function Wordmark({ className = "" }: { className?: string }) {
+  return (
+    <span className={`font-light tracking-tight ${className}`}>
+      Lê <span className="font-semibold text-lime">AÍ</span>
+    </span>
+  );
+}
+
 interface ScreenHeaderProps {
-  title: string;
+  title: ReactNode;
   subtitle?: ReactNode;
+  eyebrow?: ReactNode;
   onBack?: () => void;
   backLabel?: string;
   actions?: ReactNode;
@@ -26,10 +35,10 @@ interface ScreenHeaderProps {
 }
 
 /** Round back button + pill actions on one row, then a large light title (reference header). */
-export function ScreenHeader({ title, subtitle, onBack, backLabel = "Voltar", actions, leading }: ScreenHeaderProps) {
+export function ScreenHeader({ title, subtitle, eyebrow, onBack, backLabel = "Voltar", actions, leading }: ScreenHeaderProps) {
   return (
-    <header className="space-y-5 px-5 pt-[max(env(safe-area-inset-top),1.25rem)]">
-      <div className="flex min-h-12 items-center justify-between gap-3">
+    <header className="space-y-4 px-5 pt-[max(env(safe-area-inset-top),1.25rem)]">
+      <div className={`flex min-h-12 items-center justify-between gap-3 ${!onBack && !leading && !actions ? "hidden" : ""}`}>
         {onBack ? (
           <button type="button" onClick={onBack} className="icon-btn" aria-label={backLabel}>
             <ArrowLeft aria-hidden className="size-5" />
@@ -39,15 +48,16 @@ export function ScreenHeader({ title, subtitle, onBack, backLabel = "Voltar", ac
         )}
         {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
       </div>
-      <div className="space-y-1.5">
-        <h1 className="text-[2.5rem] font-light leading-[1.05] tracking-tight text-snow">{title}</h1>
-        {subtitle ? <div className="text-lg font-light text-fog">{subtitle}</div> : null}
+      <div className="space-y-1">
+        {eyebrow ? <p className="text-meta font-medium text-fog">{eyebrow}</p> : null}
+        <h1 className="text-[2.375rem] font-light leading-[1.08] tracking-tight text-snow">{title}</h1>
+        {subtitle ? <div className="text-body font-light text-fog">{subtitle}</div> : null}
       </div>
     </header>
   );
 }
 
-type ChipTone = "lime" | "coral" | "neutral" | "dark" | "green" | "amber";
+type ChipTone = "lime" | "coral" | "neutral" | "dark" | "green" | "amber" | "paper";
 
 const CHIP_TONES: Record<ChipTone, { box: string; dot: string }> = {
   lime: { box: "bg-lime-soft text-ink", dot: "bg-lime-dot" },
@@ -55,6 +65,7 @@ const CHIP_TONES: Record<ChipTone, { box: string; dot: string }> = {
   amber: { box: "bg-risk-moderate-soft text-ink", dot: "bg-ink" },
   coral: { box: "bg-risk-high-soft text-risk-high-ink", dot: "bg-risk-high-ink" },
   neutral: { box: "bg-bubble text-ink", dot: "bg-ink-muted" },
+  paper: { box: "bg-paper text-ink", dot: "bg-ink" },
   dark: { box: "bg-panel text-snow", dot: "bg-lime" },
 };
 
@@ -62,7 +73,7 @@ const CHIP_TONES: Record<ChipTone, { box: string; dot: string }> = {
 export function StatusChip({ tone = "lime", children, dot = true }: { tone?: ChipTone; children: ReactNode; dot?: boolean }) {
   const t = CHIP_TONES[tone];
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-small font-medium ${t.box}`}>
+    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-pill px-3 py-1 text-meta font-medium ${t.box}`}>
       {dot ? <span aria-hidden className={`size-1.5 rounded-full ${t.dot}`} /> : null}
       {children}
     </span>
@@ -72,11 +83,142 @@ export function StatusChip({ tone = "lime", children, dot = true }: { tone?: Chi
 export function SectionTitle({ children, aside, id }: { children: ReactNode; aside?: ReactNode; id?: string }) {
   return (
     <div className="flex items-end justify-between gap-3 px-1">
-      <h2 id={id} className="text-2xl font-light tracking-tight text-snow">
+      <h2 id={id} className="text-[1.375rem] font-light tracking-tight text-snow">
         {children}
       </h2>
       {aside}
     </div>
+  );
+}
+
+export type StatTone = "dark" | "lime" | "hatched" | "outline";
+
+export interface StatItem {
+  label: string;
+  value: ReactNode;
+  tone: StatTone;
+  /** Relative width, like the proportional pills in the reference. */
+  weight?: number;
+  srLabel?: string;
+}
+
+const STAT_TONES: Record<StatTone, string> = {
+  dark: "bg-panel text-snow",
+  lime: "bg-lime text-ink font-semibold",
+  hatched: "hatched border border-white/25 text-snow",
+  outline: "border-[1.5px] border-snow/70 text-snow",
+};
+
+/** Row of labelled stat pills ("Interviews · Hired · Project time · Output" in the reference). */
+export function StatStrip({ items, label }: { items: readonly StatItem[]; label: string }) {
+  return (
+    <dl aria-label={label} className="flex items-end gap-1.5 px-5">
+      {items.map((item) => (
+        <div key={item.label} className="min-w-0 space-y-1.5" style={{ flex: `${item.weight ?? 1} 1 0%` }}>
+          <dt className="truncate px-1 text-meta font-light text-fog">{item.label}</dt>
+          <dd
+            className={`flex h-11 items-center truncate rounded-pill px-3.5 text-small ${STAT_TONES[item.tone]}`}
+            aria-label={item.srLabel}
+          >
+            {item.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export interface SegmentOption<T extends string> {
+  id: T;
+  label: string;
+  badge?: number;
+}
+
+/** Pill segmented control used for in-screen tabs. */
+export function SegmentedTabs<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+  idPrefix,
+}: {
+  options: readonly SegmentOption<T>[];
+  value: T;
+  onChange: (next: T) => void;
+  label: string;
+  idPrefix: string;
+}) {
+  return (
+    <div role="tablist" aria-label={label} className="flex gap-1 rounded-pill bg-panel p-1 shadow-card">
+      {options.map((opt) => {
+        const active = opt.id === value;
+        return (
+          <button
+            key={opt.id}
+            id={`${idPrefix}-tab-${opt.id}`}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            aria-controls={`${idPrefix}-panel`}
+            onClick={() => onChange(opt.id)}
+            className={`flex min-h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-pill px-2.5 text-meta font-medium transition-colors ${
+              active ? "bg-card text-ink font-semibold" : "text-fog hover:text-snow"
+            }`}
+          >
+            {opt.label}
+            {opt.badge !== undefined ? (
+              <span
+                className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[0.75rem] font-semibold leading-5 ${
+                  active ? "bg-panel text-lime" : "bg-panel-raised text-snow"
+                }`}
+              >
+                {opt.badge}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Round icon "avatar" used at the start of list rows. */
+export function IconCircle({ children, tone = "bubble", size = "md" }: { children: ReactNode; tone?: "bubble" | "lime" | "dark" | "paper"; size?: "sm" | "md" }) {
+  const tones = {
+    bubble: "bg-bubble text-ink",
+    lime: "bg-lime text-ink",
+    dark: "bg-panel text-lime",
+    paper: "bg-paper text-ink",
+  } as const;
+  return (
+    <span className={`flex shrink-0 items-center justify-center rounded-full ${size === "sm" ? "size-9" : "size-11"} ${tones[tone]}`}>
+      {children}
+    </span>
+  );
+}
+
+/** Charcoal list panel with a big counter on the right ("Session History 2/8"). */
+export function ListPanel({
+  title,
+  counter,
+  children,
+  id,
+}: {
+  title: ReactNode;
+  counter?: ReactNode;
+  children: ReactNode;
+  id?: string;
+}) {
+  return (
+    <section aria-labelledby={id} className="panel p-5">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 id={id} className="text-lg font-light text-snow">
+          {title}
+        </h2>
+        {counter !== undefined ? <span className="text-[1.75rem] font-light leading-none text-snow">{counter}</span> : null}
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -86,7 +228,7 @@ export function ExternalLink({ href, children, className = "" }: { href: string;
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex items-center gap-1 underline decoration-1 underline-offset-4 ${className}`}
+      className={`inline-flex items-center gap-1.5 ${className}`}
     >
       {children}
       <ExternalLinkIcon aria-hidden className="size-3.5 shrink-0" />
@@ -102,7 +244,7 @@ export function telHref(phone: string): string {
 
 export function LegalFooter({ children }: { children?: ReactNode }) {
   return (
-    <footer className="mx-5 rounded-[1.5rem] border border-line px-4 py-4 text-center text-small text-fog">
+    <footer className="mx-5 rounded-[1.5rem] border border-line px-4 py-4 text-center text-meta text-fog">
       {children}
     </footer>
   );

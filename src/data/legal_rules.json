@@ -4,8 +4,8 @@
     "status": "pending_professional_review",
     "statusLabelPtBr": "Em validação",
     "statusLabelEn": "Under validation",
-    "whatWasDonePtBr": "Cada lei citada foi conferida pela equipe no texto oficial (Planalto) em 19/12/2026. Normas da ANEEL e do Banco Central foram conferidas em cópias secundárias, porque os sites oficiais bloquearam o acesso automático.",
-    "whatWasDoneEn": "The team checked every cited law against the official text (Planalto) on 19 Dec 2026. ANEEL and Banco Central rules were checked against secondary copies because the official sites blocked automated access.",
+    "whatWasDonePtBr": "Cada lei e norma citada foi conferida pela equipe no texto oficial (Planalto, ANEEL e Banco Central) em 19/12/2026.",
+    "whatWasDoneEn": "The team checked every cited law and regulation against the official text (Planalto, ANEEL and Banco Central) on 19 Dec 2026.",
     "nextStepPtBr": "Revisão completa por um profissional do Direito, estimada em 2 a 3 semanas, antes de qualquer uso público.",
     "nextStepEn": "Full review by a licensed legal professional, estimated at 2 to 3 weeks, before any public use.",
     "pendingReformsPtBr": "A reforma do Código Civil (PL 4/2025) está em discussão no Senado e pode mudar artigos citados aqui.",
@@ -14,7 +14,9 @@
       "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
       "https://www.planalto.gov.br/ccivil_03/leis/l8245.htm",
       "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
-      "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12212.htm"
+      "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12212.htm",
+      "https://www2.aneel.gov.br/cedoc/ren20211000.html",
+      "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o&numero=4549"
     ]
   },
   "rules": [
@@ -393,7 +395,7 @@
       "lastVerified": "2026-12-19",
       "appliesToFlags": ["utility_shutoff_warning"],
       "appliesToDocTypes": ["utility_shutoff_notice", "electricity_or_water_bill"],
-      "verification": "secondary_copy"
+      "verification": "official_text"
     },
     {
       "id": "aneel_ren_1000_solar",
@@ -405,7 +407,7 @@
       "lastVerified": "2026-12-19",
       "appliesToFlags": ["solar_grid_connection_dispute"],
       "appliesToDocTypes": ["utility_shutoff_notice", "electricity_or_water_bill"],
-      "verification": "secondary_copy"
+      "verification": "official_text"
     },
     {
       "id": "aneel_ren_1000_toi",
@@ -417,7 +419,7 @@
       "lastVerified": "2026-12-19",
       "appliesToFlags": ["power_diversion_accusation"],
       "appliesToDocTypes": ["utility_shutoff_notice", "electricity_or_water_bill"],
-      "verification": "secondary_copy"
+      "verification": "official_text"
     },
     {
       "id": "aneel_ouvidoria_guide",
@@ -441,7 +443,7 @@
       "lastVerified": "2026-12-19",
       "appliesToFlags": ["high_credit_interest"],
       "appliesToDocTypes": ["credit_card_or_loan"],
-      "verification": "secondary_copy",
+      "verification": "official_text",
       "applicabilityNotePtBr": "A partir de 1º de julho de 2027, quem deixar 3 ou mais faturas no rotativo em 6 meses poderá ter o limite do cartão reduzido aos poucos (Resolução BCB nº 610/2026)."
     },
     {

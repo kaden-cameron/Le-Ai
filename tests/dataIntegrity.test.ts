@@ -41,7 +41,9 @@ describe("legal_rules.json", () => {
     for (const text of [legal.validation.statusLabelEn, legal.validation.whatWasDoneEn, legal.validation.nextStepEn]) {
       expect(text.length).toBeGreaterThan(5);
     }
-    for (const url of legal.validation.checkedAgainst) expect(url).toMatch(/^https:\/\/www\.planalto\.gov\.br\//);
+    for (const url of legal.validation.checkedAgainst) {
+      expect(url).toMatch(/^https:\/\/(www\.planalto\.gov\.br|www2\.aneel\.gov\.br|www\.bcb\.gov\.br)\//);
+    }
   });
 
   it("says how every rule was verified", () => {

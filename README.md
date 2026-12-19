@@ -39,7 +39,7 @@ If Gemini is unavailable, the whole pipeline still works with the pre-written te
 
 What has been done (19/12/2026):
 - Every law cited from Planalto (CDC, Código Civil, Lei do Inquilinato, Lei 9.610/1998, Lei 14.300/2022, Tarifa Social / Lei 15.235/2025) was checked against the official compiled text, including recent amendments.
-- ANEEL and Banco Central rules were checked against secondary copies because the official sites blocked automated access. Each source shows how it was verified in the app ("texto oficial" or "em cópia").
+- ANEEL (REN 1.000/2021, art. 359) and Banco Central (Res. CMN 4.549/2017) rules were checked by a team member on the official sites, which block automated tools. Each source shows how it was verified in the app ("texto oficial" or "em cópia").
 - Complaint figures are unaltered official extracts (Banco Central ranking, Q3 2026; Senacon Sindec ranking, 2025).
 - Pending change: the Código Civil reform (PL 4/2025) is still in the Senate and may change cited articles.
 

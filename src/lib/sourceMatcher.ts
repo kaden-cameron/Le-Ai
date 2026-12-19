@@ -15,6 +15,7 @@ import type {
 } from "@/types/analysis";
 import { COMPLAINTS_DISCLAIMER_PTBR } from "@/types/analysis";
 import { normalizeCnpj } from "@/lib/externalApis";
+import { LATE_FEE_CAP_PCT } from "@/lib/riskEngine";
 
 /* ═══════════════════════════════════════════════════════════════════════
  * Deterministic source matching: detected flags → curated legislation and
@@ -90,7 +91,7 @@ export function getAllLegalRules(): readonly LegalRuleEntry[] {
 export function deriveEffectiveFlags(
   extracted: Pick<
     ExtractedDocument,
-    "detectedFlags" | "extractedClauses" | "monthlyInterestRatePct" | "annualFeeBrl" | "contractDurationMonths"
+    "detectedFlags" | "extractedClauses" | "monthlyInterestRatePct" | "annualFeeBrl" | "contractDurationMonths" | "lateFeePct"
   >,
 ): Set<FlagCode> {
   const flags = new Set<FlagCode>([
@@ -102,6 +103,9 @@ export function deriveEffectiveFlags(
   }
   if (typeof extracted.contractDurationMonths === "number" && extracted.contractDurationMonths >= 18) {
     flags.add("long_exclusivity_lockin");
+  }
+  if (typeof extracted.lateFeePct === "number" && extracted.lateFeePct > LATE_FEE_CAP_PCT) {
+    flags.add("excessive_late_fee");
   }
   return flags;
 }
@@ -129,7 +133,7 @@ export function getCitationsForFlag(flag: FlagCode, docType: DocumentType): stri
 export function matchLegalSources(
   extracted: Pick<
     ExtractedDocument,
-    "docType" | "detectedFlags" | "extractedClauses" | "monthlyInterestRatePct" | "annualFeeBrl" | "contractDurationMonths"
+    "docType" | "detectedFlags" | "extractedClauses" | "monthlyInterestRatePct" | "annualFeeBrl" | "contractDurationMonths" | "lateFeePct"
   >,
 ): Pick<MatchedSources, "legislation" | "officialGuidance"> {
   const flags = deriveEffectiveFlags(extracted);

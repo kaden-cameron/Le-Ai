@@ -24,7 +24,8 @@ export type FlagCode =
   | "unclear_or_one_sided_terms"
   | "rights_waiver"
   | "copyright_or_image_rights_transfer"
-  | "excessive_exit_penalty";
+  | "excessive_exit_penalty"
+  | "excessive_late_fee";
 
 export type SourceCategory = "legislation" | "official_guidance" | "consumer_complaints";
 
@@ -44,6 +45,8 @@ export interface ExtractedDocument {
   annualFeeBrl: number | null;
   penaltyAmountBrl: number | null;
   contractDurationMonths: number | null;
+  /** Late-payment fine (multa moratória) as a percent of the installment, e.g. 20 for "multa de 20%". */
+  lateFeePct?: number | null;
   detectedFlags: FlagCode[];
   extractedClauses: ExtractedClause[];
   ocrConfidenceNote?: string;
@@ -259,6 +262,7 @@ export const FLAG_CODES = [
   "rights_waiver",
   "copyright_or_image_rights_transfer",
   "excessive_exit_penalty",
+  "excessive_late_fee",
 ] as const satisfies readonly FlagCode[];
 
 export const RISK_LEVELS = ["low", "moderate", "high"] as const satisfies readonly DeterministicRiskResult["level"][];
@@ -300,6 +304,7 @@ export const FLAG_LABELS_PTBR: Record<FlagCode, string> = {
   rights_waiver: "Abrir mão de direitos",
   copyright_or_image_rights_transfer: "Entrega de direitos autorais ou de imagem",
   excessive_exit_penalty: "Multa alta para sair do contrato",
+  excessive_late_fee: "Multa por atraso acima de 2%",
 };
 
 export const SOURCE_CATEGORY_LABELS_PTBR: Record<SourceCategory, string> = {

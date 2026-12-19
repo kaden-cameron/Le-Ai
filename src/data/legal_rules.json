@@ -52,6 +52,24 @@
       "applicabilityNotePtBr": "Vale quando existe relação de consumo. Bancos e financeiras também seguem regras do Banco Central sobre aviso de mudança de tarifas — confirme com o Procon-SP."
     },
     {
+      "id": "cdc_art_51_vii_xi",
+      "category": "legislation",
+      "citation": "CDC (Lei 8.078/1990), Art. 51, VII e XI",
+      "title": "Arbitragem obrigatória e cancelamento só por um lado",
+      "summaryPtBr": "O Código de Defesa do Consumidor diz que podem ser questionadas as cláusulas que obrigam o consumidor a resolver conflitos por arbitragem, e as que deixam só a empresa cancelar o contrato sem dar o mesmo direito ao consumidor.",
+      "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
+      "lastVerified": "2026-12-19",
+      "appliesToFlags": ["unclear_or_one_sided_terms", "excessive_exit_penalty"],
+      "appliesToDocTypes": [
+        "credit_card_or_loan",
+        "music_or_service_contract",
+        "electricity_or_water_bill",
+        "rental_contract",
+        "other"
+      ],
+      "applicabilityNotePtBr": "Vale quando existe relação de consumo. Em contratos entre artista e agência, se o CDC se aplica depende do caso — confirme com um profissional."
+    },
+    {
       "id": "cdc_art_46_47",
       "category": "legislation",
       "citation": "CDC (Lei 8.078/1990), Arts. 46 e 47",
@@ -100,9 +118,10 @@
       "title": "Direito de saber os juros e o custo total antes de contratar crédito",
       "summaryPtBr": "Em compras a prazo, cartões e empréstimos, a empresa deve informar antes, de forma clara: a taxa efetiva anual de juros, os juros de atraso, os acréscimos, o número de parcelas e o total a pagar. A multa por atraso não pode passar de 2% da prestação, e quem paga antes tem direito a desconto proporcional nos juros.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
-      "lastVerified": "2026-12-18",
-      "appliesToFlags": ["high_credit_interest", "hidden_annual_or_admin_fee"],
-      "appliesToDocTypes": ["credit_card_or_loan"]
+      "lastVerified": "2026-12-19",
+      "appliesToFlags": ["high_credit_interest", "hidden_annual_or_admin_fee", "excessive_late_fee"],
+      "appliesToDocTypes": ["credit_card_or_loan", "music_or_service_contract", "other"],
+      "applicabilityNotePtBr": "O limite de 2% para a multa por atraso vale para compras a prazo e crédito ao consumidor. Em outros contratos, confirme com um profissional."
     },
     {
       "id": "cdc_art_54b",
@@ -379,7 +398,8 @@
         "solar_grid_connection_dispute",
         "unclear_or_one_sided_terms",
         "rights_waiver",
-        "excessive_exit_penalty"
+        "excessive_exit_penalty",
+        "excessive_late_fee"
       ],
       "appliesToDocTypes": ["credit_card_or_loan", "electricity_or_water_bill", "utility_shutoff_notice", "other"]
     },

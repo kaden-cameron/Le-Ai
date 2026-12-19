@@ -58,8 +58,29 @@ describe("RISK_RUBRIC", () => {
       copyright_or_image_rights_transfer: 25,
       excessive_exit_penalty: 20,
       one_sided_or_unclear_terms: 15,
+      excessive_late_fee: 15,
       many_problem_clauses: 10,
     });
+  });
+});
+
+describe("late-payment fine above the CDC 2% cap", () => {
+  const score = (doc: Parameters<typeof makeDoc>[0]) =>
+    computeDeterministicRisk({ extracted: makeDoc(doc), companyCheck: null, bcbBenchmark: BCB, consumerComplaints: null });
+
+  it("scores a 20% late fee and explains it with the number", () => {
+    const risk = score({ lateFeePct: 20 });
+    expect(risk.score).toBe(15);
+    expect(risk.breakdown[0].reasonPtBr).toContain("20");
+  });
+
+  it("does not score a late fee at or below 2%", () => {
+    expect(score({ lateFeePct: 2 }).score).toBe(0);
+    expect(score({ lateFeePct: 1.5 }).score).toBe(0);
+  });
+
+  it("scores the AI tag when no percentage was read", () => {
+    expect(score({ detectedFlags: ["excessive_late_fee"] }).score).toBe(15);
   });
 });
 

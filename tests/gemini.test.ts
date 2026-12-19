@@ -118,6 +118,12 @@ describe("sanitizeExtractedDocument", () => {
     ocrConfidenceNote: "",
   };
 
+  it("reads the late-payment fine and ignores impossible values", () => {
+    expect(sanitizeExtractedDocument({ ...raw, lateFeePct: "20" }).lateFeePct).toBe(20);
+    expect(sanitizeExtractedDocument({ ...raw, lateFeePct: 250 }).lateFeePct).toBeNull();
+    expect(sanitizeExtractedDocument({ ...raw, lateFeePct: null }).lateFeePct).toBeNull();
+  });
+
   it("validates, parses and de-duplicates", () => {
     const doc = sanitizeExtractedDocument(raw);
     expect(doc).toMatchObject({

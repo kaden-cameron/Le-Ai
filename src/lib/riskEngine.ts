@@ -23,6 +23,8 @@ export const HIGH_PENALTY_THRESHOLD_BRL = 5000;
 export const LONG_CONTRACT_THRESHOLD_MONTHS = 18;
 export const YOUNG_COMPANY_THRESHOLD_MONTHS = 6;
 export const MANY_CLAUSES_THRESHOLD = 4;
+/** CDC art. 52, § 1º: late-payment fines in consumer credit may not exceed 2% of the installment. */
+export const LATE_FEE_CAP_PCT = 2;
 
 export type RiskRuleId =
   | "minimum_revenue_penalty_trap"
@@ -39,6 +41,7 @@ export type RiskRuleId =
   | "copyright_or_image_rights_transfer"
   | "excessive_exit_penalty"
   | "one_sided_or_unclear_terms"
+  | "excessive_late_fee"
   | "many_problem_clauses";
 
 export interface RiskRubricRule {
@@ -116,6 +119,12 @@ export const RISK_RUBRIC: readonly RiskRubricRule[] = [
     labelPtBr: "Multa para sair do contrato antes do fim",
     points: 20,
     triggerPtBr: "O documento cobra multa ou pagamento de quem cancelar ou sair antes do prazo.",
+  },
+  {
+    ruleId: "excessive_late_fee",
+    labelPtBr: "Multa por atraso acima de 2%",
+    points: 15,
+    triggerPtBr: "A multa por atraso é maior que 2% da parcela, o limite do Código de Defesa do Consumidor para compras a prazo e crédito.",
   },
   {
     ruleId: "one_sided_or_unclear_terms",
@@ -363,6 +372,16 @@ export function computeDeterministicRisk({
 
   if (flags.has("excessive_exit_penalty")) {
     add("excessive_exit_penalty", "O documento cobra multa de quem sair do contrato antes do fim.");
+  }
+
+  const lateFee = plausible(extracted.lateFeePct ?? null, 100) ? (extracted.lateFeePct as number) : null;
+  if ((lateFee !== null && lateFee > LATE_FEE_CAP_PCT) || (lateFee === null && flags.has("excessive_late_fee"))) {
+    add(
+      "excessive_late_fee",
+      lateFee !== null
+        ? `A multa por atraso é de ${formatPct(lateFee)} (acima de ${LATE_FEE_CAP_PCT}%).`
+        : `A multa por atraso parece passar de ${LATE_FEE_CAP_PCT}% da parcela.`,
+    );
   }
 
   if (flags.has("unclear_or_one_sided_terms")) {

@@ -86,6 +86,7 @@ const GLOSSARY: Record<string, string> = {
   "Cessão de direitos autorais": "Quando o autor passa para outra pessoa ou empresa o direito de usar e ganhar dinheiro com a obra, como uma música.",
   "Direito de imagem": "O direito de decidir quem pode usar sua foto, sua voz ou seu nome.",
   "Multa rescisória": "Valor cobrado de quem sai do contrato antes do fim.",
+  "Multa moratória": "Multa cobrada quando uma parcela é paga com atraso.",
   "Meta mínima de faturamento": "Valor mínimo que você precisa ganhar por mês, segundo o contrato.",
   "Atividades complementares": "Tarefas extras, além do trabalho principal combinado.",
   "Remuneração": "O pagamento que você recebe pelo trabalho.",
@@ -198,6 +199,11 @@ const FLAG_TEMPLATES: Record<FlagCode, FlagTemplate> = {
       `Em palavras simples: se você quiser sair do contrato antes do fim, terá que pagar uma multa${money(c) ? ` de ${money(c)}` : ""}.`,
     why: "Uma multa alta pode deixar você preso a um acordo ruim. A lei permite que uma multa excessiva seja reduzida.",
     glossary: glossaryItems("Multa rescisória", "Cláusula penal"),
+  },
+  excessive_late_fee: {
+    plain: () => "Em palavras simples: se você atrasar um pagamento, a multa cobrada é maior que 2% da parcela.",
+    why: "Em compras a prazo e no crédito ao consumidor, o Código de Defesa do Consumidor limita a multa por atraso a 2%. Vale conferir antes de pagar.",
+    glossary: glossaryItems("Multa moratória", "Encargos"),
   },
 };
 

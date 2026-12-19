@@ -197,6 +197,16 @@ describe("laws for the new problem types", () => {
     expect(ids(legislation)).toEqual(expect.arrayContaining(["lei_9610_direitos_autorais", "cc_art_20"]));
   });
 
+  it("cites CDC 52 when the late fee read from the document is above 2%", () => {
+    const { legislation } = matchLegalSources(makeDoc({ docType: "music_or_service_contract", lateFeePct: 20 }));
+    expect(ids(legislation)).toContain("cdc_art_52");
+  });
+
+  it("cites the arbitration and one-sided cancellation items of CDC art. 51", () => {
+    const { legislation } = matchLegalSources(makeDoc({ docType: "other", detectedFlags: ["unclear_or_one_sided_terms"] }));
+    expect(ids(legislation)).toContain("cdc_art_51_vii_xi");
+  });
+
   it("cites the penalty rules for an exit fine", () => {
     const { legislation } = matchLegalSources(makeDoc({ docType: "music_or_service_contract", detectedFlags: ["excessive_exit_penalty"] }));
     expect(ids(legislation)).toEqual(expect.arrayContaining(["cc_art_412", "cc_art_413"]));

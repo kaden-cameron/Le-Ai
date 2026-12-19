@@ -22,7 +22,6 @@ export const MAX_PLAUSIBLE_DURATION_MONTHS = 600;
 export const HIGH_PENALTY_THRESHOLD_BRL = 5000;
 export const LONG_CONTRACT_THRESHOLD_MONTHS = 18;
 export const YOUNG_COMPANY_THRESHOLD_MONTHS = 6;
-export const LOW_RESOLUTION_THRESHOLD_PCT = 70;
 
 export type RiskRuleId =
   | "minimum_revenue_penalty_trap"
@@ -34,8 +33,7 @@ export type RiskRuleId =
   | "home_utility_stability"
   | "illegal_double_rental_guarantee"
   | "company_not_active"
-  | "company_younger_than_6_months"
-  | "low_complaint_resolution";
+  | "company_younger_than_6_months";
 
 export interface RiskRubricRule {
   ruleId: RiskRuleId;
@@ -106,12 +104,6 @@ export const RISK_RUBRIC: readonly RiskRubricRule[] = [
     labelPtBr: "Empresa aberta há menos de 6 meses",
     points: 15,
     triggerPtBr: "A Receita Federal mostra que a empresa foi aberta há menos de 6 meses.",
-  },
-  {
-    ruleId: "low_complaint_resolution",
-    labelPtBr: "Índice de solução abaixo de 70% no Consumidor.gov.br — indicador de atendimento",
-    points: 15,
-    triggerPtBr: "No Consumidor.gov.br, a empresa resolve menos de 70% das reclamações. Isso indica atendimento, não ilegalidade.",
   },
 ];
 
@@ -242,6 +234,7 @@ export interface RiskInputs {
   extracted: ExtractedDocument;
   companyCheck: BrasilApiCompany | null;
   bcbBenchmark: BcbBenchmark | null;
+  /** Shown to the user as context only. Complaint counts never change the score: they indicate service, not illegality. */
   consumerComplaints: ComplaintStats | null;
 }
 
@@ -250,7 +243,6 @@ export function computeDeterministicRisk({
   extracted,
   companyCheck,
   bcbBenchmark,
-  consumerComplaints,
 }: RiskInputs): DeterministicRiskResult {
   const flags = new Set([
     ...extracted.detectedFlags,
@@ -340,19 +332,6 @@ export function computeDeterministicRisk({
       months === 0
         ? "A empresa foi aberta há menos de 1 mês."
         : `A empresa foi aberta há ${months} ${months === 1 ? "mês" : "meses"}.`,
-    );
-  }
-
-  // Only official data may change the score; illustrative example figures never do.
-  if (
-    consumerComplaints &&
-    consumerComplaints.dataKind === "official" &&
-    consumerComplaints.resolutionRatePct !== null &&
-    consumerComplaints.resolutionRatePct < LOW_RESOLUTION_THRESHOLD_PCT
-  ) {
-    add(
-      "low_complaint_resolution",
-      `Índice de solução de ${formatPct(consumerComplaints.resolutionRatePct)} (${consumerComplaints.snapshotPeriod}). Isso indica atendimento, não ilegalidade.`,
     );
   }
 

@@ -1,7 +1,7 @@
 import { AlertTriangle, Building2, ChevronDown, Landmark, MessageSquareWarning, Scale } from "lucide-react";
 import { ExternalLink, StatusChip } from "@/components/ui";
 import { formatCnpj } from "@/lib/externalApis";
-import { formatBrl, formatPct } from "@/lib/riskEngine";
+import { formatBrl } from "@/lib/riskEngine";
 import type { AnalysisResponse, VerifiedSourceItem } from "@/types/analysis";
 import { COMPLAINTS_DISCLAIMER_PTBR } from "@/types/analysis";
 
@@ -155,7 +155,7 @@ export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
           id="src-complaints"
           number={3}
           title="Empresa & Reclamações"
-          subtitle="Receita Federal (BrasilAPI) e Consumidor.gov.br"
+          subtitle="Receita Federal, Banco Central e Procons (Sindec)"
           swatch="bg-src-complaints"
           icon={MessageSquareWarning}
         />
@@ -232,22 +232,7 @@ export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
               <span className="text-meta text-fog-dark">{complaints.snapshotPeriod}</span>
             </div>
 
-            {complaints.resolutionRatePct !== null ? (
-              <div className="space-y-1.5">
-                <div className="flex items-baseline justify-between text-small">
-                  <span className="text-fog">Reclamações resolvidas</span>
-                  <span className="text-xl font-semibold text-lime">{formatPct(complaints.resolutionRatePct)}</span>
-                </div>
-                <div className="h-2.5 overflow-hidden rounded-full bg-panel">
-                  <div
-                    className="h-full origin-left rounded-full bg-lime animate-grow-x"
-                    style={{ width: `${Math.min(100, complaints.resolutionRatePct)}%` }}
-                  />
-                </div>
-              </div>
-            ) : null}
-
-            {complaints.dataKind === "official" ? (
+            {complaints.sourceKind === "bcb_ranking" ? (
               <dl className="grid grid-cols-2 gap-2 text-center">
                 <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
                   <dt className="text-meta text-fog-dark">Reclamações respondidas</dt>
@@ -275,37 +260,27 @@ export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
                 </div>
               </dl>
             ) : (
-              <dl className="grid grid-cols-3 gap-2 text-center">
+              <dl className="grid grid-cols-2 gap-2 text-center">
                 <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
-                  <dt className="text-meta text-fog-dark">Reclamações</dt>
+                  <dt className="text-meta text-fog-dark">Demandas nos Procons</dt>
                   <dd className="font-medium text-snow">{complaints.totalComplaints.toLocaleString("pt-BR")}</dd>
                 </div>
                 <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
-                  <dt className="text-meta text-fog-dark">Resposta</dt>
+                  <dt className="text-meta text-fog-dark">Ranking nacional</dt>
                   <dd className="font-medium text-snow">
-                    {complaints.avgResponseDays !== null
-                      ? `${complaints.avgResponseDays.toFixed(1).replace(".", ",")} dias`
-                      : "—"}
-                  </dd>
-                </div>
-                <div className="rounded-[0.875rem] bg-panel px-2 py-2.5">
-                  <dt className="text-meta text-fog-dark">Nota</dt>
-                  <dd className="font-medium text-snow">
-                    {complaints.satisfactionScoreOutOf5 !== null
-                      ? `${complaints.satisfactionScoreOutOf5.toFixed(1).replace(".", ",")}/5`
-                      : "—"}
+                    {complaints.nationalRank !== null ? `${complaints.nationalRank}º de 50` : "Não publicado"}
                   </dd>
                 </div>
               </dl>
             )}
 
             <ExternalLink href={complaints.sourceUrl} className="min-h-11 text-small font-medium text-lime">
-              {complaints.dataKind === "official" ? "Ver dados oficiais do Banco Central" : "Fonte dos dados"}
+              {complaints.sourceKind === "bcb_ranking" ? "Ver dados oficiais do Banco Central" : "Ver boletim oficial dos Procons (Senacon)"}
             </ExternalLink>
           </div>
         ) : (
           <p className="rounded-[1.125rem] bg-panel-raised p-3.5 text-small text-fog-dark">
-            Não encontramos histórico desta empresa no recorte local do Consumidor.gov.br.
+            Não encontramos esta empresa nos rankings de reclamações do Banco Central nem dos Procons (Sindec).
           </p>
         )}
 

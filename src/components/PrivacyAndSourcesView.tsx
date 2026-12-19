@@ -6,7 +6,7 @@ import legalRulesData from "@/data/legal_rules.json";
 import { IconCircle, LegalFooter, ListPanel, ScreenHeader, StatStrip, StatusChip } from "@/components/ui";
 import { communityStore } from "@/lib/communityStore";
 import { resetDisclaimer } from "@/lib/disclaimerStore";
-import { COMPLAINTS_SNAPSHOT_META } from "@/lib/sourceMatcher";
+import { BCB_COMPLAINTS_META, COMPLAINTS_SNAPSHOT_META } from "@/lib/sourceMatcher";
 import type { LegalRulesFile } from "@/types/analysis";
 import { LEGAL_FOOTER_PTBR } from "@/types/analysis";
 
@@ -43,6 +43,12 @@ const DATA_SOURCES = [
     name: "Banco Central · SGS 25477",
     mode: "Ao vivo",
     detail: "Taxa média mensal do cartão de crédito rotativo para comparar com a proposta fotografada.",
+  },
+  {
+    icon: MessageSquareWarning,
+    name: BCB_COMPLAINTS_META.sourceName,
+    mode: BCB_COMPLAINTS_META.snapshotPeriod,
+    detail: BCB_COMPLAINTS_META.methodologyNote,
   },
   {
     icon: MessageSquareWarning,

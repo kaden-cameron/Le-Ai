@@ -183,23 +183,21 @@ function scoreComplaintEntry(entry: MatchableEntry, haystacks: string[], cnpjRoo
   return best;
 }
 
-/** Every company we can show complaint data for. Official (Banco Central) entries come first and win ties. */
+/** Every company we can show complaint data for. Banco Central entries come first and win ties. */
 const COMPLAINT_CANDIDATES: ReadonlyArray<{ entry: MatchableEntry; toStats: () => ComplaintStats }> = [
   ...bcbComplaints.entries.map((entry) => ({
     entry,
     toStats: (): ComplaintStats => ({
       companyMatched: entry.companyName,
-      dataKind: "official",
+      sourceKind: "bcb_ranking",
       sourceName: bcbComplaints.sourceName,
       sourceUrl: bcbComplaints.sourceUrl,
       snapshotPeriod: bcbComplaints.snapshotPeriod,
       totalComplaints: entry.totalComplaintsAnswered,
-      resolutionRatePct: null,
-      avgResponseDays: null,
-      satisfactionScoreOutOf5: null,
       validComplaints: entry.validComplaints,
       complaintIndexPerMillionClients: entry.complaintIndexPerMillionClients,
       totalClients: entry.totalClients,
+      nationalRank: null,
       legalDisclaimer: COMPLAINTS_DISCLAIMER_PTBR,
     }),
   })),
@@ -207,17 +205,15 @@ const COMPLAINT_CANDIDATES: ReadonlyArray<{ entry: MatchableEntry; toStats: () =
     entry,
     toStats: (): ComplaintStats => ({
       companyMatched: entry.companyName,
-      dataKind: "illustrative",
+      sourceKind: "procon_sindec",
       sourceName: complaintsSnapshot.sourceName,
       sourceUrl: complaintsSnapshot.sourceUrl,
       snapshotPeriod: complaintsSnapshot.snapshotPeriod,
-      totalComplaints: entry.totalComplaints,
-      resolutionRatePct: entry.resolutionRatePct,
-      avgResponseDays: entry.avgResponseDays,
-      satisfactionScoreOutOf5: entry.satisfactionScoreOutOf5,
+      totalComplaints: entry.totalDemands,
       validComplaints: null,
       complaintIndexPerMillionClients: null,
       totalClients: null,
+      nationalRank: entry.nationalRank,
       legalDisclaimer: COMPLAINTS_DISCLAIMER_PTBR,
     }),
   })),
@@ -225,7 +221,7 @@ const COMPLAINT_CANDIDATES: ReadonlyArray<{ entry: MatchableEntry; toStats: () =
 
 /**
  * Fuzzy lowercase match of a company against the complaint data (Banco Central
- * ranking first, then the illustrative snapshot): exact CNPJ root first, then
+ * ranking first, then the Procon/Sindec ranking): exact CNPJ root first, then
  * curated multi-word tokens, then whole-word tokens.
  * Generic words ("financeira", "cartão", "banco") never match on their own.
  */
@@ -289,6 +285,7 @@ export const BCB_COMPLAINTS_META = {
 export const COMPLAINTS_SNAPSHOT_META = {
   sourceName: complaintsSnapshot.sourceName,
   sourceUrl: complaintsSnapshot.sourceUrl,
+  tableReference: complaintsSnapshot.tableReference,
   snapshotPeriod: complaintsSnapshot.snapshotPeriod,
   snapshotDate: complaintsSnapshot.snapshotDate,
   dataQuality: complaintsSnapshot.dataQuality,

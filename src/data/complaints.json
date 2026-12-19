@@ -1,14 +1,16 @@
 {
-  "sourceName": "Dados ilustrativos (não oficiais), no formato do Consumidor.gov.br",
-  "sourceUrl": "https://www.consumidor.gov.br/pages/dadosabertos/externo/",
-  "snapshotPeriod": "Exemplo ilustrativo — não são dados oficiais",
-  "snapshotDate": "2024-12-31",
-  "dataQuality": "illustrative",
-  "methodologyNote": "Números ILUSTRATIVOS criados para este protótipo, no formato dos Dados Abertos do Consumidor.gov.br. Não foram extraídos da base oficial (o portal estava fora do ar durante o desenvolvimento) e não devem ser citados como dados reais. Substitua por um extrato oficial assim que possível. Não entram no cálculo de risco.",
+  "sourceName": "Senacon — Boletim ProConsumidor/Sindec 2025 (Procons)",
+  "sourceUrl": "https://www.gov.br/mj/pt-br/assuntos/seus-direitos/consumidor/defesadoconsumidor/Biblioteca/boletins-1/boletim_proconsumidor_sindec__2025_v8.pdf",
+  "tableReference": "Ranking Geral de Fornecedores (Sindec), p. 87",
+  "snapshotPeriod": "Ranking Geral de Fornecedores do Sindec (2025)",
+  "snapshotDate": "2025-12-31",
+  "dataQuality": "official_extract",
+  "methodologyNote": "Extraído sem alterações da tabela 'Ranking Geral de Fornecedores' do Boletim ProConsumidor/Sindec 2025 da Senacon (p. 87), que lista as 50 empresas com maior número de demandas registradas nos Procons em 2025. Os números são demandas registradas, não reclamações julgadas procedentes. O boletim não publica índice de solução, prazo de resposta ou satisfação por empresa.",
   "legalDisclaimer": "Reclamações indicam o histórico de atendimento de uma empresa, mas não provam que uma cláusula ou cobrança seja ilegal.",
   "entries": [
     {
       "companyName": "Enel Distribuição São Paulo",
+      "sindecSupplierName": "ENEL DISTRIBUIÇÃO SÃO PAULO (ELETROPAULO)",
       "matchTokens": [
         "enel",
         "eletropaulo",
@@ -17,38 +19,36 @@
       ],
       "cnpjRoot": "61695227",
       "segment": "Energia elétrica",
-      "totalComplaints": 38450,
-      "resolutionRatePct": 66.4,
-      "avgResponseDays": 8.9,
-      "satisfactionScoreOutOf5": 2.1
+      "nationalRank": 17,
+      "totalDemands": 1157
     },
     {
       "companyName": "Sabesp — Companhia de Saneamento Básico do Estado de São Paulo",
+      "sindecSupplierName": "CIA DE SANEAMENTO BASICO DO ESTADO DE SAO PAULO SABESP",
       "matchTokens": [
         "sabesp",
         "companhia de saneamento basico do estado de sao paulo"
       ],
       "cnpjRoot": "43776517",
       "segment": "Água e saneamento",
-      "totalComplaints": 9120,
-      "resolutionRatePct": 74.8,
-      "avgResponseDays": 7.6,
-      "satisfactionScoreOutOf5": 2.6
+      "nationalRank": 5,
+      "totalDemands": 3109
     },
     {
-      "companyName": "Comgás",
+      "companyName": "Vivo (Telefônica)",
+      "sindecSupplierName": "VIVO/ TELEFONICA /GVT",
       "matchTokens": [
-        "comgas",
-        "companhia de gas de sao paulo"
+        "vivo",
+        "telefonica brasil",
+        "telefonica"
       ],
-      "segment": "Gás canalizado",
-      "totalComplaints": 2310,
-      "resolutionRatePct": 82.7,
-      "avgResponseDays": 6.1,
-      "satisfactionScoreOutOf5": 3.0
+      "segment": "Telecomunicações",
+      "nationalRank": 1,
+      "totalDemands": 5071
     },
     {
       "companyName": "Claro",
+      "sindecSupplierName": "CLARO / EMBRATEL / NET / NEXTEL",
       "matchTokens": [
         "claro",
         "claro s.a",
@@ -56,36 +56,20 @@
         "embratel"
       ],
       "segment": "Telecomunicações",
-      "totalComplaints": 61230,
-      "resolutionRatePct": 81.2,
-      "avgResponseDays": 6.4,
-      "satisfactionScoreOutOf5": 2.8
-    },
-    {
-      "companyName": "Vivo (Telefônica)",
-      "matchTokens": [
-        "vivo",
-        "telefonica brasil",
-        "telefonica"
-      ],
-      "segment": "Telecomunicações",
-      "totalComplaints": 55870,
-      "resolutionRatePct": 83.5,
-      "avgResponseDays": 5.9,
-      "satisfactionScoreOutOf5": 2.9
+      "nationalRank": 2,
+      "totalDemands": 4231
     },
     {
       "companyName": "TIM",
+      "sindecSupplierName": "TIM/INTELIG",
       "matchTokens": [
         "tim s.a",
         "tim celular",
         "tim brasil"
       ],
       "segment": "Telecomunicações",
-      "totalComplaints": 32640,
-      "resolutionRatePct": 79.1,
-      "avgResponseDays": 6.8,
-      "satisfactionScoreOutOf5": 2.7
+      "nationalRank": 7,
+      "totalDemands": 2068
     }
   ]
 }

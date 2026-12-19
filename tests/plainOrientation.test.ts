@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildDeterministicOverview,
   buildCopyableCaseSummary,
   buildDeterministicPlainSummary,
   collectAllowedNumbers,
@@ -267,3 +268,13 @@ describe("guardPlainSummary", () => {
     expect(replacedFields).toContain("professionalReferralNotice");
   });
 });
+
+describe("complaint figures in the verified overview", () => {
+  it("describes Procon (Sindec) figures as registered demands with their source", () => {
+    const overview = buildDeterministicOverview(verifiedFor("demo_energy_solar"));
+    expect(overview).toContain("1.157 demandas registradas em 2025");
+    expect(overview).toContain("Sindec, 17º lugar no ranking nacional");
+    expect(overview).not.toMatch(/procedente/);
+  });
+});
+

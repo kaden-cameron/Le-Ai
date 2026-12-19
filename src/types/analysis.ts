@@ -69,26 +69,26 @@ export interface BcbBenchmark {
 }
 
 /**
- * "official": real figures extracted from a government source (Banco Central ranking).
- * "illustrative": made-up example figures. Must be labelled as such in the UI and never affect the risk score.
+ * Where a company's complaint figures come from. Both are official, unaltered extracts:
+ * - "bcb_ranking": Banco Central complaint ranking (banks, card issuers, payment institutions)
+ * - "procon_sindec": Senacon's Sindec "Ranking Geral de Fornecedores" (demands registered at Procons)
  */
-export type ComplaintDataKind = "official" | "illustrative";
+export type ComplaintSourceKind = "bcb_ranking" | "procon_sindec";
 
 export interface ComplaintStats {
   companyMatched: string;
-  dataKind: ComplaintDataKind;
-  sourceName: string;           // e.g. "Banco Central do Brasil — Ranking de Reclamações"
+  sourceKind: ComplaintSourceKind;
+  sourceName: string;
   sourceUrl: string;
-  snapshotPeriod: string;       // e.g. "Ranking de Reclamações do Banco Central (3º trimestre de 2026)"
-  totalComplaints: number;      // complaints received/answered in the period
-  /** Consumidor.gov.br-style metrics (illustrative snapshot only; null for Banco Central data). */
-  resolutionRatePct: number | null;
-  avgResponseDays: number | null;
-  satisfactionScoreOutOf5: number | null;
-  /** Banco Central-style metrics (null for the illustrative snapshot). */
+  snapshotPeriod: string;
+  /** BCB: complaints answered in the quarter. Sindec: demands registered at Procons in the year. */
+  totalComplaints: number;
+  /** Banco Central only (null for Sindec). */
   validComplaints: number | null;                  // "reclamações procedentes"
   complaintIndexPerMillionClients: number | null;  // BCB publishes it only for some institutions
   totalClients: number | null;
+  /** Sindec only (null for Banco Central): position among the 50 companies with most demands. */
+  nationalRank: number | null;
   legalDisclaimer: string;      // Mandatory note: complaints do not prove illegality
 }
 
@@ -334,25 +334,27 @@ export interface LegalRulesFile {
   rules: LegalRuleEntry[];
 }
 
+/** One company from Senacon's Sindec "Ranking Geral de Fornecedores" (src/data/complaints.json). */
 export interface ComplaintSnapshotEntry {
   companyName: string;
+  /** Exact supplier name as published in the Sindec ranking. */
+  sindecSupplierName: string;
   /** Lowercase, accent-free tokens. Multi-word tokens match as substrings; single words match whole words. */
   matchTokens: string[];
   /** First 8 digits of the CNPJ (company root), when known. */
   cnpjRoot?: string;
   segment: string;
-  totalComplaints: number;
-  resolutionRatePct: number;
-  avgResponseDays: number;
-  satisfactionScoreOutOf5: number;
+  nationalRank: number;
+  totalDemands: number;
 }
 
 export interface ComplaintsSnapshotFile {
   sourceName: string;
   sourceUrl: string;
+  tableReference: string;
   snapshotPeriod: string;
   snapshotDate: string;
-  dataQuality: "illustrative";
+  dataQuality: "official_extract";
   methodologyNote: string;
   legalDisclaimer: string;
   entries: ComplaintSnapshotEntry[];

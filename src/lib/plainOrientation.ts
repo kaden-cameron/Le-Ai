@@ -390,7 +390,7 @@ export function buildDeterministicOverview(data: VerifiedAnalysisData): string {
   }
 
   const complaints = sources.consumerComplaints;
-  if (complaints?.dataKind === "official") {
+  if (complaints?.sourceKind === "bcb_ranking") {
     const index =
       complaints.complaintIndexPerMillionClients !== null
         ? ` (${formatIndex(complaints.complaintIndexPerMillionClients)} reclamações procedentes por milhão de clientes)`
@@ -398,9 +398,10 @@ export function buildDeterministicOverview(data: VerifiedAnalysisData): string {
     parts.push(
       `No Ranking de Reclamações do Banco Central, ${complaints.companyMatched} teve ${formatCount(complaints.totalComplaints)} reclamações respondidas, das quais ${formatCount(complaints.validComplaints ?? 0)} foram consideradas procedentes${index} — isso mostra o atendimento, não prova irregularidade.`,
     );
-  } else if (complaints?.dataKind === "illustrative" && complaints.resolutionRatePct !== null) {
+  } else if (complaints?.sourceKind === "procon_sindec") {
+    const rank = complaints.nationalRank !== null ? `, ${complaints.nationalRank}º lugar no ranking nacional` : "";
     parts.push(
-      `Exemplo ilustrativo (não são dados oficiais): ${complaints.companyMatched} resolveria ${formatPct(complaints.resolutionRatePct)} das reclamações. Confira os números reais no Consumidor.gov.br.`,
+      `Nos Procons, ${complaints.companyMatched} teve ${formatCount(complaints.totalComplaints)} demandas registradas em 2025 (Sindec${rank}) — isso mostra o atendimento, não prova irregularidade.`,
     );
   }
 

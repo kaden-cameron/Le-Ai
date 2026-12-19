@@ -14,20 +14,18 @@ import { makeCompany, makeDoc } from "./helpers";
 
 const BCB: BcbBenchmark = { seriesCode: "25477", monthlyAvgRatePct: 14.5, referenceDate: "2026-10-01", dataSource: "live_bcb_sgs" };
 
-function complaints(resolutionRatePct: number, dataKind: ComplaintStats["dataKind"] = "official"): ComplaintStats {
+function complaints(totalComplaints: number): ComplaintStats {
   return {
     companyMatched: "Empresa X",
-    dataKind,
-    sourceName: "Consumidor.gov.br (Dados Abertos)",
-    sourceUrl: "https://www.consumidor.gov.br/pages/dadosabertos/externo/",
-    snapshotPeriod: "Dados Abertos Consumidor.gov.br (2024)",
-    totalComplaints: 100,
-    resolutionRatePct,
-    avgResponseDays: 7,
-    satisfactionScoreOutOf5: 3,
-    validComplaints: null,
-    complaintIndexPerMillionClients: null,
-    totalClients: null,
+    sourceKind: "bcb_ranking",
+    sourceName: "Banco Central do Brasil — Ranking de Reclamações",
+    sourceUrl: "https://dadosabertos.bcb.gov.br/dataset/ranking-de-instituicoes-por-indice-de-reclamacoes",
+    snapshotPeriod: "Ranking de Reclamações do Banco Central (3º trimestre de 2026)",
+    totalComplaints,
+    validComplaints: Math.round(totalComplaints / 2),
+    complaintIndexPerMillionClients: 500,
+    totalClients: 1000,
+    nationalRank: null,
     legalDisclaimer: COMPLAINTS_DISCLAIMER_PTBR,
   };
 }
@@ -56,7 +54,6 @@ describe("RISK_RUBRIC", () => {
       illegal_double_rental_guarantee: 30,
       company_not_active: 30,
       company_younger_than_6_months: 15,
-      low_complaint_resolution: 15,
     });
   });
 });
@@ -158,15 +155,10 @@ describe("computeDeterministicRisk", () => {
     ).toBe(0);
   });
 
-  it("applies the 70% complaint resolution threshold", () => {
+  it("never lets complaint counts change the score (they indicate service, not illegality)", () => {
     const base = { extracted: makeDoc(), companyCheck: null, bcbBenchmark: BCB };
-    expect(computeDeterministicRisk({ ...base, consumerComplaints: complaints(66.4) }).score).toBe(15);
-    expect(computeDeterministicRisk({ ...base, consumerComplaints: complaints(70) }).score).toBe(0);
-  });
-
-  it("never lets illustrative complaint figures change the score", () => {
-    const base = { extracted: makeDoc(), companyCheck: null, bcbBenchmark: BCB };
-    expect(computeDeterministicRisk({ ...base, consumerComplaints: complaints(10, "illustrative") }).score).toBe(0);
+    expect(computeDeterministicRisk({ ...base, consumerComplaints: complaints(50000) }).score).toBe(0);
+    expect(computeDeterministicRisk({ ...base, consumerComplaints: null }).score).toBe(0);
   });
 
   it("caps the score at 100 while keeping every factor visible", () => {
@@ -182,7 +174,7 @@ describe("computeDeterministicRisk", () => {
       }),
       companyCheck: makeCompany({ situacaoCadastral: "BAIXADA", companyAgeMonths: 2 }),
       bcbBenchmark: BCB,
-      consumerComplaints: complaints(50),
+      consumerComplaints: complaints(5000),
     });
     expect(risk.score).toBe(100);
     expect(risk.level).toBe("high");

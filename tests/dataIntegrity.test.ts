@@ -89,25 +89,35 @@ describe("complaints.json", () => {
   it("carries the exact mandatory disclaimer and dated snapshot metadata", () => {
     expect(complaints.legalDisclaimer).toBe(COMPLAINTS_DISCLAIMER_PTBR);
     expect(complaints.snapshotDate).toMatch(ISO_DATE);
-    expect(complaints.sourceUrl).toMatch(/^https:\/\/www\.consumidor\.gov\.br\//);
+    expect(complaints.sourceUrl).toMatch(/^https:\/\/www\.gov\.br\/mj\/.+\.pdf$/);
+    expect(complaints.tableReference).toMatch(/Ranking Geral de Fornecedores/);
   });
 
-  it("is clearly labelled as illustrative, not official", () => {
-    expect(complaints.dataQuality).toBe("illustrative");
-    expect(complaints.sourceName).toMatch(/ilustrativ/i);
-    expect(complaints.snapshotPeriod).toMatch(/ilustrativ/i);
-    expect(complaints.methodologyNote).toMatch(/ILUSTRATIVOS/);
+  it("is an official Sindec extract that says what the numbers mean", () => {
+    expect(complaints.dataQuality).toBe("official_extract");
+    expect(complaints.sourceName).toMatch(/Sindec/);
+    expect(complaints.methodologyNote).toMatch(/demandas registradas/);
+    expect(complaints.methodologyNote).toMatch(/não reclamações julgadas procedentes/);
   });
 
   it("has sane statistics", () => {
+    const ranks = new Set<number>();
     for (const entry of complaints.entries) {
-      expect(entry.resolutionRatePct).toBeGreaterThanOrEqual(0);
-      expect(entry.resolutionRatePct).toBeLessThanOrEqual(100);
-      expect(entry.satisfactionScoreOutOf5).toBeGreaterThanOrEqual(0);
-      expect(entry.satisfactionScoreOutOf5).toBeLessThanOrEqual(5);
-      expect(entry.avgResponseDays).toBeGreaterThan(0);
-      expect(Number.isInteger(entry.totalComplaints)).toBe(true);
+      expect(Number.isInteger(entry.totalDemands)).toBe(true);
+      expect(entry.totalDemands).toBeGreaterThan(0);
+      expect(entry.nationalRank).toBeGreaterThanOrEqual(1);
+      expect(entry.nationalRank).toBeLessThanOrEqual(50);
+      expect(ranks.has(entry.nationalRank), `rank ${entry.nationalRank} used twice`).toBe(false);
+      ranks.add(entry.nationalRank);
+      expect(entry.sindecSupplierName.length).toBeGreaterThan(0);
       if (entry.cnpjRoot) expect(entry.cnpjRoot).toMatch(/^\d{8}$/);
+    }
+  });
+
+  it("ranks companies with more demands higher", () => {
+    const sorted = [...complaints.entries].sort((x, y) => x.nationalRank - y.nationalRank);
+    for (let i = 1; i < sorted.length; i++) {
+      expect(sorted[i].totalDemands).toBeLessThanOrEqual(sorted[i - 1].totalDemands);
     }
   });
 

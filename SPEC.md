@@ -27,7 +27,7 @@ You are building **Lê AÍ**, a free ($0), mobile-first web application for resi
    - Both the TypeScript types and the UI MUST visually and structurally separate sources into three distinct categories:
      1. **`legislation`** (*Legislação*): e.g., CDC (Lei 8.078/1990), Código Civil (Lei 10.406/2002), Lei do Inquilinato (Lei 8.245/1991).
      2. **`official_guidance`** (*Orientação Oficial*): e.g., ANEEL REN 1.000/2021, Procon-SP guidelines, Defensoria Pública SP guidance.
-     3. **`consumer_complaints`** (*Reclamações de Consumidores*): Consumidor.gov.br / Procon-SP public complaint statistics.
+     3. **`consumer_complaints`** (*Reclamações de Consumidores*): official complaint rankings — Banco Central *Ranking de Reclamações* (banks/cards) and Senacon's Sindec *Ranking Geral de Fornecedores* (Procons). Extracted unaltered; never estimated.
    - ALWAYS display this exact inline warning inside the Consumer Complaints section:
      > *"Reclamações indicam o histórico de atendimento de uma empresa, mas não provam que uma cláusula ou cobrança seja ilegal."*
 
@@ -197,12 +197,15 @@ export interface BcbBenchmark {
 
 export interface ComplaintStats {
   companyMatched: string;
-  sourceName: string;           // "Consumidor.gov.br (Dados Abertos)"
-  snapshotPeriod: string;       // e.g., "2024–2025 (Snapshot local)"
-  totalComplaints: number;
-  resolutionRatePct: number;
-  avgResponseDays: number;
-  satisfactionScoreOutOf5: number;
+  sourceKind: "bcb_ranking" | "procon_sindec";
+  sourceName: string;           // e.g. "Banco Central do Brasil — Ranking de Reclamações"
+  sourceUrl: string;
+  snapshotPeriod: string;       // e.g. "Ranking Geral de Fornecedores do Sindec (2025)"
+  totalComplaints: number;      // BCB: complaints answered; Sindec: demands registered at Procons
+  validComplaints: number | null;                 // BCB only
+  complaintIndexPerMillionClients: number | null; // BCB only (not published for every institution)
+  totalClients: number | null;                    // BCB only
+  nationalRank: number | null;                    // Sindec only
   legalDisclaimer: string;      // Mandatory note: complaints do not prove illegality
 }
 
@@ -330,7 +333,7 @@ Implement pure, unit-testable functions with ZERO LLM calls:
    - `illegal_double_rental_guarantee`: **+30 pts** (*"Possível exigência duplicada de garantia de aluguel"*)
    - `companyCheck` status is NOT `"ATIVA"`: **+30 pts** (*"Situação cadastral da empresa na Receita Federal não está ATIVA"*)
    - `companyCheck.companyAgeMonths !== null && companyCheck.companyAgeMonths < 6`: **+15 pts** (*"Empresa aberta há menos de 6 meses"*)
-   - `consumerComplaints` exists AND `resolutionRatePct < 70`: **+15 pts** (*"Índice de solução abaixo de 70% no Consumidor.gov.br — indicador de atendimento"*)
+   - *(Removed)* Complaint data never changes the score: the official rankings publish counts, not resolution rates, and complaints indicate service, not illegality.
    - **Map score to non-verdict labels:**
      - `0–34`: `level: "low"`, `labelPtBr: "Atenção baixa — Leia com calma antes de decidir"`
      - `35–64`: `level: "moderate"`, `labelPtBr: "Atenção moderada — Alguns pontos valem revisão"`
@@ -352,7 +355,7 @@ Implement pure, unit-testable functions with ZERO LLM calls:
      - `defensoria_sp_guide`: Defensoria Pública do Estado de São Paulo — Atendimento jurídico gratuito para pessoas dentro dos critérios de renda em disputas de contratos, moradia e consumo.
      - `procon_sp_guide`: Fundação Procon-SP — Orientação e mediação gratuita em relações de consumo, cartões de loja e serviços essenciais (Telefone 151 / Portal Procon-SP).
 
-2. **`src/data/complaints.json`:** Include realistic, clearly-dated open-data snapshot entries modeled on `Consumidor.gov.br` (Boletim 2024 / Dados Abertos) for major categories encountered in São Paulo (e.g., Enel Distribuição São Paulo, Sabesp, major retail store-card issuers / financeiras, telecoms) with `snapshotPeriod: "Dados Abertos Consumidor.gov.br (2024)"` and fuzzy lowercase matching by company name or partial token.
+2. **`src/data/complaints.json` + `src/data/bcb_complaints.json`:** Official, unaltered extracts only: Senacon's Sindec *Ranking Geral de Fornecedores 2025* (Enel SP, Sabesp, telecoms) and the Banco Central *Ranking de Reclamações* (banks, store-card lenders). Each file carries its source URL, period and methodology note. Never invent or estimate figures.
 
 3. **`src/data/local_resources.json`:** Separate into two distinct groups:
    - **Canais Oficiais (Gratuitos):** Defensoria Pública SP (`https://www.defensoria.sp.def.br`, 0800 773 4340), Procon-SP (`https://www.procon.sp.gov.br`, 151), Consumidor.gov.br (`https://www.consumidor.gov.br`), Ouvidoria ANEEL (167), CRAS Perus / Subprefeitura Perus-Anhanguera.
@@ -436,7 +439,7 @@ Design strictly for a phone screen (`max-w-md mx-auto`), following the reference
      - **Separated Sources (`SourcesSection.tsx`):** Strictly 3 distinct subsections with icons and clear badges:
        1. **Legislação** (clickable links to official Planalto texts)
        2. **Orientação Oficial** (ANEEL / Procon-SP / Defensoria Pública)
-       3. **Empresa & Reclamações de Consumidores** (Live `BrasilAPI` card showing Razão Social, Situação Cadastral, Idade da empresa, CNAE + `Consumidor.gov.br` resolution rate & response time + **mandatory disclaimer box**: *"Reclamações indicam histórico de atendimento, mas não provam que uma cláusula seja ilegal."*)
+       3. **Empresa & Reclamações de Consumidores** (Live `BrasilAPI` card showing Razão Social, Situação Cadastral, Idade da empresa, CNAE + official complaint figures (Banco Central ranking or Procon/Sindec ranking, with source link) + **mandatory disclaimer box**: *"Reclamações indicam histórico de atendimento, mas não provam que uma cláusula seja ilegal."*)
      - **`NextStepsCard.tsx`:** Practical step-by-step guidance + **"Copiar resumo para levar ao Procon / Defensoria"** button (`navigator.clipboard.writeText`) + direct tap-to-call `tel:151` (Procon-SP) and external links to Defensoria Pública SP.
      - **Persistent Footer:** *"Lê AÍ não é advogado e não presta aconselhamento jurídico oficial. Em casos complexos ou urgentes, procure a Defensoria Pública ou um advogado (OAB)."*
 
@@ -452,7 +455,7 @@ Design strictly for a phone screen (`max-w-md mx-auto`), following the reference
 4. **Tab 3 — `Privacidade & Fontes` (`PrivacyAndSourcesView.tsx`):**
    - **Data Lifecycle Table:** Clear Q&A cards answering: *Onde meus documentos são guardados? Quem tem acesso? Por quanto tempo ficam salvos? Como posso apagar?* (Explicitly honest about Gemini API processing and 0-second storage on Lê AÍ servers).
    - **One-Tap "Apagar todos os dados locais" Button:** Clears local comments, disclaimer preference (optional toggle), and any cached session state.
-   - **Verified Data Sources & Freshness Registry:** Lists every source used (`BrasilAPI` — Ao vivo, `Banco Central BCB SGS` — Ao vivo, `Consumidor.gov.br` — Dados Abertos Snapshot 2024, `Planalto CDC / Código Civil / Lei do Inquilinato` — Legislação oficial, `ANEEL REN 1.000/2021` — Regulação oficial) with clear note that the app does NOT perform unauthorized scraping.
+   - **Verified Data Sources & Freshness Registry:** Lists every source used (`BrasilAPI` — Ao vivo, `Banco Central BCB SGS` — Ao vivo, `Banco Central` — Ranking de Reclamações (3º tri 2026), `Senacon Sindec` — Ranking Geral de Fornecedores 2025, `Planalto CDC / Código Civil / Lei do Inquilinato` — Legislação oficial, `ANEEL REN 1.000/2021` — Regulação oficial) with clear note that the app does NOT perform unauthorized scraping.
    - **Transparency & $0 Experimental Notice:** Briefly explains the open-source/free experimental stack and sustainability note (public interest / municipal / community partnership model).
 
 ---

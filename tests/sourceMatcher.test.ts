@@ -160,7 +160,9 @@ describe("demo documents end-to-end (offline)", () => {
       expect.arrayContaining(["aneel_ren_1000_corte", "aneel_ren_1000_solar", "aneel_ren_1000_toi", "aneel_ouvidoria_guide"]),
     );
     expect(sources.consumerComplaints?.companyMatched).toBe("Enel Distribuição São Paulo");
-    expect(sources.consumerComplaints?.dataKind).toBe("illustrative");
+    expect(sources.consumerComplaints?.sourceKind).toBe("procon_sindec");
+    expect(sources.consumerComplaints?.totalComplaints).toBe(1157);
+    expect(sources.consumerComplaints?.nationalRank).toBe(17);
   });
 });
 
@@ -168,18 +170,18 @@ describe("Banco Central complaint ranking", () => {
   it("matches a store card by the store's name and returns official figures", () => {
     const stats = matchComplaints("Cartão Pernambucanas", null);
     expect(stats?.companyMatched).toBe("Pefisa (Cartão Pernambucanas)");
-    expect(stats?.dataKind).toBe("official");
+    expect(stats?.sourceKind).toBe("bcb_ranking");
     expect(stats?.totalComplaints).toBe(930);
     expect(stats?.validComplaints).toBe(160);
     expect(stats?.complaintIndexPerMillionClients).toBe(77.48);
-    expect(stats?.resolutionRatePct).toBeNull();
+    expect(stats?.nationalRank).toBeNull();
     expect(stats?.sourceName).toMatch(/Banco Central/);
   });
 
   it("matches banks by name", () => {
     expect(matchComplaints("NU PAGAMENTOS S.A.", null)?.companyMatched).toBe("Nubank (Nu Pagamentos)");
     expect(matchComplaints("Lojas Renner S.A.", null)?.companyMatched).toBe("Realize Crédito (Cartão Renner)");
-    expect(matchComplaints("Banco Bradesco Cartões", null)?.dataKind).toBe("official");
+    expect(matchComplaints("Banco Bradesco Cartões", null)?.sourceKind).toBe("bcb_ranking");
   });
 
   it("keeps the institution's own name when the BCB does not publish an index", () => {

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Copy, MessageCircle, Phone } from "lucide-react";
 import { ExternalLink, telHref } from "@/components/ui";
+import { useLanguage } from "@/lib/languageStore";
 import type { ActionStep } from "@/types/analysis";
 
 interface NextStepsCardProps {
@@ -12,6 +13,7 @@ interface NextStepsCardProps {
 }
 
 export function NextStepsCard({ steps, copyableSummary, referralNotice }: NextStepsCardProps) {
+  const { isEn } = useLanguage();
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
 
@@ -31,7 +33,7 @@ export function NextStepsCard({ steps, copyableSummary, referralNotice }: NextSt
       <section aria-labelledby="steps-heading" className="panel p-4">
         <div className="mb-2 flex items-baseline justify-between gap-3 px-1">
           <h2 id="steps-heading" className="text-lg font-light text-snow">
-            Passo a passo
+            {isEn ? "Step by step" : "Passo a passo"}
           </h2>
           <span className="text-[1.75rem] font-light leading-none text-snow">{steps.length}</span>
         </div>
@@ -60,7 +62,7 @@ export function NextStepsCard({ steps, copyableSummary, referralNotice }: NextSt
                           className="inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-lime px-4 text-small font-semibold text-ink"
                         >
                           <Phone aria-hidden className="size-4" />
-                          Ligar {step.phone}
+                          {isEn ? `Call ${step.phone}` : `Ligar ${step.phone}`}
                         </a>
                       ) : null}
                       {step.url ? (
@@ -68,7 +70,7 @@ export function NextStepsCard({ steps, copyableSummary, referralNotice }: NextSt
                           href={step.url}
                           className="min-h-11 rounded-pill bg-card px-4 text-small font-medium text-ink"
                         >
-                          {step.institutionName ?? "Site oficial"}
+                          {step.institutionName ?? (isEn ? "Official site" : "Site oficial")}
                         </ExternalLink>
                       ) : null}
                     </div>
@@ -83,9 +85,13 @@ export function NextStepsCard({ steps, copyableSummary, referralNotice }: NextSt
       <section aria-labelledby="summary-heading" className="card-paper space-y-3.5 p-5">
         <div>
           <h2 id="summary-heading" className="text-lg font-medium text-ink">
-            Resumo pronto para levar
+            {isEn ? "Ready-to-share summary" : "Resumo pronto para levar"}
           </h2>
-          <p className="text-small text-ink-muted">Mostre no Procon, na Defensoria ou mande para alguém de confiança.</p>
+          <p className="text-small text-ink-muted">
+            {isEn
+              ? "Show at Procon, the Public Defender, or send to someone you trust."
+              : "Mostre no Procon, na Defensoria ou mande para alguém de confiança."}
+          </p>
         </div>
 
         <p className="max-h-36 overflow-y-auto whitespace-pre-line rounded-[1.125rem] bg-card p-3.5 text-small text-ink">
@@ -95,7 +101,7 @@ export function NextStepsCard({ steps, copyableSummary, referralNotice }: NextSt
         <div className="grid grid-cols-2 gap-2.5">
           <button type="button" onClick={handleCopy} className="btn-primary min-h-13 px-3 text-body">
             {copied ? <Check aria-hidden className="size-5" /> : <Copy aria-hidden className="size-5" />}
-            {copied ? "Copiado!" : "Copiar"}
+            {copied ? (isEn ? "Copied!" : "Copiado!") : isEn ? "Copy" : "Copiar"}
           </button>
           <a
             href={`https://wa.me/?text=${encodeURIComponent(copyableSummary)}`}
@@ -105,14 +111,18 @@ export function NextStepsCard({ steps, copyableSummary, referralNotice }: NextSt
           >
             <MessageCircle aria-hidden className="size-5" />
             WhatsApp
-            <span className="sr-only"> (abre em nova aba)</span>
+            <span className="sr-only">{isEn ? " (opens in new tab)" : " (abre em nova aba)"}</span>
           </a>
         </div>
         <p role="status" aria-live="polite" className="sr-only">
-          {copied ? "Resumo copiado." : ""}
+          {copied ? (isEn ? "Summary copied." : "Resumo copiado.") : ""}
         </p>
         {copyFailed ? (
-          <p className="text-small text-risk-high-ink">Não foi possível copiar. Selecione o texto acima e copie manualmente.</p>
+          <p className="text-small text-risk-high-ink">
+            {isEn
+              ? "Could not copy. Select the text above and copy it manually."
+              : "Não foi possível copiar. Selecione o texto acima e copie manualmente."}
+          </p>
         ) : null}
 
         <p className="text-meta text-ink-muted">{referralNotice}</p>

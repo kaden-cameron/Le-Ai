@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { BookOpen, ChevronDown, Quote, Scale } from "lucide-react";
 import { StatusChip } from "@/components/ui";
+import { useLanguage } from "@/lib/languageStore";
 import type { PlainClauseExplanation } from "@/types/analysis";
 
 interface ClauseReviewCardProps {
@@ -12,17 +13,23 @@ interface ClauseReviewCardProps {
   onToggle: () => void;
 }
 
-/** Strips the fixed "Em palavras simples:" lead-in, which the card already shows as a label. */
+/** Strips the fixed "Em palavras simples:" / "In plain words:" lead-in, which the card already shows as a label. */
 function stripLead(text: string): string {
-  return text.replace(/^em palavras simples:\s*/i, "");
+  return text.replace(/^(em palavras simples|in plain words):\s*/i, "");
 }
 
 export function ClauseReviewCard({ clause, index, open, onToggle }: ClauseReviewCardProps) {
+  const { isEn } = useLanguage();
   const [selectedTerm, setSelectedTerm] = useState<string | null>(null);
   const activeGlossary = clause.glossary.find((item) => item.term === selectedTerm) ?? null;
   const detailsId = useId();
 
   const strong = clause.statusBadge === "Vale revisar com atenção";
+  const badgeText = isEn
+    ? strong
+      ? "Review carefully"
+      : "Worth clarifying"
+    : clause.statusBadge;
 
   return (
     <article
@@ -45,14 +52,18 @@ export function ClauseReviewCard({ clause, index, open, onToggle }: ClauseReview
           </span>
           <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
             <span className="block max-w-full truncate font-semibold">{clause.clauseLabel}</span>
-            <StatusChip tone={strong ? "coral" : "lime"}>{clause.statusBadge}</StatusChip>
+            <StatusChip tone={strong ? "coral" : "lime"}>{badgeText}</StatusChip>
           </span>
         </span>
 
         <span className="text-body leading-relaxed">{stripLead(clause.plainPortuguese)}</span>
 
         <span className="flex items-center justify-between gap-2 border-t border-line-dark pt-3 text-small font-medium text-ink-muted">
-          <span>{open ? "Ocultar detalhes" : "Por que importa · texto original"}</span>
+          <span>
+            {open
+              ? isEn ? "Hide details" : "Ocultar detalhes"
+              : isEn ? "Why it matters · original quote" : "Por que importa · texto original"}
+          </span>
           <ChevronDown aria-hidden className={`size-5 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
         </span>
       </button>
@@ -60,14 +71,16 @@ export function ClauseReviewCard({ clause, index, open, onToggle }: ClauseReview
       {open ? (
         <div id={detailsId} className="space-y-4 px-5 pb-5 animate-fade-in">
           <div className="rounded-[1.25rem] bg-panel p-4 text-snow">
-            <p className="text-meta font-semibold uppercase tracking-wide text-lime">Por que importa</p>
+            <p className="text-meta font-semibold uppercase tracking-wide text-lime">
+              {isEn ? "Why it matters" : "Por que importa"}
+            </p>
             <p className="mt-1.5 text-small text-fog">{clause.whyItMattersForHomeOrBudget}</p>
           </div>
 
           <figure className="space-y-2">
             <figcaption className="inline-flex items-center gap-1.5 text-meta font-medium text-ink-muted">
               <Quote aria-hidden className="size-3.5" />
-              Texto original encontrado
+              {isEn ? "Original quote found" : "Texto original encontrado"}
             </figcaption>
             <blockquote className="rounded-[1.25rem] bg-card px-4 py-3 text-small italic text-ink">
               “{clause.originalQuote}”
@@ -78,7 +91,7 @@ export function ClauseReviewCard({ clause, index, open, onToggle }: ClauseReview
             <div className="space-y-2.5">
               <p className="inline-flex items-center gap-1.5 text-meta font-medium text-ink-muted">
                 <BookOpen aria-hidden className="size-3.5" />
-                Palavras difíceis · toque para entender
+                {isEn ? "Tricky terms · tap to understand" : "Palavras difíceis · toque para entender"}
               </p>
               <div className="flex flex-wrap gap-2">
                 {clause.glossary.map((item) => {
@@ -112,7 +125,7 @@ export function ClauseReviewCard({ clause, index, open, onToggle }: ClauseReview
               <div aria-hidden className="dash-line h-px" />
               <p className="inline-flex items-center gap-1.5 pt-1 text-meta font-medium text-ink-muted">
                 <Scale aria-hidden className="size-3.5" />
-                Fontes ligadas a este ponto
+                {isEn ? "Sources linked to this point" : "Fontes ligadas a este ponto"}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {clause.relatedSourceCitations.map((citation) => (

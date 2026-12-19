@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { ArrowRight, Check, EyeOff, Languages, Scale } from "lucide-react";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { BrandMark, IconCircle, Wordmark } from "@/components/ui";
 import { acceptDisclaimer } from "@/lib/disclaimerStore";
+import { useLanguage } from "@/lib/languageStore";
 
-const POINTS = [
+const POINTS_PT = [
   {
     icon: Languages,
     title: "Traduz para português simples",
@@ -23,8 +25,28 @@ const POINTS = [
   },
 ] as const;
 
+const POINTS_EN = [
+  {
+    icon: Languages,
+    title: "Translates into plain language",
+    text: "Contracts, store cards, utility bills, and shutoff notices, with math and official Brazilian sources.",
+  },
+  {
+    icon: Scale,
+    title: "Not a lawyer",
+    text: "Does not give legal advice or predict who wins in court.",
+  },
+  {
+    icon: EyeOff,
+    title: "Never saves your photo",
+    text: "Read in memory only. Cover your CPF, ID, and bank details first.",
+  },
+] as const;
+
 export function DisclaimerGate() {
   const [checked, setChecked] = useState(false);
+  const { isEn } = useLanguage();
+  const points = isEn ? POINTS_EN : POINTS_PT;
 
   return (
     <div
@@ -40,20 +62,22 @@ export function DisclaimerGate() {
             <BrandMark size={40} />
             <Wordmark className="text-2xl text-snow" />
           </div>
-          <span className="rounded-pill bg-bubble px-3.5 py-2 text-meta font-medium text-ink">Grátis · Perus</span>
+          <LanguageToggle />
         </div>
 
         <div className="space-y-2">
           <h1 id="disclaimer-title" className="text-[2.375rem] font-light leading-[1.08] tracking-tight text-snow">
-            Antes de começar
+            {isEn ? "Before you start" : "Antes de começar"}
           </h1>
           <p id="disclaimer-desc" className="text-body font-light text-fog">
-            O Lê AÍ é uma orientação informativa para você entender documentos e buscar ajuda certa.
+            {isEn
+              ? "Lê AÍ provides informational guidance to help you understand documents and find the right help."
+              : "O Lê AÍ é uma orientação informativa para você entender documentos e buscar ajuda certa."}
           </p>
         </div>
 
         <ul className="panel space-y-1 p-2.5">
-          {POINTS.map(({ icon: Icon, title, text }, index) => (
+          {points.map(({ icon: Icon, title, text }, index) => (
             <li
               key={title}
               className="flex items-start gap-3.5 rounded-[1.25rem] p-3 animate-slide-up"
@@ -89,7 +113,9 @@ export function DisclaimerGate() {
               <Check className="size-4 stroke-[3]" />
             </span>
             <span className="text-body font-medium text-ink">
-              Entendi que o Lê AÍ é informativo e não substitui um advogado.
+              {isEn
+                ? "I understand that Lê AÍ is informational and does not replace a lawyer."
+                : "Entendi que o Lê AÍ é informativo e não substitui um advogado."}
             </span>
           </label>
 
@@ -99,7 +125,7 @@ export function DisclaimerGate() {
             onClick={() => acceptDisclaimer()}
             className="btn-primary w-full text-body disabled:bg-card disabled:text-ink-muted disabled:opacity-100"
           >
-            Entendi e concordo · Continuar
+            {isEn ? "I understand and agree · Continue" : "Entendi e concordo · Continuar"}
             <ArrowRight aria-hidden className="size-5" />
           </button>
         </div>

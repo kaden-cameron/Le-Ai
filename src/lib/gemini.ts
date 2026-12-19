@@ -533,12 +533,17 @@ export async function generatePlainOrientationWithGemini(
   data: VerifiedAnalysisData,
   settings: GeminiSettings = getGeminiSettings(),
   now: Date = new Date(),
+  lang: "pt" | "en" = "pt",
 ): Promise<GuardResult> {
+  const systemInstruction =
+    lang === "en"
+      ? `${ORIENTATION_SYSTEM_INSTRUCTION}\n\nIMPORTANT LANGUAGE OVERRIDE: Write ALL prose fields (headline, overviewPtBr, spokenScriptPtBr, clauseLabel, plainPortuguese, whyItMattersForHomeOrBudget, glossary.simpleExplanation, nextSteps.title, nextSteps.description, copyableCaseSummaryPtBr, professionalReferralNotice) in clear, natural, plain English. Keep originalQuote verbatim in Portuguese, keep Brazilian institution names (Procon-SP, Defensoria Pública, ANEEL, BCB), keep all R$ and % numbers exact, and keep statusBadge as one of the exact enum values ("Vale revisar com atenção" or "Vale esclarecer"). Never use legal verdict words ("illegal", "abusive", "null", "void", "fraud", "scam", "guaranteed win").`
+      : ORIENTATION_SYSTEM_INSTRUCTION;
   const raw = await generateJson(
     2,
     settings,
     [{ role: "user", parts: [{ text: JSON.stringify(buildOrientationPayload(data)) }] }],
-    { systemInstruction: ORIENTATION_SYSTEM_INSTRUCTION, responseSchema: ORIENTATION_RESPONSE_SCHEMA, maxOutputTokens: 8192 },
+    { systemInstruction, responseSchema: ORIENTATION_RESPONSE_SCHEMA, maxOutputTokens: 8192 },
     PASS2_TIMEOUT_MS,
   );
   return guardPlainSummary(raw, data, now);

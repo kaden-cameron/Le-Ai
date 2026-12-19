@@ -17,6 +17,7 @@ import {
   getServerDisclaimerState,
   subscribeDisclaimer,
 } from "@/lib/disclaimerStore";
+import { useLanguage } from "@/lib/languageStore";
 import type { AnalyzeDocumentError, AnalyzeDocumentResponse } from "@/types/analysis";
 
 type AnalyzeFlowState =
@@ -26,6 +27,7 @@ type AnalyzeFlowState =
 
 export default function Home() {
   const disclaimer = useSyncExternalStore(subscribeDisclaimer, getDisclaimerState, getServerDisclaimerState);
+  const { lang, isEn } = useLanguage();
 
   const [activeTab, setActiveTab] = useState<AppTab>("analisar");
   const [flow, setFlow] = useState<AnalyzeFlowState>({ step: "capture" });
@@ -74,7 +76,7 @@ export default function Home() {
     }
     cancelInFlight();
     setErrorMessage(null);
-    showToast("Documento e análise apagados da memória.");
+    showToast(isEn ? "Document and analysis erased from memory." : "Documento e análise apagados da memória.");
   };
 
   const handleSelectFile = async (file: File, previewAlt = "Prévia da foto enviada") => {
@@ -92,6 +94,7 @@ export default function Home() {
 
       const form = new FormData();
       form.append("image", compressed.blob, "documento.jpg");
+      form.append("lang", lang);
 
       const response = await fetch("/api/analyze-document", {
         method: "POST",

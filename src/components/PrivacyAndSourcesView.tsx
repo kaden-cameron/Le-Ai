@@ -3,9 +3,11 @@
 import { useState, useSyncExternalStore } from "react";
 import { Building2, Check, ChevronDown, Landmark, MessageSquareWarning, Percent, Scale, Sparkles, Trash2 } from "lucide-react";
 import legalRulesData from "@/data/legal_rules.json";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { IconCircle, LegalFooter, ListPanel, ScreenHeader, StatStrip, StatusChip } from "@/components/ui";
 import { communityStore } from "@/lib/communityStore";
 import { resetDisclaimer } from "@/lib/disclaimerStore";
+import { useLanguage } from "@/lib/languageStore";
 import { BCB_COMPLAINTS_META, COMPLAINTS_SNAPSHOT_META } from "@/lib/sourceMatcher";
 import type { LegalRulesFile } from "@/types/analysis";
 import { LEGAL_FOOTER_PTBR } from "@/types/analysis";
@@ -75,6 +77,7 @@ interface PrivacyAndSourcesViewProps {
 }
 
 export function PrivacyAndSourcesView({ onEraseLocalData }: PrivacyAndSourcesViewProps) {
+  const { isEn } = useLanguage();
   const [alsoResetDisclaimer, setAlsoResetDisclaimer] = useState(false);
   const community = useSyncExternalStore(
     communityStore.subscribe,
@@ -91,24 +94,37 @@ export function PrivacyAndSourcesView({ onEraseLocalData }: PrivacyAndSourcesVie
   return (
     <div className="flex flex-1 flex-col gap-5 pb-nav animate-fade-in">
       <ScreenHeader
-        leading={<StatusChip tone="dark">Seus dados protegidos</StatusChip>}
-        title="Privacidade"
-        subtitle="O que acontece com sua foto e de onde vêm as informações."
+        leading={<StatusChip tone="dark">{isEn ? "Your data protected" : "Seus dados protegidos"}</StatusChip>}
+        actions={<LanguageToggle />}
+        title={isEn ? "Privacy" : "Privacidade"}
+        subtitle={
+          isEn
+            ? "What happens to your photo and where our information comes from."
+            : "O que acontece com sua foto e de onde vêm as informações."
+        }
       />
 
       <StatStrip
-        label="Resumo de privacidade"
-        items={[
-          { label: "Fotos guardadas", value: "0", tone: "lime", weight: 1.1 },
-          { label: "Banco de dados", value: "Nenhum", tone: "dark", weight: 1.2 },
-          { label: "Custo", value: "R$ 0", tone: "outline", weight: 0.9 },
-        ]}
+        label={isEn ? "Privacy summary" : "Resumo de privacidade"}
+        items={
+          isEn
+            ? [
+                { label: "Photos saved", value: "0", tone: "lime", weight: 1.1 },
+                { label: "Database", value: "None", tone: "dark", weight: 1.2 },
+                { label: "Cost", value: "R$ 0", tone: "outline", weight: 0.9 },
+              ]
+            : [
+                { label: "Fotos guardadas", value: "0", tone: "lime", weight: 1.1 },
+                { label: "Banco de dados", value: "Nenhum", tone: "dark", weight: 1.2 },
+                { label: "Custo", value: "R$ 0", tone: "outline", weight: 0.9 },
+              ]
+        }
       />
 
       <div className="space-y-4 px-5">
         <section aria-labelledby="lifecycle-heading" className="card overflow-hidden">
           <h2 id="lifecycle-heading" className="px-5 pb-2 pt-5 text-xl font-light text-ink">
-            Seus dados, passo a passo
+            {isEn ? "Your data, step by step" : "Seus dados, passo a passo"}
           </h2>
           <div className="divide-y divide-line-dark">
             {LIFECYCLE_QA.map(({ q, a }, index) => (

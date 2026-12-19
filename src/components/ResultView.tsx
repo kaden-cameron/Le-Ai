@@ -7,11 +7,25 @@ import { AudioSummaryPlayer } from "@/components/AudioSummaryPlayer";
 import { ClauseReviewCard } from "@/components/ClauseReviewCard";
 import { NextStepsCard } from "@/components/NextStepsCard";
 import { RiskBreakdownModal } from "@/components/RiskBreakdownModal";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { SourcesSection } from "@/components/SourcesSection";
 import { LegalFooter, ListPanel, ScreenHeader, SegmentedTabs, StatStrip, StatusChip, type StatItem } from "@/components/ui";
+import { useLanguage } from "@/lib/languageStore";
 import { formatBrl, formatPct } from "@/lib/riskEngine";
-import type { AnalyzeDocumentResponse } from "@/types/analysis";
+import type { AnalyzeDocumentResponse, DocumentType } from "@/types/analysis";
 import { DOC_TYPE_LABELS_PTBR, LEGAL_FOOTER_PTBR } from "@/types/analysis";
+
+const DOC_TYPE_LABELS_EN: Record<DocumentType, string> = {
+  music_or_service_contract: "Service or artist contract",
+  credit_card_or_loan: "Credit card or loan",
+  electricity_or_water_bill: "Power or water bill",
+  utility_shutoff_notice: "Shutoff notice",
+  rental_contract: "Rental agreement",
+  other: "Document",
+};
+
+const LEGAL_FOOTER_EN =
+  "Lê AÍ is informational and does not replace a lawyer, Public Defender, or Procon.";
 
 type ResultTab = "resumo" | "pontos" | "fontes" | "agir";
 
@@ -22,6 +36,7 @@ interface ResultViewProps {
 }
 
 export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
+  const { isEn } = useLanguage();
   const [rubricOpen, setRubricOpen] = useState(false);
   const [tab, setTab] = useState<ResultTab>("resumo");
   const [openClause, setOpenClause] = useState<number | null>(0);
@@ -36,28 +51,28 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
 
   const moneyTiles = [
     financialMath.sixMonthDebtOn500Brl
-      ? { label: "R$ 500 parados 6 meses viram", value: formatBrl(financialMath.sixMonthDebtOn500Brl), strong: true }
+      ? { label: isEn ? "R$ 500 unpaid for 6 mo becomes" : "R$ 500 parados 6 meses viram", value: formatBrl(financialMath.sixMonthDebtOn500Brl), strong: true }
       : null,
     financialMath.annualEffectiveRatePct
-      ? { label: "Juros em 1 ano (composto)", value: formatPct(financialMath.annualEffectiveRatePct), strong: false }
+      ? { label: isEn ? "1-year interest (compounded)" : "Juros em 1 ano (composto)", value: formatPct(financialMath.annualEffectiveRatePct), strong: false }
       : null,
     financialMath.worstCasePenaltyBrl
-      ? { label: "Multa ou cobrança citada", value: formatBrl(financialMath.worstCasePenaltyBrl), strong: true }
+      ? { label: isEn ? "Fine or charge cited" : "Multa ou cobrança citada", value: formatBrl(financialMath.worstCasePenaltyBrl), strong: true }
       : null,
     financialMath.monthlyBreakEvenTargetBrl
-      ? { label: "Isso dá por mês", value: formatBrl(financialMath.monthlyBreakEvenTargetBrl), strong: false }
+      ? { label: isEn ? "That equals per month" : "Isso dá por mês", value: formatBrl(financialMath.monthlyBreakEvenTargetBrl), strong: false }
       : null,
   ].filter((tile): tile is NonNullable<typeof tile> => tile !== null);
 
   const stats: StatItem[] = [
-    { label: "Atenção", value: `${risk.score}`, tone: "dark", weight: 0.85, srLabel: `${risk.score} de 100` },
-    { label: "Pontos", value: `${plainSummary.clauses.length}`, tone: "lime", weight: 0.85 },
-    { label: "Fontes", value: `${sourceCount}`, tone: "hatched", weight: 0.85 },
+    { label: isEn ? "Attention" : "Atenção", value: `${risk.score}`, tone: "dark", weight: 0.85, srLabel: isEn ? `${risk.score} out of 100` : `${risk.score} de 100` },
+    { label: isEn ? "Points" : "Pontos", value: `${plainSummary.clauses.length}`, tone: "lime", weight: 0.85 },
+    { label: isEn ? "Sources" : "Fontes", value: `${sourceCount}`, tone: "hatched", weight: 0.85 },
   ];
   if (docRate !== null && docRate > 0) {
-    stats.push({ label: "Juros a.m.", value: formatPct(docRate), tone: "outline", weight: 1.25 });
+    stats.push({ label: isEn ? "Monthly rate" : "Juros a.m.", value: formatPct(docRate), tone: "outline", weight: 1.25 });
   } else if (financialMath.worstCasePenaltyBrl) {
-    stats.push({ label: "Cobrança", value: formatBrl(financialMath.worstCasePenaltyBrl), tone: "outline", weight: 1.45 });
+    stats.push({ label: isEn ? "Charge" : "Cobrança", value: formatBrl(financialMath.worstCasePenaltyBrl), tone: "outline", weight: 1.45 });
   }
 
   const goToTab = (next: ResultTab) => {
@@ -77,37 +92,40 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
   return (
     <div className="flex flex-1 flex-col gap-5 pb-nav animate-fade-in">
       <ScreenHeader
-        eyebrow={DOC_TYPE_LABELS_PTBR[extracted.docType]}
-        title="Resultado"
+        eyebrow={isEn ? DOC_TYPE_LABELS_EN[extracted.docType] : DOC_TYPE_LABELS_PTBR[extracted.docType]}
+        title={isEn ? "Result" : "Resultado"}
         subtitle={extracted.documentTitle}
         onBack={onBack}
-        backLabel="Voltar para analisar outro documento"
+        backLabel={isEn ? "Back to analyze another document" : "Voltar para analisar outro documento"}
         actions={
-          <button
-            type="button"
-            onClick={onEraseNow}
-            className="inline-flex min-h-12 items-center gap-1.5 rounded-pill bg-panel px-4 text-small font-semibold text-danger-on-dark transition-colors hover:bg-panel-raised"
-          >
-            <Trash2 aria-hidden className="size-4" />
-            Apagar agora
-          </button>
+          <>
+            <LanguageToggle />
+            <button
+              type="button"
+              onClick={onEraseNow}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-panel px-3.5 text-small font-semibold text-danger-on-dark transition-colors hover:bg-panel-raised"
+            >
+              <Trash2 aria-hidden className="size-4" />
+              {isEn ? "Erase" : "Apagar"}
+            </button>
+          </>
         }
       />
 
-      <StatStrip label="Resumo em números" items={stats} />
+      <StatStrip label={isEn ? "Summary in numbers" : "Resumo em números"} items={stats} />
 
       <div className="space-y-3 px-5">
         {/* Attention score card (reference "Security status" gauge card) */}
         <section aria-labelledby="score-heading" className="card relative space-y-3 px-5 pb-5 pt-4 animate-slide-up">
           <div className="flex items-center justify-between gap-2">
             <h2 id="score-heading" className="text-xl font-light text-ink">
-              Nível de atenção
+              {isEn ? "Attention level" : "Nível de atenção"}
             </h2>
             <button
               type="button"
               onClick={() => setRubricOpen(true)}
               className="icon-btn bg-paper"
-              aria-label="Como calculamos? Ver a tabela de pontos"
+              aria-label={isEn ? "How is this calculated? View scoring table" : "Como calculamos? Ver a tabela de pontos"}
             >
               <Info aria-hidden className="size-5" />
             </button>
@@ -120,7 +138,7 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
             onClick={() => setRubricOpen(true)}
             className="mx-auto flex min-h-11 items-center gap-1.5 rounded-pill px-3 text-small font-medium text-ink underline decoration-ink/30 underline-offset-4"
           >
-            Ver como a nota foi calculada
+            {isEn ? "See how the score was calculated" : "Ver como a nota foi calculada"}
             <ChevronRight aria-hidden className="size-4" />
           </button>
 
@@ -136,15 +154,24 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
       <div ref={tabsAnchorRef} className="sticky top-0 z-30 bg-graphite/90 px-5 py-2 backdrop-blur-md">
         <SegmentedTabs<ResultTab>
           idPrefix="result"
-          label="Partes do resultado"
+          label={isEn ? "Result sections" : "Partes do resultado"}
           value={tab}
           onChange={goToTab}
-          options={[
-            { id: "resumo", label: "Resumo" },
-            { id: "pontos", label: "Pontos", badge: plainSummary.clauses.length },
-            { id: "fontes", label: "Fontes" },
-            { id: "agir", label: "O que fazer" },
-          ]}
+          options={
+            isEn
+              ? [
+                  { id: "resumo", label: "Summary" },
+                  { id: "pontos", label: "Points", badge: plainSummary.clauses.length },
+                  { id: "fontes", label: "Sources" },
+                  { id: "agir", label: "Next steps" },
+                ]
+              : [
+                  { id: "resumo", label: "Resumo" },
+                  { id: "pontos", label: "Pontos", badge: plainSummary.clauses.length },
+                  { id: "fontes", label: "Fontes" },
+                  { id: "agir", label: "O que fazer" },
+                ]
+          }
         />
       </div>
 
@@ -169,7 +196,7 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
             ) : null}
 
             {plainSummary.clauses.length > 0 ? (
-              <ListPanel id="top-points" title="Pontos para revisar" counter={plainSummary.clauses.length}>
+              <ListPanel id="top-points" title={isEn ? "Points to review" : "Pontos para revisar"} counter={plainSummary.clauses.length}>
                 <ul className="space-y-1">
                   {plainSummary.clauses.map((clause, index) => (
                     <li key={`${clause.clauseLabel}-${index}`}>
@@ -201,21 +228,25 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
               <section aria-labelledby="math-heading" className="card-paper space-y-4 p-5">
                 <div className="flex items-center justify-between gap-2">
                   <h2 id="math-heading" className="text-xl font-light text-ink">
-                    Na ponta do lápis
+                    {isEn ? "By the numbers" : "Na ponta do lápis"}
                   </h2>
                   <StatusChip tone="neutral" dot={false}>
                     <Sigma aria-hidden className="size-3.5" />
-                    Conta exata, sem IA
+                    {isEn ? "Exact math, no AI" : "Conta exata, sem IA"}
                   </StatusChip>
                 </div>
 
                 {rateComparison ? (
                   <div className="space-y-3 rounded-[1.25rem] bg-card p-4">
-                    <p className="text-small font-medium text-ink">Juros por mês: documento vs. média do Banco Central</p>
+                    <p className="text-small font-medium text-ink">
+                      {isEn
+                        ? "Monthly interest: this document vs. Central Bank average"
+                        : "Juros por mês: documento vs. média do Banco Central"}
+                    </p>
                     {[
-                      { label: "Este documento", value: rateComparison.doc, bar: "bg-panel", strong: true },
+                      { label: isEn ? "This document" : "Este documento", value: rateComparison.doc, bar: "bg-panel", strong: true },
                       {
-                        label: `Média BCB (${rateComparison.bcb.referenceDate})`,
+                        label: `${isEn ? "BCB average" : "Média BCB"} (${rateComparison.bcb.referenceDate})`,
                         value: rateComparison.bcb.monthlyAvgRatePct,
                         bar: "bg-lime",
                         strong: false,
@@ -267,7 +298,7 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
               onClick={() => goToTab("agir")}
               className="btn-primary w-full text-body"
             >
-              Ver o que fazer agora
+              {isEn ? "See what to do next" : "Ver o que fazer agora"}
               <ChevronRight aria-hidden className="size-5" />
             </button>
           </>
@@ -276,8 +307,9 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
         {tab === "pontos" ? (
           plainSummary.clauses.length === 0 ? (
             <div className="card p-5 text-small text-ink">
-              Não encontramos cláusulas de atenção específicas neste documento. Mesmo assim, leia tudo com calma antes de
-              assinar.
+              {isEn
+                ? "We didn't find specific attention clauses in this document. Even so, read everything carefully before signing."
+                : "Não encontramos cláusulas de atenção específicas neste documento. Mesmo assim, leia tudo com calma antes de assinar."}
             </div>
           ) : (
             <div className="space-y-3">
@@ -310,7 +342,7 @@ export function ResultView({ result, onBack, onEraseNow }: ResultViewProps) {
         <span>{result.ephemeralNotice}</span>
       </p>
 
-      <LegalFooter>{LEGAL_FOOTER_PTBR}</LegalFooter>
+      <LegalFooter>{isEn ? LEGAL_FOOTER_EN : LEGAL_FOOTER_PTBR}</LegalFooter>
 
       <RiskBreakdownModal open={rubricOpen} onClose={() => setRubricOpen(false)} risk={risk} />
     </div>

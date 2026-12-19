@@ -1,13 +1,14 @@
 "use client";
 
 import { ScanLine, ShieldCheck, Users } from "lucide-react";
+import { useLanguage } from "@/lib/languageStore";
 
 export type AppTab = "analisar" | "comunidade" | "privacidade";
 
-const TABS: readonly { id: AppTab; label: string; icon: typeof ScanLine }[] = [
-  { id: "analisar", label: "Analisar", icon: ScanLine },
-  { id: "comunidade", label: "Comunidade", icon: Users },
-  { id: "privacidade", label: "Privacidade", icon: ShieldCheck },
+const TABS: readonly { id: AppTab; labelPt: string; labelEn: string; icon: typeof ScanLine }[] = [
+  { id: "analisar", labelPt: "Analisar", labelEn: "Analyze", icon: ScanLine },
+  { id: "comunidade", labelPt: "Comunidade", labelEn: "Community", icon: Users },
+  { id: "privacidade", labelPt: "Privacidade", labelEn: "Privacy", icon: ShieldCheck },
 ];
 
 interface BottomNavProps {
@@ -16,14 +17,17 @@ interface BottomNavProps {
 }
 
 export function BottomNav({ activeTab, onSelect }: BottomNavProps) {
+  const { isEn } = useLanguage();
+
   return (
     <nav
-      aria-label="Navegação principal"
+      aria-label={isEn ? "Main navigation" : "Navegação principal"}
       className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-2"
     >
       <div className="flex items-stretch justify-between gap-1 rounded-[1.75rem] bg-panel/95 p-1.5 shadow-[0_18px_40px_-12px_rgb(20_22_27/0.75)] backdrop-blur">
-        {TABS.map(({ id, label, icon: Icon }) => {
+        {TABS.map(({ id, labelPt, labelEn, icon: Icon }) => {
           const active = activeTab === id;
+          const label = isEn ? labelEn : labelPt;
           return (
             <button
               key={id}

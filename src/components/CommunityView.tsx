@@ -25,7 +25,9 @@ import {
   StatusChip,
   telHref,
 } from "@/components/ui";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { AUTHOR_LABELS, COMMENT_MAX_LENGTH, communityStore, type AuthorLabel } from "@/lib/communityStore";
+import { useLanguage } from "@/lib/languageStore";
 import { getLegalRuleById, normalizeText } from "@/lib/sourceMatcher";
 import type { CaseStudiesFile, CaseStudyCategory, LocalResourcesFile } from "@/types/analysis";
 import { CASE_STUDY_CATEGORY_LABELS_PTBR, LEGAL_FOOTER_PTBR } from "@/types/analysis";
@@ -44,6 +46,7 @@ const FILTER_OPTIONS: readonly { id: FilterCategory; label: string }[] = [
 ];
 
 export function CommunityView() {
+  const { isEn } = useLanguage();
   const [tab, setTab] = useState<CommunityTab>("casos");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<FilterCategory>("all");
@@ -87,24 +90,37 @@ export function CommunityView() {
     <div className="flex flex-1 flex-col gap-5 pb-nav animate-fade-in">
       <ScreenHeader
         leading={<StatusChip tone="dark">Perus · São Paulo</StatusChip>}
-        title="Comunidade"
-        subtitle="Casos parecidos com o seu, dúvidas de vizinhos e onde pedir ajuda."
+        actions={<LanguageToggle />}
+        title={isEn ? "Community" : "Comunidade"}
+        subtitle={
+          isEn
+            ? "Similar cases, neighbor questions, and where to get free help."
+            : "Casos parecidos com o seu, dúvidas de vizinhos e onde pedir ajuda."
+        }
       />
 
       <div className="sticky top-0 z-30 bg-graphite/90 px-5 py-2 backdrop-blur-md">
         <SegmentedTabs<CommunityTab>
           idPrefix="community"
-          label="Seções da comunidade"
+          label={isEn ? "Community sections" : "Seções da comunidade"}
           value={tab}
           onChange={(next) => {
             setTab(next);
             setFormError(null);
           }}
-          options={[
-            { id: "casos", label: "Casos", badge: CASES_FILE.caseStudies.length },
-            { id: "duvidas", label: "Dúvidas", badge: community.issues.length },
-            { id: "perus", label: "Onde ir" },
-          ]}
+          options={
+            isEn
+              ? [
+                  { id: "casos", label: "Cases", badge: CASES_FILE.caseStudies.length },
+                  { id: "duvidas", label: "Questions", badge: community.issues.length },
+                  { id: "perus", label: "Where to go" },
+                ]
+              : [
+                  { id: "casos", label: "Casos", badge: CASES_FILE.caseStudies.length },
+                  { id: "duvidas", label: "Dúvidas", badge: community.issues.length },
+                  { id: "perus", label: "Onde ir" },
+                ]
+          }
         />
       </div>
 

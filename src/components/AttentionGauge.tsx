@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/lib/languageStore";
 import type { DeterministicRiskResult } from "@/types/analysis";
 
 const LEVEL_STROKE: Record<DeterministicRiskResult["level"], string> = {
@@ -13,6 +14,12 @@ export const LEVEL_SHORT_LABEL: Record<DeterministicRiskResult["level"], string>
   low: "Atenção baixa",
   moderate: "Atenção moderada",
   high: "Atenção alta",
+};
+
+export const LEVEL_SHORT_LABEL_EN: Record<DeterministicRiskResult["level"], string> = {
+  low: "Low attention",
+  moderate: "Moderate attention",
+  high: "High attention",
 };
 
 /** Gap between the score arc and the remaining track, in path-length units (of 100). */
@@ -41,14 +48,16 @@ function useCountUp(target: number, durationMs = 1100): number {
 
 /** Semicircle gauge (0–100) in the style of the reference "Security status" card. */
 export function AttentionGauge({ score, level }: Pick<DeterministicRiskResult, "score" | "level">) {
+  const { isEn } = useLanguage();
   const value = Math.max(0, Math.min(100, Math.round(score)));
   const shown = useCountUp(value);
   const trackLength = Math.max(0, 100 - value - (value > 0 ? GAP : 0));
+  const levelLabel = isEn ? LEVEL_SHORT_LABEL_EN[level] : LEVEL_SHORT_LABEL[level];
 
   return (
     <div
       role="img"
-      aria-label={`Pontuação de atenção: ${value} de 100. ${LEVEL_SHORT_LABEL[level]}.`}
+      aria-label={isEn ? `Attention score: ${value} out of 100. ${levelLabel}.` : `Pontuação de atenção: ${value} de 100. ${levelLabel}.`}
       className="relative mx-auto w-full max-w-[17rem]"
     >
       <svg viewBox="0 0 220 124" className="w-full" aria-hidden>
@@ -82,7 +91,7 @@ export function AttentionGauge({ score, level }: Pick<DeterministicRiskResult, "
           {shown}
           <span className="text-xl text-ink-muted">/100</span>
         </p>
-        <p className="mt-1 text-small text-ink-muted">{LEVEL_SHORT_LABEL[level]}</p>
+        <p className="mt-1 text-small text-ink-muted">{levelLabel}</p>
       </div>
     </div>
   );

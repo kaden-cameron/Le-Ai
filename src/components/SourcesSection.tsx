@@ -1,6 +1,9 @@
+"use client";
+
 import { AlertTriangle, Building2, ChevronDown, Landmark, MessageSquareWarning, Scale } from "lucide-react";
 import { ExternalLink, StatusChip } from "@/components/ui";
 import { formatCnpj } from "@/lib/externalApis";
+import { useLanguage } from "@/lib/languageStore";
 import { formatBrl } from "@/lib/riskEngine";
 import type { AnalysisResponse, VerifiedSourceItem } from "@/types/analysis";
 import { COMPLAINTS_DISCLAIMER_PTBR } from "@/types/analysis";
@@ -10,16 +13,16 @@ interface SourcesSectionProps {
   companyCheck: AnalysisResponse["companyCheck"];
 }
 
-function formatAge(months: number | null): string {
-  if (months === null) return "Não informada";
-  if (months < 12) return `${months} ${months === 1 ? "mês" : "meses"}`;
+function formatAge(months: number | null, isEn: boolean): string {
+  if (months === null) return isEn ? "Not reported" : "Não informada";
+  if (months < 12) return isEn ? `${months} ${months === 1 ? "month" : "months"}` : `${months} ${months === 1 ? "mês" : "meses"}`;
   const years = Math.floor(months / 12);
-  return `${years} ${years === 1 ? "ano" : "anos"}`;
+  return isEn ? `${years} ${years === 1 ? "year" : "years"}` : `${years} ${years === 1 ? "ano" : "anos"}`;
 }
 
 const BUCKET_STYLE = {
-  legislation: { icon: Scale, swatch: "bg-src-legislation", text: "text-src-legislation", link: "Ler texto oficial" },
-  official_guidance: { icon: Landmark, swatch: "bg-src-guidance", text: "text-src-guidance", link: "Abrir guia oficial" },
+  legislation: { icon: Scale, swatch: "bg-src-legislation", text: "text-src-legislation", linkPt: "Ler texto oficial", linkEn: "Read official text" },
+  official_guidance: { icon: Landmark, swatch: "bg-src-guidance", text: "text-src-guidance", linkPt: "Abrir guia oficial", linkEn: "Open official guide" },
 } as const;
 
 function BucketHeader({
@@ -60,7 +63,7 @@ function BucketHeader({
   );
 }
 
-function SourceRows({ items, category }: { items: readonly VerifiedSourceItem[]; category: keyof typeof BUCKET_STYLE }) {
+function SourceRows({ items, category, isEn }: { items: readonly VerifiedSourceItem[]; category: keyof typeof BUCKET_STYLE; isEn: boolean }) {
   const style = BUCKET_STYLE[category];
   return (
     <ul className="space-y-1.5">
@@ -82,9 +85,9 @@ function SourceRows({ items, category }: { items: readonly VerifiedSourceItem[];
                   href={item.officialUrl}
                   className="min-h-10 rounded-pill bg-card px-3.5 text-small font-medium text-ink"
                 >
-                  {style.link}
+                  {isEn ? style.linkEn : style.linkPt}
                 </ExternalLink>
-                <span>Verificado em {item.lastVerified}</span>
+                <span>{isEn ? `Verified ${item.lastVerified}` : `Verificado em ${item.lastVerified}`}</span>
               </div>
             </div>
           </details>
@@ -101,12 +104,15 @@ function SourceRows({ items, category }: { items: readonly VerifiedSourceItem[];
  *   3. Empresa & Reclamações de Consumidores (BrasilAPI + consumer_complaints)
  */
 export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
+  const { isEn } = useLanguage();
   const complaints = sources.consumerComplaints;
 
   return (
     <div className="space-y-4">
       <p className="px-1 text-small text-fog">
-        Três grupos separados de propósito: leis, guias oficiais e histórico de empresas não se misturam.
+        {isEn
+          ? "Three separate groups by design: laws, official guides, and company records are never mixed."
+          : "Três grupos separados de propósito: leis, guias oficiais e histórico de empresas não se misturam."}
       </p>
 
       {/* Bucket 1: Legislação */}
@@ -114,8 +120,8 @@ export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
         <BucketHeader
           id="src-legislation"
           number={1}
-          title="Legislação"
-          subtitle="Leis federais oficiais (Planalto)"
+          title={isEn ? "Legislation" : "Legislação"}
+          subtitle={isEn ? "Official Brazilian federal laws (Planalto)" : "Leis federais oficiais (Planalto)"}
           count={sources.legislation.length}
           swatch="bg-src-legislation"
           icon={Scale}
@@ -125,7 +131,7 @@ export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
             Nenhuma lei específica listada para este documento.
           </p>
         ) : (
-          <SourceRows items={sources.legislation} category="legislation" />
+          <SourceRows items={sources.legislation} category="legislation" isEn={isEn} />
         )}
       </section>
 
@@ -145,7 +151,7 @@ export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
             Nenhuma orientação oficial específica listada.
           </p>
         ) : (
-          <SourceRows items={sources.officialGuidance} category="official_guidance" />
+          <SourceRows items={sources.officialGuidance} category="official_guidance" isEn={isEn} />
         )}
       </section>
 
@@ -189,7 +195,7 @@ export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
                 <dl className="grid grid-cols-2 gap-x-3 gap-y-2.5 text-small">
                   <div>
                     <dt className="text-meta text-ink-muted">Aberta há</dt>
-                    <dd className="font-medium text-ink">{formatAge(companyCheck.companyAgeMonths)}</dd>
+                    <dd className="font-medium text-ink">{formatAge(companyCheck.companyAgeMonths, isEn)}</dd>
                   </div>
                   <div>
                     <dt className="text-meta text-ink-muted">Cidade / UF</dt>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { CheckCircle2, ChevronDown, Circle, X } from "lucide-react";
+import { useLanguage } from "@/lib/languageStore";
 import { RISK_RUBRIC } from "@/lib/riskEngine";
 import type { DeterministicRiskResult } from "@/types/analysis";
 
@@ -12,6 +13,7 @@ interface RiskBreakdownModalProps {
 }
 
 export function RiskBreakdownModal({ open, onClose, risk }: RiskBreakdownModalProps) {
+  const { isEn } = useLanguage();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -43,13 +45,15 @@ export function RiskBreakdownModal({ open, onClose, risk }: RiskBreakdownModalPr
         <header className="flex items-center justify-between gap-3 border-b border-line px-5 pb-4 pt-2">
           <div>
             <h2 id="risk-modal-title" className="text-xl font-medium text-snow">
-              Como avaliamos os riscos?
+              {isEn ? "How do we score attention?" : "Como avaliamos os riscos?"}
             </h2>
             <p className="text-small text-fog-dark">
-              Soma transparente de 0 a 100 pontos — sem IA decidindo a nota.
+              {isEn
+                ? "Transparent 0–100 point sum — no AI deciding the score."
+                : "Soma transparente de 0 a 100 pontos — sem IA decidindo a nota."}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="icon-btn" aria-label="Fechar janela">
+          <button type="button" onClick={onClose} className="icon-btn" aria-label={isEn ? "Close modal" : "Fechar janela"}>
             <X aria-hidden className="size-5" />
           </button>
         </header>
@@ -57,7 +61,9 @@ export function RiskBreakdownModal({ open, onClose, risk }: RiskBreakdownModalPr
         <div className="space-y-5 overflow-y-auto px-5 py-5">
           <div className="card-paper flex items-center justify-between gap-3 p-4">
             <div>
-              <p className="text-small font-medium text-ink-muted">Pontuação deste documento</p>
+              <p className="text-small font-medium text-ink-muted">
+                {isEn ? "Score for this document" : "Pontuação deste documento"}
+              </p>
               <p className="font-semibold text-ink">{risk.labelPtBr}</p>
             </div>
             <span className="rounded-full bg-panel px-4 py-2 text-xl font-semibold text-lime">
@@ -67,11 +73,15 @@ export function RiskBreakdownModal({ open, onClose, risk }: RiskBreakdownModalPr
 
           <section className="space-y-2.5">
             <h3 className="text-small font-semibold uppercase tracking-wide text-lime">
-              Pontos somados neste documento ({risk.breakdown.length})
+              {isEn
+                ? `Points added for this document (${risk.breakdown.length})`
+                : `Pontos somados neste documento (${risk.breakdown.length})`}
             </h3>
             {risk.breakdown.length === 0 ? (
               <p className="rounded-2xl bg-panel-raised p-4 text-small text-fog">
-                Nenhuma regra de atenção foi acionada neste documento. Ainda assim, vale ler com calma antes de assinar.
+                {isEn
+                  ? "No attention rules were triggered for this document. Even so, read everything carefully before signing."
+                  : "Nenhuma regra de atenção foi acionada neste documento. Ainda assim, vale ler com calma antes de assinar."}
               </p>
             ) : (
               <ul className="space-y-2.5">
@@ -95,7 +105,7 @@ export function RiskBreakdownModal({ open, onClose, risk }: RiskBreakdownModalPr
 
           <details className="group space-y-2.5">
             <summary className="flex min-h-11 items-center justify-between gap-2 rounded-pill bg-panel-raised px-4 text-small font-medium text-snow">
-              Ver todas as regras da tabela ({RISK_RUBRIC.length})
+              {isEn ? `View all scoring rules (${RISK_RUBRIC.length})` : `Ver todas as regras da tabela (${RISK_RUBRIC.length})`}
               <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
             </summary>
             <ul className="mt-2.5 space-y-2">
@@ -129,7 +139,7 @@ export function RiskBreakdownModal({ open, onClose, risk }: RiskBreakdownModalPr
 
         <div className="border-t border-line p-4 pb-[max(env(safe-area-inset-bottom),1rem)]">
           <button type="button" onClick={onClose} className="btn-primary w-full">
-            Entendi
+            {isEn ? "Got it" : "Entendi"}
           </button>
         </div>
       </div>

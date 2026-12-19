@@ -98,8 +98,8 @@ function detectImageMime(bytes: Uint8Array): string | null {
 }
 
 type ParsedInput =
-  | { kind: "image"; base64: string; mimeType: string }
-  | { kind: "demo"; sample: DemoSample };
+  | { kind: "image"; base64: string; mimeType: string; lang: "pt" | "en" }
+  | { kind: "demo"; sample: DemoSample; lang: "pt" | "en" };
 
 type ParseResult = { ok: true; input: ParsedInput } | { ok: false; response: Response };
 
@@ -130,7 +130,8 @@ async function parseRequest(request: Request): Promise<ParseResult> {
       return { ok: false, response: errorResponse(415, "unsupported_media_type", "Esse arquivo não parece ser uma foto. Envie uma imagem JPG, PNG, WEBP ou HEIC.") };
     }
     // In-memory only: the base64 string lives in this request and is discarded with it.
-    return { ok: true, input: { kind: "image", base64: Buffer.from(bytes).toString("base64"), mimeType } };
+    const lang = form.get("lang") === "en" ? "en" : "pt";
+    return { ok: true, input: { kind: "image", base64: Buffer.from(bytes).toString("base64"), mimeType, lang } };
   }
 
   if (contentType.startsWith("application/json")) {
@@ -148,7 +149,8 @@ async function parseRequest(request: Request): Promise<ParseResult> {
     if (!sample) {
       return { ok: false, response: errorResponse(400, "unknown_demo_sample", "Exemplo não encontrado. Escolha um dos exemplos da tela inicial.") };
     }
-    return { ok: true, input: { kind: "demo", sample } };
+    const lang = body && typeof body === "object" && "lang" in body && (body as { lang?: unknown }).lang === "en" ? "en" : "pt";
+    return { ok: true, input: { kind: "demo", sample, lang } };
   }
 
   return {
@@ -263,7 +265,7 @@ export async function POST(request: Request): Promise<Response> {
 
     if (aiEnabled) {
       try {
-        const guarded = await generatePlainOrientationWithGemini(verified, settings, now);
+        const guarded = await generatePlainOrientationWithGemini(verified, settings, now, input.lang);
         plainSummary = guarded.summary;
         aiAdjustedFields = guarded.replacedFields;
         orientation = "gemini";

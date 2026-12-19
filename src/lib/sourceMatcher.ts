@@ -70,6 +70,7 @@ function toVerifiedSource(rule: LegalRuleEntry): VerifiedSourceItem {
     summaryPtBr: rule.summaryPtBr,
     officialUrl: rule.officialUrl,
     lastVerified: rule.lastVerified,
+    verification: rule.verification,
   };
 }
 
@@ -298,3 +299,6 @@ export const COMPLAINTS_SNAPSHOT_META = {
   dataQuality: complaintsSnapshot.dataQuality,
   methodologyNote: complaintsSnapshot.methodologyNote,
 } as const;
+
+/** Honest validation status of the curated legal library (shown in the app). */
+export const LEGAL_VALIDATION = (legalRulesData as LegalRulesFile).validation;

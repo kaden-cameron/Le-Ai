@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { Building2, Check, ChevronDown, Landmark, MessageSquareWarning, Percent, Scale, Sparkles, Trash2 } from "lucide-react";
+import { Building2, Check, ChevronDown, Landmark, MessageSquareWarning, Percent, Scale, ShieldAlert, Sparkles, Trash2 } from "lucide-react";
 import legalRulesData from "@/data/legal_rules.json";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { IconCircle, LegalFooter, ListPanel, ScreenHeader, StatStrip, StatusChip } from "@/components/ui";
 import { communityStore } from "@/lib/communityStore";
 import { resetDisclaimer } from "@/lib/disclaimerStore";
 import { useLanguage } from "@/lib/languageStore";
-import { BCB_COMPLAINTS_META, COMPLAINTS_SNAPSHOT_META } from "@/lib/sourceMatcher";
+import { BCB_COMPLAINTS_META, COMPLAINTS_SNAPSHOT_META, LEGAL_VALIDATION } from "@/lib/sourceMatcher";
 import type { LegalRulesFile } from "@/types/analysis";
 import { LEGAL_FOOTER_PTBR } from "@/types/analysis";
 
@@ -62,13 +62,19 @@ const DATA_SOURCES = [
     icon: Scale,
     name: "Planalto · leis federais",
     mode: `Revisado ${LEGAL_META.lastReviewed}`,
-    detail: "CDC, Código Civil, Lei do Inquilinato e Lei 14.300/2022, separados das demais fontes.",
+    detail: "CDC, Código Civil, Lei do Inquilinato, Lei de Direitos Autorais, Tarifa Social (Lei 15.235/2025) e Lei 14.300/2022, separados das demais fontes.",
   },
   {
     icon: Landmark,
     name: "ANEEL, Procon-SP, Defensoria",
     mode: `Revisado ${LEGAL_META.lastReviewed}`,
     detail: "REN ANEEL nº 1.000/2021 e canais públicos gratuitos de orientação.",
+  },
+  {
+    icon: ShieldAlert,
+    name: "Status de validação jurídica",
+    mode: LEGAL_VALIDATION.statusLabelPtBr,
+    detail: `${LEGAL_VALIDATION.whatWasDonePtBr} ${LEGAL_VALIDATION.nextStepPtBr}`,
   },
 ] as const;
 
@@ -120,13 +126,19 @@ const DATA_SOURCES_EN = [
     icon: Scale,
     name: "Planalto · federal laws",
     mode: `Reviewed ${LEGAL_META.lastReviewed}`,
-    detail: "Consumer Code (CDC), Civil Code, Tenancy Law, and Law 14.300/2022, kept separate from other sources.",
+    detail: "Consumer Code (CDC), Civil Code, Tenancy Law, Copyright Law, Social Electricity Tariff (Law 15.235/2025), and Law 14.300/2022, kept separate from other sources.",
   },
   {
     icon: Landmark,
     name: "ANEEL, Procon-SP, Public Defender",
     mode: `Reviewed ${LEGAL_META.lastReviewed}`,
     detail: "ANEEL Resolution 1.000/2021 and free public guidance channels.",
+  },
+  {
+    icon: ShieldAlert,
+    name: "Legal validation status",
+    mode: LEGAL_VALIDATION.statusLabelEn,
+    detail: `${LEGAL_VALIDATION.whatWasDoneEn} ${LEGAL_VALIDATION.nextStepEn}`,
   },
 ] as const;
 

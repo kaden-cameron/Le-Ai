@@ -5,6 +5,7 @@ import { ExternalLink, StatusChip } from "@/components/ui";
 import { formatCnpj } from "@/lib/externalApis";
 import { useLanguage } from "@/lib/languageStore";
 import { formatBrl } from "@/lib/riskEngine";
+import { LEGAL_VALIDATION } from "@/lib/sourceMatcher";
 import type { AnalysisResponse, VerifiedSourceItem } from "@/types/analysis";
 import { COMPLAINTS_DISCLAIMER_PTBR } from "@/types/analysis";
 
@@ -87,7 +88,16 @@ function SourceRows({ items, category, isEn }: { items: readonly VerifiedSourceI
                 >
                   {isEn ? style.linkEn : style.linkPt}
                 </ExternalLink>
-                <span>{isEn ? `Verified ${item.lastVerified}` : `Verificado em ${item.lastVerified}`}</span>
+                <span>
+                  {isEn ? `Verified ${item.lastVerified}` : `Verificado em ${item.lastVerified}`}
+                  {item.verification === "secondary_copy"
+                    ? isEn
+                      ? " · from a copy (official site unreachable)"
+                      : " · em cópia (site oficial fora do ar)"
+                    : isEn
+                      ? " · official text"
+                      : " · texto oficial"}
+                </span>
               </div>
             </div>
           </details>
@@ -114,6 +124,15 @@ export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
           ? "Three separate groups by design: laws, official guides, and company records are never mixed."
           : "Três grupos separados de propósito: leis, guias oficiais e histórico de empresas não se misturam."}
       </p>
+
+      {LEGAL_VALIDATION.status !== "professionally_reviewed" ? (
+        <section aria-label={isEn ? "Source validation status" : "Status de validação das fontes"} className="panel space-y-2 p-4">
+          <StatusChip tone="coral">{isEn ? LEGAL_VALIDATION.statusLabelEn : LEGAL_VALIDATION.statusLabelPtBr}</StatusChip>
+          <p className="text-small text-fog">{isEn ? LEGAL_VALIDATION.whatWasDoneEn : LEGAL_VALIDATION.whatWasDonePtBr}</p>
+          <p className="text-small text-fog">{isEn ? LEGAL_VALIDATION.nextStepEn : LEGAL_VALIDATION.nextStepPtBr}</p>
+          <p className="text-small text-fog-dark">{isEn ? LEGAL_VALIDATION.pendingReformsEn : LEGAL_VALIDATION.pendingReformsPtBr}</p>
+        </section>
+      ) : null}
 
       {/* Bucket 1: Legislação */}
       <section aria-labelledby="src-legislation" className="panel p-4">

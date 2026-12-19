@@ -220,6 +220,20 @@ describe("laws for the new problem types", () => {
   });
 });
 
+describe("Tarifa Social de Energia (Lei 15.235/2025)", () => {
+  it("is offered on the power notice demo, with how it was verified", () => {
+    const sources = matchSourcesAndComplaints(getDemoSample("demo_energy_solar")!.extracted, null);
+    const tarifa = sources.legislation.find((s) => s.id === "tarifa_social_energia");
+    expect(tarifa?.citation).toMatch(/15\.235\/2025/);
+    expect(tarifa?.verification).toBe("official_text");
+  });
+
+  it("is not offered on a card contract", () => {
+    const sources = matchSourcesAndComplaints(getDemoSample("demo_store_card")!.extracted, null);
+    expect(ids(sources.legislation)).not.toContain("tarifa_social_energia");
+  });
+});
+
 describe("Banco Central complaint ranking", () => {
   it("matches a store card by the store's name and returns official figures", () => {
     const stats = matchComplaints("Cartão Pernambucanas", null);

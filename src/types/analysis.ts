@@ -106,7 +106,11 @@ export interface VerifiedSourceItem {
   summaryPtBr: string;
   officialUrl: string;
   lastVerified: string;
+  /** "official_text": checked against the official text. "secondary_copy": official site was unreachable, checked against a copy. */
+  verification?: SourceVerification;
 }
+
+export type SourceVerification = "official_text" | "secondary_copy";
 
 export interface FinancialImpactMath {
   annualEffectiveRatePct?: number;          // Compound CET from monthly rate
@@ -341,10 +345,25 @@ export interface LegalRuleEntry extends VerifiedSourceItem {
   appliesToDocTypes: DocumentType[];
   /** Honest caveat about when the rule applies (e.g. only when there is a consumer relationship). */
   applicabilityNotePtBr?: string;
+  verification: SourceVerification;
+}
+
+export interface LegalValidationStatus {
+  status: "pending_professional_review" | "professionally_reviewed";
+  statusLabelPtBr: string;
+  statusLabelEn: string;
+  whatWasDonePtBr: string;
+  whatWasDoneEn: string;
+  nextStepPtBr: string;
+  nextStepEn: string;
+  pendingReformsPtBr: string;
+  pendingReformsEn: string;
+  checkedAgainst: string[];
 }
 
 export interface LegalRulesFile {
   lastReviewed: string;
+  validation: LegalValidationStatus;
   rules: LegalRuleEntry[];
 }
 

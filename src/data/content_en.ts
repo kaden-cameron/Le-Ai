@@ -381,6 +381,8 @@ export const LEGAL_RULES_EN: Record<string, LegalRuleEn> = {
     title: "Revolving card credit has a time limit",
     summary:
       "Debt can only stay in revolving card credit until the due date of the next bill. After that, the bank or lender must offer an installment plan with better terms than revolving credit.",
+    applicabilityNote:
+      "Starting July 1, 2027, people who leave 3 or more bills in revolving credit within 6 months may have their card limit gradually reduced (BCB Resolution nº 610/2026).",
   },
   procon_sp_guide: {
     title: "Free advice and mediation for consumers",

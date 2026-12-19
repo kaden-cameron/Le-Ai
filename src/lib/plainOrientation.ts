@@ -517,7 +517,7 @@ export function toSpeakable(text: string): string {
 
 export function buildDeterministicSpokenScript(data: VerifiedAnalysisData, clauses: PlainClauseExplanation[]): string {
   const docLabel = DOC_TYPE_LABELS_PTBR[data.extracted.docType].toLowerCase();
-  const highlights = clauses.slice(0, 2).map((c) => c.plainPortuguese.replace(/^Em palavras simples:\s*/i, ""));
+  const highlights = clauses.slice(0, 2).map((c) => c.plainPortuguese.replace(/^(em palavras simples|in (plain|simple) words):\s*/i, ""));
   const parts = [
     "Olá! Aqui é o Lê AÍ.",
     `Este documento parece ser: ${docLabel}.`,
@@ -569,20 +569,24 @@ export function collectAllowedNumbers(data: VerifiedAnalysisData): number[] {
  * not appear in the verified data (allowing for rounding).
  */
 export function hasUnverifiedFigures(text: string, allowed: readonly number[]): boolean {
-  const figures = [
-    ...[...text.matchAll(/R\$\s?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/g)].map((m) => m[1]),
+  const tokens = [
+    ...[...text.matchAll(/R\$\s?(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)/g)].map((m) => m[1]),
     ...[...text.matchAll(/(\d+(?:[.,]\d+)?)\s?%/g)].map((m) => m[1]),
-  ].map(parseNumberToken);
+  ];
+  const isAllowed = (figure: number) =>
+    allowed.some(
+      (a) => Math.abs(a - figure) < 0.011 || Math.round(a) === figure || Math.round(a * 10) / 10 === figure,
+    );
 
-  return figures.some(
-    (figure) =>
-      !allowed.some(
-        (a) =>
-          Math.abs(a - figure) < 0.011 ||
-          Math.round(a) === figure ||
-          Math.round(a * 10) / 10 === figure,
-      ),
-  );
+  // English-mode output may format figures as "R$ 1,412.74" or "18.9%"; either reading must match verified data.
+  return tokens.some((token) => !numberReadings(token).some(isAllowed));
+}
+
+function numberReadings(token: string): number[] {
+  const readings: number[] = [];
+  if (!/,\d{3}\./.test(token)) readings.push(parseNumberToken(token));
+  if (/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(token)) readings.push(Number(token.replace(/,/g, "")));
+  return readings;
 }
 
 /* ───────────────────────── Pass 2 guard ───────────────────────── */
@@ -661,7 +665,7 @@ export function guardPlainSummary(raw: unknown, data: VerifiedAnalysisData, now:
     }
 
     let plain = safeText(candidate.plainPortuguese, `${path}.plainPortuguese`, 900, 20);
-    if (plain && !/^em palavras simples/i.test(plain)) plain = `Em palavras simples: ${plain}`;
+    if (plain && !/^(em palavras simples|in (plain|simple) words)/i.test(plain)) plain = `Em palavras simples: ${plain}`;
     const why = safeText(candidate.whyItMattersForHomeOrBudget, `${path}.whyItMattersForHomeOrBudget`, 700, 15);
 
     const aiCitations = Array.isArray(candidate.relatedSourceCitations) ? candidate.relatedSourceCitations : [];

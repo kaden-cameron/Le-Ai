@@ -64,6 +64,13 @@ describe("figure verification", () => {
     expect(hasUnverifiedFigures("Juros de 25% ao mês.", allowed)).toBe(true);
   });
 
+  it("accepts verified figures written in English number format", () => {
+    expect(hasUnverifiedFigures("It can grow to R$ 1,412.74, about R$ 1,413.", allowed)).toBe(false);
+    expect(hasUnverifiedFigures("The fine is R$ 20,000.00 and the rate is 18.9% vs 14.5%.", allowed)).toBe(false);
+    expect(hasUnverifiedFigures("The fine can reach R$ 50,000.00.", allowed)).toBe(true);
+    expect(hasUnverifiedFigures("Interest of 25.5% a month.", allowed)).toBe(true);
+  });
+
   it("collects numbers from JSON values and pt-BR text", () => {
     const numbers = collectAllowedNumbers(verifiedFor("demo_store_card"));
     expect(numbers).toEqual(expect.arrayContaining([18.9, 358.8, 14.5, 1412.74]));
@@ -146,6 +153,20 @@ describe("guardPlainSummary", () => {
     expect(replacedFields).toEqual([]);
     expect(summary.headline).toBe(ai.headline);
     expect(summary.clauses[0].plainPortuguese).toContain("Vale conferir.");
+  });
+
+  it("keeps English clause text with English-formatted figures and no Portuguese lead-in", () => {
+    const ai = {
+      ...base,
+      clauses: base.clauses.map((c, i) =>
+        i === 0
+          ? { ...c, plainPortuguese: "In simple words: at 18.9% a month, a R$ 500.00 debt can reach R$ 1,412.74 in 6 months." }
+          : c,
+      ),
+    };
+    const { summary, replacedFields } = guardPlainSummary(ai, data, NOW);
+    expect(replacedFields).not.toContain("clauses[0].plainPortuguese");
+    expect(summary.clauses[0].plainPortuguese).toBe(ai.clauses[0].plainPortuguese);
   });
 
   it("replaces fields with verdicts or invented figures", () => {

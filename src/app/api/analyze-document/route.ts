@@ -268,6 +268,16 @@ export async function POST(request: Request): Promise<Response> {
         const guarded = await generatePlainOrientationWithGemini(verified, settings, now, input.lang);
         plainSummary = guarded.summary;
         aiAdjustedFields = guarded.replacedFields;
+        // The pt-BR fallback script would be read by an English voice; reuse the already-guarded English text.
+        if (
+          input.lang === "en" &&
+          aiAdjustedFields.includes("spokenScriptPtBr") &&
+          !aiAdjustedFields.includes("headline") &&
+          !aiAdjustedFields.includes("overviewPtBr")
+        ) {
+          plainSummary = { ...plainSummary, spokenScriptPtBr: `${plainSummary.headline}. ${plainSummary.overviewPtBr}` };
+          aiAdjustedFields = aiAdjustedFields.filter((field) => field !== "spokenScriptPtBr");
+        }
         orientation = "gemini";
         if (aiAdjustedFields.length > 0) notices.push(NOTICES.orientationAdjusted);
       } catch (error) {

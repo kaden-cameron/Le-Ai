@@ -208,7 +208,6 @@ export const EXTRACTION_RESPONSE_SCHEMA: Schema = {
     detectedFlags: { type: Type.ARRAY, items: { type: Type.STRING, format: "enum", enum: [...FLAG_CODES] } },
     extractedClauses: {
       type: Type.ARRAY,
-      maxItems: String(MAX_CLAUSES),
       items: {
         type: Type.OBJECT,
         properties: {

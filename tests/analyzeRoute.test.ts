@@ -181,7 +181,7 @@ describe("POST /api/analyze-document — AI enabled", () => {
     const [verified] = mocks.orient.mock.calls[0];
     expect(Object.keys(verified).sort()).toEqual(["bcbBenchmark", "companyCheck", "extracted", "financialMath", "risk", "sources"]);
     expect(JSON.stringify(verified)).not.toContain(Buffer.from(JPEG).toString("base64"));
-    expect(body.risk.score).toBe(40);
+    expect(body.risk.score).toBe(55); // interest 25 + hidden fee 15 + one-sided terms 15
     expect(body.meta.noticesPtBr.join(" ")).toMatch(/em cache/);
   });
 

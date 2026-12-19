@@ -82,6 +82,10 @@ export function isUnsafeAiText(text: string, allowedNumbers: readonly number[]):
 
 const GLOSSARY: Record<string, string> = {
   "Cláusula penal": "Multa combinada no contrato para quem não cumprir o que prometeu.",
+  "Renúncia de direitos": "Quando o contrato diz que você abre mão de um direito antes mesmo de precisar dele.",
+  "Cessão de direitos autorais": "Quando o autor passa para outra pessoa ou empresa o direito de usar e ganhar dinheiro com a obra, como uma música.",
+  "Direito de imagem": "O direito de decidir quem pode usar sua foto, sua voz ou seu nome.",
+  "Multa rescisória": "Valor cobrado de quem sai do contrato antes do fim.",
   "Meta mínima de faturamento": "Valor mínimo que você precisa ganhar por mês, segundo o contrato.",
   "Atividades complementares": "Tarefas extras, além do trabalho principal combinado.",
   "Remuneração": "O pagamento que você recebe pelo trabalho.",
@@ -126,7 +130,7 @@ const FLAG_TEMPLATES: Record<FlagCode, FlagTemplate> = {
     plain: (c) =>
       `Em palavras simples: se você não ganhar o valor mínimo combinado, a diferença sai do seu bolso${money(c) ? `, e isso pode chegar a ${money(c)}` : ""}.`,
     why: "Em meses com pouco trabalho, você pode terminar o mês devendo em vez de ganhando. Vale revisar com atenção antes de assinar.",
-    glossary: glossaryItems("Cláusula penal", "Meta mínima de faturamento"),
+    glossary: glossaryItems("Meta mínima de faturamento"),
   },
   unpaid_extra_chores_clause: {
     plain: () => "Em palavras simples: o contrato pede trabalhos extras, mas não diz quanto você vai receber por eles.",
@@ -178,6 +182,23 @@ const FLAG_TEMPLATES: Record<FlagCode, FlagTemplate> = {
     why: "Regras que mudam sem o seu acordo podem trazer cobranças surpresa.",
     glossary: glossaryItems("Contrato de adesão", "Encargos"),
   },
+  rights_waiver: {
+    plain: () => "Em palavras simples: este trecho faz você abrir mão de direitos, por exemplo, de reclamar, cancelar ou pedir indenização.",
+    why: "Se algo der errado, você pode ficar sem ter como se defender. A lei limita esse tipo de renúncia — vale confirmar com um profissional.",
+    glossary: glossaryItems("Renúncia de direitos", "Contrato de adesão"),
+  },
+  copyright_or_image_rights_transfer: {
+    plain: () =>
+      "Em palavras simples: este trecho passa para a outra parte os direitos sobre suas músicas, gravações, seu nome ou sua imagem.",
+    why: "Quem tem esses direitos é quem ganha dinheiro com a obra. Veja por quanto tempo, onde e quanto você recebe antes de assinar.",
+    glossary: glossaryItems("Cessão de direitos autorais", "Direito de imagem"),
+  },
+  excessive_exit_penalty: {
+    plain: (c) =>
+      `Em palavras simples: se você quiser sair do contrato antes do fim, terá que pagar uma multa${money(c) ? ` de ${money(c)}` : ""}.`,
+    why: "Uma multa alta pode deixar você preso a um acordo ruim. A lei permite que uma multa excessiva seja reduzida.",
+    glossary: glossaryItems("Multa rescisória", "Cláusula penal"),
+  },
 };
 
 /** Flags whose rubric weight (or a high overall level) warrants the stronger badge. */
@@ -189,6 +210,9 @@ function statusBadgeFor(flag: FlagCode, risk: DeterministicRiskResult): PlainCla
     "utility_shutoff_warning",
     "power_diversion_accusation",
     "solar_grid_connection_dispute",
+    "rights_waiver",
+    "copyright_or_image_rights_transfer",
+    "excessive_exit_penalty",
   ];
   const interestScored = flag === "high_credit_interest" && risk.breakdown.some((b) => b.ruleId === "interest_above_bcb");
   return strongFlags.includes(flag) || interestScored || risk.level === "high"

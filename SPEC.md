@@ -148,7 +148,10 @@ export type FlagCode =
   | "power_diversion_accusation"
   | "utility_shutoff_warning"
   | "illegal_double_rental_guarantee"
-  | "unclear_or_one_sided_terms";
+  | "unclear_or_one_sided_terms"
+  | "rights_waiver"
+  | "copyright_or_image_rights_transfer"
+  | "excessive_exit_penalty";
 
 export type SourceCategory = "legislation" | "official_guidance" | "consumer_complaints";
 
@@ -331,8 +334,13 @@ Implement pure, unit-testable functions with ZERO LLM calls:
    - `hidden_annual_or_admin_fee` present: **+15 pts** (*"Tarifas ou anuidade nas letras miúdas"*)
    - `utility_shutoff_warning` OR `power_diversion_accusation` OR `solar_grid_connection_dispute`: **+25 pts** (*"Risco direto à estabilidade de energia/água na residência"*)
    - `illegal_double_rental_guarantee`: **+30 pts** (*"Possível exigência duplicada de garantia de aluguel"*)
+   - `rights_waiver`: **+30 pts** (*"Cláusula em que você abre mão de direitos"*)
+   - `copyright_or_image_rights_transfer`: **+25 pts** (*"Entrega de direitos autorais, de gravações ou de imagem"*)
+   - `excessive_exit_penalty`: **+20 pts** (*"Multa para sair do contrato antes do fim"*)
+   - `unclear_or_one_sided_terms`: **+15 pts** (*"Regras confusas ou que dão poder só para um lado"*)
    - `companyCheck` status is NOT `"ATIVA"`: **+30 pts** (*"Situação cadastral da empresa na Receita Federal não está ATIVA"*)
    - `companyCheck.companyAgeMonths !== null && companyCheck.companyAgeMonths < 6`: **+15 pts** (*"Empresa aberta há menos de 6 meses"*)
+   - 4 or more extracted clauses: **+10 pts** (*"Muitos trechos que merecem atenção (4 ou mais)"*)
    - *(Removed)* Complaint data never changes the score: the official rankings publish counts, not resolution rates, and complaints indicate service, not illegality.
    - **Map score to non-verdict labels:**
      - `0–34`: `level: "low"`, `labelPtBr: "Atenção baixa — Leia com calma antes de decidir"`

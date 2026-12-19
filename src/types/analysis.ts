@@ -21,7 +21,10 @@ export type FlagCode =
   | "power_diversion_accusation"
   | "utility_shutoff_warning"
   | "illegal_double_rental_guarantee"
-  | "unclear_or_one_sided_terms";
+  | "unclear_or_one_sided_terms"
+  | "rights_waiver"
+  | "copyright_or_image_rights_transfer"
+  | "excessive_exit_penalty";
 
 export type SourceCategory = "legislation" | "official_guidance" | "consumer_complaints";
 
@@ -253,6 +256,9 @@ export const FLAG_CODES = [
   "utility_shutoff_warning",
   "illegal_double_rental_guarantee",
   "unclear_or_one_sided_terms",
+  "rights_waiver",
+  "copyright_or_image_rights_transfer",
+  "excessive_exit_penalty",
 ] as const satisfies readonly FlagCode[];
 
 export const RISK_LEVELS = ["low", "moderate", "high"] as const satisfies readonly DeterministicRiskResult["level"][];
@@ -291,6 +297,9 @@ export const FLAG_LABELS_PTBR: Record<FlagCode, string> = {
   utility_shutoff_warning: "Aviso de corte de serviço essencial",
   illegal_double_rental_guarantee: "Mais de uma garantia no aluguel",
   unclear_or_one_sided_terms: "Termos confusos ou que favorecem só um lado",
+  rights_waiver: "Abrir mão de direitos",
+  copyright_or_image_rights_transfer: "Entrega de direitos autorais ou de imagem",
+  excessive_exit_penalty: "Multa alta para sair do contrato",
 };
 
 export const SOURCE_CATEGORY_LABELS_PTBR: Record<SourceCategory, string> = {

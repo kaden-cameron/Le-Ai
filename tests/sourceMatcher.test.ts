@@ -184,6 +184,25 @@ describe("legal rule fit (reviewed 2026-12-19)", () => {
   });
 });
 
+describe("laws for the new problem types", () => {
+  it("cites renunciation rules for a rights waiver", () => {
+    const { legislation } = matchLegalSources(makeDoc({ docType: "music_or_service_contract", detectedFlags: ["rights_waiver"] }));
+    expect(ids(legislation)).toEqual(expect.arrayContaining(["cdc_art_51_i", "cc_art_424"]));
+  });
+
+  it("cites the Copyright Law and image rights for a rights transfer", () => {
+    const { legislation } = matchLegalSources(
+      makeDoc({ docType: "music_or_service_contract", detectedFlags: ["copyright_or_image_rights_transfer"] }),
+    );
+    expect(ids(legislation)).toEqual(expect.arrayContaining(["lei_9610_direitos_autorais", "cc_art_20"]));
+  });
+
+  it("cites the penalty rules for an exit fine", () => {
+    const { legislation } = matchLegalSources(makeDoc({ docType: "music_or_service_contract", detectedFlags: ["excessive_exit_penalty"] }));
+    expect(ids(legislation)).toEqual(expect.arrayContaining(["cc_art_412", "cc_art_413"]));
+  });
+});
+
 describe("Banco Central complaint ranking", () => {
   it("matches a store card by the store's name and returns official figures", () => {
     const stats = matchComplaints("Cartão Pernambucanas", null);

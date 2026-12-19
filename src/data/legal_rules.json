@@ -8,15 +8,35 @@
       "title": "Cláusulas que colocam o consumidor em desvantagem exagerada",
       "summaryPtBr": "O Código de Defesa do Consumidor diz que cláusulas que criam obrigações abusivas, colocam o consumidor em desvantagem exagerada ou vão contra a boa-fé podem ser questionadas. Uma cláusula assim merece revisão com calma antes de assinar.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": [
         "minimum_revenue_penalty_trap",
         "unpaid_extra_chores_clause",
         "long_exclusivity_lockin",
         "hidden_annual_or_admin_fee",
-        "unclear_or_one_sided_terms"
+        "unclear_or_one_sided_terms",
+        "rights_waiver",
+        "excessive_exit_penalty"
       ],
       "appliesToDocTypes": ["credit_card_or_loan", "music_or_service_contract", "electricity_or_water_bill", "other"],
+      "applicabilityNotePtBr": "Vale quando existe relação de consumo. Em contratos entre artista e agência, se o CDC se aplica depende do caso — confirme com um profissional."
+    },
+    {
+      "id": "cdc_art_51_i",
+      "category": "legislation",
+      "citation": "CDC (Lei 8.078/1990), Art. 51, I",
+      "title": "Renúncia de direitos pelo consumidor",
+      "summaryPtBr": "O Código de Defesa do Consumidor diz que podem ser questionadas as cláusulas que tiram ou diminuem a responsabilidade da empresa por defeitos, ou que fazem o consumidor renunciar a direitos.",
+      "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
+      "lastVerified": "2026-12-19",
+      "appliesToFlags": ["rights_waiver"],
+      "appliesToDocTypes": [
+        "credit_card_or_loan",
+        "music_or_service_contract",
+        "electricity_or_water_bill",
+        "rental_contract",
+        "other"
+      ],
       "applicabilityNotePtBr": "Vale quando existe relação de consumo. Em contratos entre artista e agência, se o CDC se aplica depende do caso — confirme com um profissional."
     },
     {
@@ -168,6 +188,18 @@
       "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "other"]
     },
     {
+      "id": "cc_art_424",
+      "category": "legislation",
+      "citation": "Código Civil (Lei 10.406/2002), Art. 424",
+      "title": "Contrato de adesão não pode tirar direitos básicos do negócio",
+      "summaryPtBr": "Em contratos prontos (de adesão), a lei diz que não valem as cláusulas que fazem quem assinou abrir mão, de antemão, de um direito que faz parte da própria natureza do negócio.",
+      "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
+      "lastVerified": "2026-12-19",
+      "appliesToFlags": ["rights_waiver"],
+      "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "credit_card_or_loan", "other"],
+      "applicabilityNotePtBr": "Só vale para contratos de adesão, em que você não pôde negociar as cláusulas."
+    },
+    {
       "id": "cc_art_422",
       "category": "legislation",
       "citation": "Código Civil (Lei 10.406/2002), Art. 422 (Boa-fé)",
@@ -175,7 +207,14 @@
       "summaryPtBr": "Quem assina um contrato deve agir com honestidade e boa-fé, tanto na hora de fechar o acordo quanto durante todo o tempo em que ele vale.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
       "lastVerified": "2026-12-19",
-      "appliesToFlags": ["minimum_revenue_penalty_trap", "unpaid_extra_chores_clause", "long_exclusivity_lockin"],
+      "appliesToFlags": [
+        "minimum_revenue_penalty_trap",
+        "unpaid_extra_chores_clause",
+        "long_exclusivity_lockin",
+        "rights_waiver",
+        "copyright_or_image_rights_transfer",
+        "excessive_exit_penalty"
+      ],
       "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "other"]
     },
     {
@@ -198,7 +237,7 @@
       "summaryPtBr": "O valor da multa prevista no contrato (cláusula penal) não pode ser maior que o valor da obrigação principal do contrato.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
       "lastVerified": "2026-12-19",
-      "appliesToFlags": ["minimum_revenue_penalty_trap"],
+      "appliesToFlags": ["minimum_revenue_penalty_trap", "excessive_exit_penalty"],
       "appliesToDocTypes": ["music_or_service_contract", "other"],
       "applicabilityNotePtBr": "Só se aplica se a cobrança for tratada como multa (cláusula penal). Uma \"meta mínima\" pode ser vista de outra forma — confirme com um profissional."
     },
@@ -210,7 +249,7 @@
       "summaryPtBr": "O valor da multa contratual (cláusula penal) deve ser reduzido de forma equilibrada pelo juiz se parte do contrato já foi cumprida ou se o valor for claramente excessivo.",
       "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
       "lastVerified": "2026-12-19",
-      "appliesToFlags": ["minimum_revenue_penalty_trap"],
+      "appliesToFlags": ["minimum_revenue_penalty_trap", "excessive_exit_penalty"],
       "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "other"],
       "applicabilityNotePtBr": "Só se aplica se a cobrança for tratada como multa (cláusula penal). Uma \"meta mínima\" pode ser vista de outra forma — confirme com um profissional."
     },
@@ -225,6 +264,28 @@
       "appliesToFlags": ["unpaid_extra_chores_clause"],
       "appliesToDocTypes": ["music_or_service_contract", "other"],
       "applicabilityNotePtBr": "Se houver ordens, horário fixo e trabalho regular, pode ser relação de emprego. Nesse caso, procure a Defensoria Pública ou a Justiça do Trabalho."
+    },
+    {
+      "id": "lei_9610_direitos_autorais",
+      "category": "legislation",
+      "citation": "Lei de Direitos Autorais (Lei 9.610/1998), Arts. 4º, 27 e 49",
+      "title": "Entrega de direitos autorais precisa ser clara e por escrito",
+      "summaryPtBr": "Contratos sobre direitos de autor são interpretados de forma restrita: só vale o que estiver escrito. A entrega total e definitiva dos direitos precisa ser feita por escrito e só vale para formas de uso que já existiam quando o contrato foi assinado. Os direitos morais, como ter seu nome ligado à obra, não podem ser vendidos nem renunciados.",
+      "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "lastVerified": "2026-12-19",
+      "appliesToFlags": ["copyright_or_image_rights_transfer"],
+      "appliesToDocTypes": ["music_or_service_contract", "other"]
+    },
+    {
+      "id": "cc_art_20",
+      "category": "legislation",
+      "citation": "Código Civil (Lei 10.406/2002), Art. 20",
+      "title": "Uso comercial da sua imagem depende de autorização",
+      "summaryPtBr": "Usar a imagem, a voz ou o nome de uma pessoa para fins comerciais depende da autorização dela. Sem autorização, a pessoa pode pedir que o uso pare e ser indenizada.",
+      "officialUrl": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
+      "lastVerified": "2026-12-19",
+      "appliesToFlags": ["copyright_or_image_rights_transfer"],
+      "appliesToDocTypes": ["music_or_service_contract", "other"]
     },
     {
       "id": "lei_inquilinato_art_37",
@@ -310,13 +371,15 @@
       "title": "Orientação e mediação gratuita para consumidores",
       "summaryPtBr": "O Procon-SP orienta e faz mediação gratuita em problemas de consumo, como cartões de loja, cobranças e serviços essenciais (luz e água). Telefone: 151.",
       "officialUrl": "https://www.procon.sp.gov.br",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": [
         "high_credit_interest",
         "hidden_annual_or_admin_fee",
         "utility_shutoff_warning",
         "solar_grid_connection_dispute",
-        "unclear_or_one_sided_terms"
+        "unclear_or_one_sided_terms",
+        "rights_waiver",
+        "excessive_exit_penalty"
       ],
       "appliesToDocTypes": ["credit_card_or_loan", "electricity_or_water_bill", "utility_shutoff_notice", "other"]
     },
@@ -338,13 +401,16 @@
       "title": "Atendimento jurídico gratuito",
       "summaryPtBr": "A Defensoria Pública de SP oferece atendimento jurídico gratuito para pessoas dentro dos critérios de renda, em disputas de contratos, moradia e consumo. Telefone: 0800 773 4340.",
       "officialUrl": "https://www.defensoria.sp.def.br",
-      "lastVerified": "2026-12-18",
+      "lastVerified": "2026-12-19",
       "appliesToFlags": [
         "minimum_revenue_penalty_trap",
         "unpaid_extra_chores_clause",
         "long_exclusivity_lockin",
         "power_diversion_accusation",
-        "illegal_double_rental_guarantee"
+        "illegal_double_rental_guarantee",
+        "rights_waiver",
+        "copyright_or_image_rights_transfer",
+        "excessive_exit_penalty"
       ],
       "appliesToDocTypes": ["music_or_service_contract", "rental_contract", "utility_shutoff_notice", "other"]
     }

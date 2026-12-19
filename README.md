@@ -27,7 +27,7 @@ If Gemini is unavailable, the whole pipeline still works with the pre-written te
 
 | Phase (SPEC §9) | State |
 |---|---|
-| 1. Dependencies, theme, types | Done |
+| 1. Dependencie s, theme, types | Done |
 | 2. Legal data and deterministic modules | Done |
 | 3. Gemini passes and `/api/analyze-document` | Done, verified live with Gemini |
 | 4. User interface | Not started (the home page is a placeholder) |

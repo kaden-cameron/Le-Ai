@@ -22,6 +22,7 @@ export const MAX_PLAUSIBLE_DURATION_MONTHS = 600;
 export const HIGH_PENALTY_THRESHOLD_BRL = 5000;
 export const LONG_CONTRACT_THRESHOLD_MONTHS = 18;
 export const YOUNG_COMPANY_THRESHOLD_MONTHS = 6;
+export const MANY_CLAUSES_THRESHOLD = 4;
 
 export type RiskRuleId =
   | "minimum_revenue_penalty_trap"
@@ -33,7 +34,12 @@ export type RiskRuleId =
   | "home_utility_stability"
   | "illegal_double_rental_guarantee"
   | "company_not_active"
-  | "company_younger_than_6_months";
+  | "company_younger_than_6_months"
+  | "rights_waiver"
+  | "copyright_or_image_rights_transfer"
+  | "excessive_exit_penalty"
+  | "one_sided_or_unclear_terms"
+  | "many_problem_clauses";
 
 export interface RiskRubricRule {
   ruleId: RiskRuleId;
@@ -94,6 +100,30 @@ export const RISK_RUBRIC: readonly RiskRubricRule[] = [
     triggerPtBr: "O aluguel parece pedir mais de uma garantia ao mesmo tempo (ex.: caução e fiador).",
   },
   {
+    ruleId: "rights_waiver",
+    labelPtBr: "Cláusula em que você abre mão de direitos",
+    points: 30,
+    triggerPtBr: "O documento diz que você renuncia a direitos, como reclamar, cancelar ou pedir indenização.",
+  },
+  {
+    ruleId: "copyright_or_image_rights_transfer",
+    labelPtBr: "Entrega de direitos autorais, de gravações ou de imagem",
+    points: 25,
+    triggerPtBr: "O documento passa para a outra parte os direitos sobre suas obras, gravações, nome ou imagem.",
+  },
+  {
+    ruleId: "excessive_exit_penalty",
+    labelPtBr: "Multa para sair do contrato antes do fim",
+    points: 20,
+    triggerPtBr: "O documento cobra multa ou pagamento de quem cancelar ou sair antes do prazo.",
+  },
+  {
+    ruleId: "one_sided_or_unclear_terms",
+    labelPtBr: "Regras confusas ou que dão poder só para um lado",
+    points: 15,
+    triggerPtBr: "Há regras que só um lado pode mudar ou cancelar quando quiser, ou um texto confuso ou contraditório.",
+  },
+  {
     ruleId: "company_not_active",
     labelPtBr: "Situação cadastral da empresa na Receita Federal não está ATIVA",
     points: 30,
@@ -104,6 +134,12 @@ export const RISK_RUBRIC: readonly RiskRubricRule[] = [
     labelPtBr: "Empresa aberta há menos de 6 meses",
     points: 15,
     triggerPtBr: "A Receita Federal mostra que a empresa foi aberta há menos de 6 meses.",
+  },
+  {
+    ruleId: "many_problem_clauses",
+    labelPtBr: `Muitos trechos que merecem atenção (${MANY_CLAUSES_THRESHOLD} ou mais)`,
+    points: 10,
+    triggerPtBr: `O documento tem ${MANY_CLAUSES_THRESHOLD} ou mais trechos marcados para revisão.`,
   },
 ];
 
@@ -312,6 +348,30 @@ export function computeDeterministicRisk({
       "illegal_double_rental_guarantee",
       "O contrato parece pedir mais de um tipo de garantia ao mesmo tempo (por exemplo, caução e fiador).",
     );
+  }
+
+  if (flags.has("rights_waiver")) {
+    add("rights_waiver", "O documento tem um trecho em que você abre mão de direitos.");
+  }
+
+  if (flags.has("copyright_or_image_rights_transfer")) {
+    add(
+      "copyright_or_image_rights_transfer",
+      "O documento passa para a outra parte direitos sobre suas obras, gravações, nome ou imagem.",
+    );
+  }
+
+  if (flags.has("excessive_exit_penalty")) {
+    add("excessive_exit_penalty", "O documento cobra multa de quem sair do contrato antes do fim.");
+  }
+
+  if (flags.has("unclear_or_one_sided_terms")) {
+    add("one_sided_or_unclear_terms", "Há regras que favorecem só um lado ou um texto confuso.");
+  }
+
+  const flaggedClauseCount = extracted.extractedClauses.length;
+  if (flaggedClauseCount >= MANY_CLAUSES_THRESHOLD) {
+    add("many_problem_clauses", `Foram marcados ${flaggedClauseCount} trechos para revisão.`);
   }
 
   // An unavailable lookup is a network problem, not a company problem: never score it.

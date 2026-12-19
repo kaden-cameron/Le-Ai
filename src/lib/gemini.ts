@@ -161,7 +161,10 @@ const FLAG_DEFINITIONS: Record<FlagCode, string> = {
   power_diversion_accusation: "accusation of meter irregularity, desvio, fraude, TOI or 'recuperação de consumo' charge",
   utility_shutoff_warning: "warning that electricity or water may be cut/suspended",
   illegal_double_rental_guarantee: "a rental contract requiring more than one guarantee type (caução, fiador, seguro-fiança, título de capitalização)",
-  unclear_or_one_sided_terms: "terms letting only one side change prices/rules at will, or confusing/contradictory wording",
+  unclear_or_one_sided_terms: "terms letting only one side change prices/rules or cancel the contract at will, or confusing/contradictory wording",
+  rights_waiver: "the person gives up or waives rights in advance (e.g. 'renuncia a qualquer direito', 'não poderá reclamar', 'abre mão de indenização', giving up the right to sue or to cancel)",
+  copyright_or_image_rights_transfer: "the person hands over copyright, music/song rights, recordings, name or image rights to the other side (cessão de direitos autorais, direitos de imagem, licença exclusiva), especially for free, forever or worldwide",
+  excessive_exit_penalty: "a fine, penalty or payment owed for leaving, cancelling or breaking the contract early (multa rescisória, multa por quebra de exclusividade)",
 };
 
 export const EXTRACTION_SYSTEM_INSTRUCTION = [

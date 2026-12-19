@@ -54,7 +54,60 @@ describe("RISK_RUBRIC", () => {
       illegal_double_rental_guarantee: 30,
       company_not_active: 30,
       company_younger_than_6_months: 15,
+      rights_waiver: 30,
+      copyright_or_image_rights_transfer: 25,
+      excessive_exit_penalty: 20,
+      one_sided_or_unclear_terms: 15,
+      many_problem_clauses: 10,
     });
+  });
+});
+
+describe("contracts that sign rights away", () => {
+  const clause = (flagCode: FlagCode, i: number) => ({
+    clauseLabel: `Cláusula ${i}`,
+    originalQuote: `Trecho ${i}`,
+    flagCode,
+    financialValueBrl: null,
+  });
+
+  it("scores each new problem type", () => {
+    for (const [flag, points] of [
+      ["rights_waiver", 30],
+      ["copyright_or_image_rights_transfer", 25],
+      ["excessive_exit_penalty", 20],
+      ["unclear_or_one_sided_terms", 15],
+    ] as const) {
+      const risk = computeDeterministicRisk({
+        extracted: makeDoc({ detectedFlags: [flag] }),
+        companyCheck: null,
+        bcbBenchmark: BCB,
+        consumerComplaints: null,
+      });
+      expect(risk.score, flag).toBe(points);
+    }
+  });
+
+  it("rates a contract that waives rights and takes the artist's songs as high attention", () => {
+    const flags: FlagCode[] = ["rights_waiver", "copyright_or_image_rights_transfer", "excessive_exit_penalty", "unclear_or_one_sided_terms"];
+    const risk = computeDeterministicRisk({
+      extracted: makeDoc({ detectedFlags: flags, extractedClauses: flags.map(clause) }),
+      companyCheck: null,
+      bcbBenchmark: BCB,
+      consumerComplaints: null,
+    });
+    // 30 + 25 + 20 + 15 + 10 (4 or more flagged clauses) = 100
+    expect(risk.score).toBe(100);
+    expect(risk.level).toBe("high");
+    expect(risk.breakdown.map((b) => b.ruleId)).toContain("many_problem_clauses");
+  });
+
+  it("adds the many-clauses points only from the threshold on", () => {
+    const three = makeDoc({ extractedClauses: [1, 2, 3].map((i) => clause("long_exclusivity_lockin", i)) });
+    const four = makeDoc({ extractedClauses: [1, 2, 3, 4].map((i) => clause("long_exclusivity_lockin", i)) });
+    const score = (doc: typeof three) =>
+      computeDeterministicRisk({ extracted: doc, companyCheck: null, bcbBenchmark: BCB, consumerComplaints: null }).score;
+    expect(score(four) - score(three)).toBe(10);
   });
 });
 

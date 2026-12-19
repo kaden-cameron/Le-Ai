@@ -1,11 +1,13 @@
 "use client";
 
-import { useRef } from "react";
-import { AlertCircle, ArrowRight, Camera, FileSearch, Image as ImageIcon, Landmark, ShieldAlert, X } from "lucide-react";
+import { lazy, Suspense, useCallback, useRef, useState } from "react";
+import { AlertCircle, ArrowRight, Camera, FileSearch, FlaskConical, Image as ImageIcon, Landmark, ShieldAlert, X } from "lucide-react";
 import { DEMO_SAMPLES, type DemoSampleId } from "@/data/demo_samples";
 import { AuthControl } from "@/components/AuthControl";
 import { BrandMark, IconCircle, ListPanel, ScreenHeader, StatStrip, Wordmark } from "@/components/ui";
 import { LEGAL_FOOTER_PTBR } from "@/types/analysis";
+
+const TestLibrarySheet = lazy(() => import("@/components/TestLibrarySheet"));
 
 const DOC_KINDS = ["Contratos", "Cartão de loja", "Conta de luz", "Aviso de corte", "Aluguel"] as const;
 
@@ -18,13 +20,16 @@ const HOW_IT_WORKS = [
 interface CaptureViewProps {
   onSelectFile: (file: File) => void;
   onSelectDemo: (id: DemoSampleId) => void;
+  onSelectTestDocument: (id: string) => void;
   errorMessage: string | null;
   onDismissError: () => void;
 }
 
-export function CaptureView({ onSelectFile, onSelectDemo, errorMessage, onDismissError }: CaptureViewProps) {
+export function CaptureView({ onSelectFile, onSelectDemo, onSelectTestDocument, errorMessage, onDismissError }: CaptureViewProps) {
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const closeLibrary = useCallback(() => setLibraryOpen(false), []);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -178,7 +183,35 @@ export function CaptureView({ onSelectFile, onSelectDemo, errorMessage, onDismis
             </li>
           ))}
         </ul>
+        <div className="px-5">
+          <button
+            type="button"
+            onClick={() => setLibraryOpen(true)}
+            className="group flex w-full items-center gap-3.5 rounded-[1.5rem] bg-panel p-4 text-left transition-transform active:scale-[0.99]"
+          >
+            <IconCircle tone="lime" size="sm">
+              <FlaskConical aria-hidden className="size-4" />
+            </IconCircle>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold text-snow">Biblioteca com 100 documentos de teste</span>
+              <span className="block text-small text-fog">Contratos, crédito, luz, água, aluguel e telefonia</span>
+            </span>
+            <ArrowRight aria-hidden className="size-5 shrink-0 text-lime transition-transform group-hover:translate-x-0.5" />
+          </button>
+        </div>
       </section>
+
+      {libraryOpen ? (
+        <Suspense fallback={null}>
+          <TestLibrarySheet
+            onClose={closeLibrary}
+            onSelect={(id) => {
+              setLibraryOpen(false);
+              onSelectTestDocument(id);
+            }}
+          />
+        </Suspense>
+      ) : null}
 
       <div className="space-y-5 px-5">
         <ListPanel id="how-heading" title="Como funciona">

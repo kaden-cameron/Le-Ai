@@ -9,8 +9,9 @@ import { LoadingView } from "@/components/LoadingView";
 import { PrivacyAndSourcesView } from "@/components/PrivacyAndSourcesView";
 import { ResultView } from "@/components/ResultView";
 import { BrandMark, Wordmark } from "@/components/ui";
-import { getDemoSample, type DemoSampleId } from "@/data/demo_samples";
+import { getDemoSample, renderPaperSvg, type DemoSampleId } from "@/data/demo_samples";
 import { compressImage, ImageCompressionError } from "@/lib/compressImage";
+import { paperSvgToJpegFile } from "@/lib/paperToPhoto";
 import {
   getDisclaimerState,
   getServerDisclaimerState,
@@ -76,18 +77,18 @@ export default function Home() {
     showToast("Documento e análise apagados da memória.");
   };
 
-  const handleSelectFile = async (file: File) => {
+  const handleSelectFile = async (file: File, previewAlt = "Prévia da foto enviada") => {
     setErrorMessage(null);
     revokePreview();
     const previewUrl = URL.createObjectURL(file);
     objectUrlRef.current = previewUrl;
-    setFlow({ step: "loading", stage: "compressing", previewUrl, previewAlt: "Prévia da foto enviada" });
+    setFlow({ step: "loading", stage: "compressing", previewUrl, previewAlt });
 
     try {
       const compressed = await compressImage(file);
       const controller = new AbortController();
       abortRef.current = controller;
-      setFlow({ step: "loading", stage: "analyzing", previewUrl, previewAlt: "Prévia da foto enviada" });
+      setFlow({ step: "loading", stage: "analyzing", previewUrl, previewAlt });
 
       const form = new FormData();
       form.append("image", compressed.blob, "documento.jpg");
@@ -121,42 +122,36 @@ export default function Home() {
     }
   };
 
-  const handleSelectDemo = async (id: DemoSampleId) => {
+  /**
+   * Built-in documents are rendered to a JPEG and sent like a real photo, so
+   * every run is read live by the AI (no stored reference answers).
+   */
+  const analyzePaper = async (svgDataUri: string, fileName: string, previewAlt: string) => {
     setErrorMessage(null);
-    revokePreview();
-    const sample = getDemoSample(id);
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    setFlow({
-      step: "loading",
-      stage: "analyzing",
-      previewUrl: sample?.previewImageDataUri ?? null,
-      previewAlt: sample?.previewAltPtBr ?? "Prévia do exemplo anônimo",
-    });
-
     try {
-      const response = await fetch("/api/analyze-document", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ demoSampleId: id }),
-        signal: controller.signal,
-      });
-      const payload = (await response.json()) as AnalyzeDocumentResponse | AnalyzeDocumentError;
-
-      if (!response.ok || "error" in payload) {
-        const msg = "error" in payload ? payload.error.messagePtBr : "Não foi possível carregar o exemplo agora.";
-        setFlow({ step: "capture" });
-        setErrorMessage(msg);
-        return;
-      }
-
-      setFlow({ step: "result", data: payload });
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
+      const file = await paperSvgToJpegFile(svgDataUri, fileName);
+      await handleSelectFile(file, previewAlt);
+    } catch {
       setFlow({ step: "capture" });
-      setErrorMessage("Erro ao carregar o exemplo. Tente de novo em instantes.");
+      setErrorMessage("Não foi possível preparar o documento de teste neste aparelho. Tente de novo.");
     }
+  };
+
+  const handleSelectDemo = async (id: DemoSampleId) => {
+    const sample = getDemoSample(id);
+    if (!sample) return;
+    await analyzePaper(sample.previewImageDataUri, `${sample.id}.jpg`, sample.previewAltPtBr);
+  };
+
+  const handleSelectTestDocument = async (id: string) => {
+    const { getTestDocument } = await import("@/data/test_documents");
+    const doc = getTestDocument(id);
+    if (!doc) return;
+    await analyzePaper(
+      renderPaperSvg(doc.document),
+      `${doc.id}.jpg`,
+      `Documento de teste nº ${doc.number}: ${doc.title}`,
+    );
   };
 
   /* Before hydration: neutral splash so the app is never flashed behind the disclaimer gate. */
@@ -184,6 +179,7 @@ export default function Home() {
           <CaptureView
             onSelectFile={handleSelectFile}
             onSelectDemo={handleSelectDemo}
+            onSelectTestDocument={handleSelectTestDocument}
             errorMessage={errorMessage}
             onDismissError={() => setErrorMessage(null)}
           />

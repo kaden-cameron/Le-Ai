@@ -18,16 +18,16 @@ export function isDemoSampleId(value: unknown): value is DemoSampleId {
   return typeof value === "string" && (DEMO_SAMPLE_IDS as readonly string[]).includes(value);
 }
 
-type BlockStyle = "title" | "meta" | "heading" | "body" | "small" | "promo" | "row" | "alert" | "signature";
+export type BlockStyle = "title" | "meta" | "heading" | "body" | "small" | "promo" | "row" | "alert" | "signature";
 
-interface DocBlock {
+export interface DocBlock {
   style: BlockStyle;
   text: string;
   /** Yellow "marker pen" highlight, used on the clauses Lê AÍ flags. */
   highlight?: boolean;
 }
 
-interface DemoDocument {
+export interface DemoDocument {
   letterhead: string;
   letterheadSub: string;
   accent: string;
@@ -105,7 +105,7 @@ function wrapText(text: string, fontSize: number, bold: boolean, monospace: bool
   return lines;
 }
 
-function renderPaperSvg(doc: DemoDocument): string {
+export function renderPaperSvg(doc: DemoDocument): string {
   const parts: string[] = [];
   let y = 128;
 
@@ -167,7 +167,7 @@ function renderPaperSvg(doc: DemoDocument): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-function renderPlainText(doc: DemoDocument): string {
+export function renderPlainText(doc: DemoDocument): string {
   const lines = [doc.letterhead, doc.letterheadSub, ""];
   for (const block of doc.blocks) {
     if (block.style === "signature") {

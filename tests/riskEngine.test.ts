@@ -48,8 +48,12 @@ describe("RISK_RUBRIC", () => {
       unpaid_extra_chores_clause: 20,
       long_exclusivity_lockin: 15,
       high_penalty_exposure: 15,
+      extreme_interest_rate: 40,
+      high_interest_rate: 15,
       interest_above_bcb: 25,
       hidden_annual_or_admin_fee: 15,
+      utility_shutoff_threat: 40,
+      meter_irregularity_charge: 40,
       home_utility_stability: 25,
       illegal_double_rental_guarantee: 30,
       company_not_active: 30,
@@ -168,9 +172,13 @@ describe("computeDeterministicRisk", () => {
     expect(risk.score).toBe(20);
   });
 
-  it("scores utility threats once, whichever utility flags are present", () => {
-    expect(riskFor(["utility_shutoff_warning"]).score).toBe(25);
-    expect(riskFor(["power_diversion_accusation", "solar_grid_connection_dispute", "utility_shutoff_warning"]).score).toBe(25);
+  it("scores each utility threat separately", () => {
+    expect(riskFor(["utility_shutoff_warning"]).score).toBe(40);
+    expect(riskFor(["power_diversion_accusation"]).score).toBe(40);
+    expect(riskFor(["solar_grid_connection_dispute"]).score).toBe(25);
+    const toi = riskFor(["power_diversion_accusation", "utility_shutoff_warning"]);
+    expect(toi.score).toBe(80);
+    expect(toi.level).toBe("high");
   });
 
   it("applies the 18-month duration threshold", () => {
@@ -184,9 +192,12 @@ describe("computeDeterministicRisk", () => {
     expect(riskFor([], { penaltyAmountBrl: 4999.99 }).score).toBe(0);
   });
 
-  it("scores interest only when above the BCB benchmark", () => {
-    expect(riskFor([], { monthlyInterestRatePct: 18.9 }).score).toBe(25);
-    expect(riskFor([], { monthlyInterestRatePct: 14.5 }).score).toBe(0);
+  it("scores interest by absolute tier plus the BCB comparison", () => {
+    // 18.9% a.m.: extreme tier (40) + above the 14.5% BCB average (25)
+    expect(riskFor([], { monthlyInterestRatePct: 18.9 }).score).toBe(65);
+    expect(riskFor([], { monthlyInterestRatePct: 14.5 }).score).toBe(40);
+    expect(riskFor([], { monthlyInterestRatePct: 4.99 }).score).toBe(15);
+    expect(riskFor([], { monthlyInterestRatePct: 3.9 }).score).toBe(0);
     expect(
       computeDeterministicRisk({
         extracted: makeDoc({ monthlyInterestRatePct: 18.9 }),
@@ -194,7 +205,21 @@ describe("computeDeterministicRisk", () => {
         bcbBenchmark: null,
         consumerComplaints: null,
       }).score,
-    ).toBe(0);
+    ).toBe(40);
+  });
+
+  it("rates a 22% a month loan with a 10% late fine as high attention", () => {
+    const risk = riskFor(["high_credit_interest"], { docType: "credit_card_or_loan", monthlyInterestRatePct: 22, lateFeePct: 10 });
+    expect(risk.score).toBe(80);
+    expect(risk.level).toBe("high");
+  });
+
+  it("explains every triggered rule in English too", () => {
+    const risk = riskFor(["utility_shutoff_warning", "rights_waiver"], { monthlyInterestRatePct: 22, lateFeePct: 10 });
+    for (const item of risk.breakdown) {
+      expect(item.labelEn, item.ruleId).toBeTruthy();
+      expect(item.reasonEn, item.ruleId).toBeTruthy();
+    }
   });
 
   it("mentions when the BCB benchmark is a cached reference", () => {
@@ -204,7 +229,7 @@ describe("computeDeterministicRisk", () => {
       bcbBenchmark: BCB_FALLBACK,
       consumerComplaints: null,
     });
-    expect(risk.breakdown[0].reasonPtBr).toContain("em cache");
+    expect(risk.breakdown.find((b) => b.ruleId === "interest_above_bcb")?.reasonPtBr).toContain("em cache");
   });
 
   it("ignores implausible OCR numbers", () => {
@@ -275,6 +300,7 @@ describe("computeDeterministicRisk", () => {
       const rule = RISK_RUBRIC.find((r) => r.ruleId === item.ruleId);
       expect(rule).toBeDefined();
       expect(item.labelPtBr).toBe(rule?.labelPtBr);
+      expect(item.labelEn).toBe(rule?.labelEn);
       expect(item.pointsAdded).toBe(points(item.ruleId));
       expect(item.reasonPtBr.length).toBeGreaterThan(10);
     }
@@ -324,7 +350,29 @@ describe("computeFinancialImpact", () => {
   });
 
   it("returns an empty highlight list when there are no numbers", () => {
-    expect(computeFinancialImpact(makeDoc(), BCB)).toEqual({ plainMathHighlights: [] });
+    expect(computeFinancialImpact(makeDoc(), BCB)).toEqual({ plainMathHighlights: [], plainMathHighlightsEn: [] });
+  });
+
+  it("gives every highlight an English twin, in the same order", () => {
+    const math = computeFinancialImpact(
+      makeDoc({ docType: "credit_card_or_loan", monthlyInterestRatePct: 18.9, annualFeeBrl: 358.8, penaltyAmountBrl: 20000, contractDurationMonths: 24 }),
+      BCB,
+    );
+    expect(math.plainMathHighlightsEn).toHaveLength(math.plainMathHighlights.length);
+    expect(math.plainMathHighlightsEn?.[0]).toContain("a year");
+  });
+
+  it("does not show the credit-card cap on a personal loan", () => {
+    const loan = computeFinancialImpact(
+      makeDoc({ docType: "credit_card_or_loan", documentTitle: "Cédula de Crédito Bancário — Empréstimo Pessoal", monthlyInterestRatePct: 22 }),
+      BCB,
+    );
+    expect(loan.plainMathHighlights.some((h) => h.includes("No cartão de crédito existe um teto"))).toBe(false);
+    const card = computeFinancialImpact(
+      makeDoc({ docType: "credit_card_or_loan", documentTitle: "Fatura do cartão de loja", monthlyInterestRatePct: 22 }),
+      BCB,
+    );
+    expect(card.plainMathHighlights.some((h) => h.includes("No cartão de crédito existe um teto"))).toBe(true);
   });
 
   it("formats Brazilian currency with a regular space", () => {

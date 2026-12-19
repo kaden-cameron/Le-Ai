@@ -2,6 +2,7 @@
 
 import { AlertTriangle, Building2, ChevronDown, Landmark, MessageSquareWarning, Scale } from "lucide-react";
 import { ExternalLink, StatusChip } from "@/components/ui";
+import { COMPLAINTS_DISCLAIMER_EN, localizeSource } from "@/data/content_en";
 import { formatCnpj } from "@/lib/externalApis";
 import { useLanguage } from "@/lib/languageStore";
 import { formatBrl } from "@/lib/riskEngine";
@@ -68,7 +69,7 @@ function SourceRows({ items, category, isEn }: { items: readonly VerifiedSourceI
   const style = BUCKET_STYLE[category];
   return (
     <ul className="space-y-1.5">
-      {items.map((item) => (
+      {items.map((source) => localizeSource(source, isEn)).map((item) => (
         <li key={item.id}>
           <details className="group rounded-[1.125rem] bg-panel-raised open:bg-graphite-deep">
             <summary className="flex min-h-14 items-center gap-3 px-3.5 py-3">
@@ -325,9 +326,7 @@ export function SourcesSection({ sources, companyCheck }: SourcesSectionProps) {
         <div className="flex items-start gap-2.5 rounded-[1.125rem] border border-src-complaints/50 p-3.5 text-small text-fog">
           <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-src-complaints" />
           <p>
-            {isEn
-              ? "Consumer complaint data reflects reported public records and does not constitute a legal determination."
-              : complaints?.legalDisclaimer ?? COMPLAINTS_DISCLAIMER_PTBR}
+            {isEn ? COMPLAINTS_DISCLAIMER_EN : complaints?.legalDisclaimer ?? COMPLAINTS_DISCLAIMER_PTBR}
           </p>
         </div>
       </section>

@@ -28,15 +28,15 @@ const HOW_IT_WORKS_EN = [
 const DEMO_EN: Record<DemoSampleId, { chipLabel: string; description: string }> = {
   demo_music_contract: {
     chipLabel: "Music contract",
-    description: "5-year exclusivity, 50% fee split, and R$ 50,000 exit fine.",
+    description: "Revenue target that bills you up to R$ 20,000, unpaid extra tasks and a 24-month term.",
   },
   demo_store_card: {
     chipLabel: "Store credit card",
-    description: "18.5%/mo revolving interest compared with the Central Bank average.",
+    description: "18.9% a month revolving interest, hidden total cost and a monthly fee in the fine print.",
   },
   demo_energy_solar: {
-    chipLabel: "Power bill & solar",
-    description: "Friday shutoff notice and uncredited solar generation.",
+    chipLabel: "Power & solar notice",
+    description: "Usage dispute after installing solar, a TOI, a R$ 5,870 charge and a shutoff threat.",
   },
 };
 

@@ -220,7 +220,9 @@ function statusBadgeFor(flag: FlagCode, risk: DeterministicRiskResult): PlainCla
     "copyright_or_image_rights_transfer",
     "excessive_exit_penalty",
   ];
-  const interestScored = flag === "high_credit_interest" && risk.breakdown.some((b) => b.ruleId === "interest_above_bcb");
+  const interestScored =
+    flag === "high_credit_interest" &&
+    risk.breakdown.some((b) => ["interest_above_bcb", "extreme_interest_rate", "high_interest_rate"].includes(b.ruleId));
   return strongFlags.includes(flag) || interestScored || risk.level === "high"
     ? "Vale revisar com atenção"
     : "Ponto de atenção";

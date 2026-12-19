@@ -26,6 +26,7 @@ import { clausesToExplain, guardPlainSummary, type GuardResult } from "@/lib/pla
 
 /** gemini-2.5-flash is closed to new API keys (HTTP 404); Google points to this model instead. */
 export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+export const FALLBACK_GEMINI_MODEL = "gemini-3.1-flash-lite";
 const PASS1_TIMEOUT_MS = 25_000;
 const PASS2_TIMEOUT_MS = 25_000;
 const RETRY_DELAY_MS = 800;
@@ -113,28 +114,34 @@ async function generateJson(
   if (!settings.apiKey) throw new GeminiPassError(pass, "api_error");
   const client = getClient(settings.apiKey);
   const deadline = Date.now() + timeoutMs;
-  const request = () =>
+  const request = (model: string) =>
     client.models.generateContent({
-      model: settings.model,
+      model,
       contents,
       config: {
         ...config,
         responseMimeType: "application/json",
         temperature: pass === 1 ? 0 : 0.3,
-        thinkingConfig: thinkingConfigFor(settings.model),
+        thinkingConfig: thinkingConfigFor(model),
         abortSignal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
       },
     });
   try {
     let response;
     try {
-      response = await request();
+      response = await request(settings.model);
     } catch (error) {
-      // Free-tier models often answer 500/503 ("overloaded") for a moment: retry once if time allows.
-      const transient = error instanceof ApiError && error.status >= 500;
-      if (!transient || deadline - Date.now() < MIN_RETRY_WINDOW_MS) throw error;
-      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
-      response = await request();
+      if (deadline - Date.now() < MIN_RETRY_WINDOW_MS || !(error instanceof ApiError)) throw error;
+      // Free-tier quota is counted per model: on 429/404 a sibling model usually still answers.
+      if ((error.status === 429 || error.status === 404) && settings.model !== FALLBACK_GEMINI_MODEL) {
+        response = await request(FALLBACK_GEMINI_MODEL);
+      } else if (error.status >= 500) {
+        // Free-tier models often answer 500/503 ("overloaded") for a moment: retry once.
+        await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+        response = await request(settings.model);
+      } else {
+        throw error;
+      }
     }
     if (response.promptFeedback?.blockReason) throw new GeminiPassError(pass, "blocked");
     const text = response.text;
@@ -156,7 +163,7 @@ const FLAG_DEFINITIONS: Record<FlagCode, string> = {
   unpaid_extra_chores_clause: "duties outside the main agreed service with no stated payment",
   long_exclusivity_lockin: "exclusivity, loyalty or lock-in period (fidelidade/exclusividade), especially 12 months or more, or automatic renewal that is hard to cancel",
   high_credit_interest: "an interest rate for credit is stated (rotativo, parcelamento, empréstimo, financiamento)",
-  hidden_annual_or_admin_fee: "fees, anuidade or tarifas in small print, or contradicting a 'free'/'sem anuidade' promise",
+  hidden_annual_or_admin_fee: "fees, anuidade or tarifas in small print, or contradicting a 'free'/'sem anuidade' promise. Also add-on charges bundled into a bill or loan that the consumer may not have asked for (serviços adicionais, SVA, seguro prestamista, assinaturas, pacotes, 'serviços digitais')",
   solar_grid_connection_dispute: "dispute about connecting home solar generation to the grid (homologação, solicitação de acesso)",
   power_diversion_accusation: "accusation of meter irregularity, desvio, fraude, TOI or 'recuperação de consumo' charge",
   utility_shutoff_warning: "warning that electricity or water may be cut/suspended",

@@ -14,6 +14,13 @@ import {
   Users,
 } from "lucide-react";
 import caseStudiesData from "@/data/case_studies.json";
+import {
+  ANONYMIZATION_NOTICE_EN,
+  localizeAuthorLabel,
+  localizeCaseStudy,
+  localizeCommunityIssue,
+  localizeResourceGroup,
+} from "@/data/content_en";
 import localResourcesData from "@/data/local_resources.json";
 import {
   ExternalLink,
@@ -76,13 +83,18 @@ export function CommunityView() {
     if (category !== "all" && item.category !== category) return false;
     if (!normalizedQuery) return true;
     const haystack = normalizeText(
-      [item.title, item.anonymizedPersona, item.situationPtBr, item.plainLessonPtBr, ...item.tags].join(" "),
+      [item, localizeCaseStudy(item, true)]
+        .flatMap((study) => [study.title, study.anonymizedPersona, study.situationPtBr, study.plainLessonPtBr, ...study.tags])
+        .join(" "),
     );
     return haystack.includes(normalizedQuery);
   });
 
-  const totalComments = community.issues.reduce((sum, issue) => sum + issue.comments.length, 0);
-  const openIssue = community.issues.find((issue) => issue.id === openIssueId) ?? null;
+  const issues = community.issues.map((issue) => localizeCommunityIssue(issue, isEn));
+  const officialChannels = localizeResourceGroup("officialChannels", RESOURCES.officialChannels, isEn);
+  const communityChannels = localizeResourceGroup("communityChannels", RESOURCES.communityChannels, isEn);
+  const totalComments = issues.reduce((sum, issue) => sum + issue.comments.length, 0);
+  const openIssue = issues.find((issue) => issue.id === openIssueId) ?? null;
 
   const handleSubmitComment = (issueId: string, event: React.FormEvent) => {
     event.preventDefault();
@@ -121,12 +133,12 @@ export function CommunityView() {
             isEn
               ? [
                   { id: "casos", label: "Cases", badge: CASES_FILE.caseStudies.length },
-                  { id: "duvidas", label: "Questions", badge: community.issues.length },
+                  { id: "duvidas", label: "Questions", badge: issues.length },
                   { id: "perus", label: "Where to go" },
                 ]
               : [
                   { id: "casos", label: "Casos", badge: CASES_FILE.caseStudies.length },
-                  { id: "duvidas", label: "Dúvidas", badge: community.issues.length },
+                  { id: "duvidas", label: "Dúvidas", badge: issues.length },
                   { id: "perus", label: "Onde ir" },
                 ]
           }
@@ -174,9 +186,7 @@ export function CommunityView() {
             </div>
 
             <p className="px-1 text-meta text-fog">
-              {isEn
-                ? "Illustrative anonymized cases based on common situations in São Paulo."
-                : CASES_FILE.anonymizationNotice}
+              {isEn ? ANONYMIZATION_NOTICE_EN : CASES_FILE.anonymizationNotice}
             </p>
 
             {filteredCases.length === 0 ? (
@@ -187,7 +197,8 @@ export function CommunityView() {
               </div>
             ) : (
               <div className="space-y-3">
-                {filteredCases.map((study) => {
+                {filteredCases.map((item) => {
+                  const study = localizeCaseStudy(item, isEn);
                   const open = openCaseId === study.id;
                   const legislation = study.legislationIds
                     .map(getLegalRuleById)
@@ -252,7 +263,9 @@ export function CommunityView() {
                             <div className="space-y-2">
                               {legislation.length > 0 ? (
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="text-meta font-medium text-ink-muted">Legislação:</span>
+                                  <span className="text-meta font-medium text-ink-muted">
+                                    {isEn ? "Legislation:" : "Legislação:"}
+                                  </span>
                                   {legislation.map((rule) => (
                                     <ExternalLink
                                       key={rule.id}
@@ -266,7 +279,9 @@ export function CommunityView() {
                               ) : null}
                               {guidance.length > 0 ? (
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="text-meta font-medium text-ink-muted">Orientação Oficial:</span>
+                                  <span className="text-meta font-medium text-ink-muted">
+                                    {isEn ? "Official guidance:" : "Orientação Oficial:"}
+                                  </span>
                                   {guidance.map((rule) => (
                                     <ExternalLink
                                       key={rule.id}
@@ -376,7 +391,7 @@ export function CommunityView() {
                   >
                     {AUTHOR_LABELS.map((label) => (
                       <option key={label} value={label}>
-                        {label}
+                        {localizeAuthorLabel(label, isEn)}
                       </option>
                     ))}
                   </select>
@@ -414,14 +429,14 @@ export function CommunityView() {
               </form>
             </div>
           ) : (
-            <ListPanel id="issues-heading" title={isEn ? "Common questions" : "Dúvidas comuns"} counter={community.issues.length}>
+            <ListPanel id="issues-heading" title={isEn ? "Common questions" : "Dúvidas comuns"} counter={issues.length}>
               <p className="-mt-2 mb-2 text-meta text-fog-dark">
                 {isEn
                   ? `${totalComments} neighbor replies · local demo mode`
                   : `${totalComments} respostas de vizinhos · modo demonstração local`}
               </p>
               <ul className="space-y-1">
-                {community.issues.map((issue) => (
+                {issues.map((issue) => (
                   <li key={issue.id}>
                     <button
                       type="button"
@@ -459,13 +474,13 @@ export function CommunityView() {
                 </IconCircle>
                 <div>
                   <h2 id="official-heading" className="font-semibold text-ink">
-                    {RESOURCES.officialChannels.groupTitle}
+                    {officialChannels.groupTitle}
                   </h2>
-                  <p className="text-meta text-ink-muted">{RESOURCES.officialChannels.groupNote}</p>
+                  <p className="text-meta text-ink-muted">{officialChannels.groupNote}</p>
                 </div>
               </div>
               <ul className="space-y-2">
-                {RESOURCES.officialChannels.items.map((item) => (
+                {officialChannels.items.map((item) => (
                   <li key={item.id} className="space-y-2 rounded-[1.25rem] bg-card p-4">
                     <p className="font-medium text-ink">{item.name}</p>
                     <p className="text-small text-ink-muted">{item.descriptionPtBr}</p>
@@ -498,13 +513,13 @@ export function CommunityView() {
                 </IconCircle>
                 <div>
                   <h2 id="community-channels-heading" className="font-medium text-snow">
-                    {RESOURCES.communityChannels.groupTitle}
+                    {communityChannels.groupTitle}
                   </h2>
-                  <p className="text-meta text-fog-dark">{RESOURCES.communityChannels.groupNote}</p>
+                  <p className="text-meta text-fog-dark">{communityChannels.groupNote}</p>
                 </div>
               </div>
               <ul className="space-y-2">
-                {RESOURCES.communityChannels.items.map((item) => (
+                {communityChannels.items.map((item) => (
                   <li key={item.id} className="space-y-2 rounded-[1.25rem] bg-panel-raised p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-medium text-snow">{item.name}</p>

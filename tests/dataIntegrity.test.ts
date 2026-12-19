@@ -292,7 +292,7 @@ describe("demo_samples.ts", () => {
   });
 
   it("produce the expected deterministic scores offline", () => {
-    const expected = { demo_music_contract: [85, "high"], demo_store_card: [55, "moderate"], demo_energy_solar: [40, "moderate"] }; // Enel complaint figures are illustrative, so they no longer add points
+    const expected = { demo_music_contract: [85, "high"], demo_store_card: [95, "high"], demo_energy_solar: [100, "high"] }; // Enel complaint figures are illustrative, so they no longer add points
     for (const demo of DEMO_SAMPLES) {
       const companyCheck = demo.extracted.cnpj ? makeCompany({ cnpj: demo.extracted.cnpj }) : null;
       const sources = matchSourcesAndComplaints(demo.extracted, companyCheck);

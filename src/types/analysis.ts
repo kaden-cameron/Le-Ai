@@ -119,13 +119,16 @@ export interface FinancialImpactMath {
   worstCasePenaltyBrl?: number;             // e.g., R$ 20.000
   monthlyBreakEvenTargetBrl?: number;       // e.g., penalty / contractDurationMonths
   plainMathHighlights: string[];            // Deterministic pt-BR bullet strings
+  plainMathHighlightsEn?: string[];         // Same bullets in English, same order
 }
 
 export interface RiskFactorBreakdown {
   ruleId: string;
   labelPtBr: string;
+  labelEn?: string;
   pointsAdded: number;
   reasonPtBr: string;
+  reasonEn?: string;
 }
 
 export interface DeterministicRiskResult {
@@ -206,6 +209,8 @@ export interface PipelineMeta {
   aiAdjustedFields: string[];
   /** Honest pt-BR status messages for the UI (demo mode, fallbacks, etc.). */
   noticesPtBr: string[];
+  /** The same notices in English, same order. */
+  noticesEn?: string[];
 }
 
 export interface AnalyzeDocumentResponse extends AnalysisResponse {

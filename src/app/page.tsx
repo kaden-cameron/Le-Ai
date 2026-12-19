@@ -10,7 +10,7 @@ import { PrivacyAndSourcesView } from "@/components/PrivacyAndSourcesView";
 import { ResultView } from "@/components/ResultView";
 import { BrandMark, Wordmark } from "@/components/ui";
 import { getDemoSample, renderPaperSvg, type DemoSampleId } from "@/data/demo_samples";
-import { compressImage, ImageCompressionError } from "@/lib/compressImage";
+import { compressImage, ImageCompressionError, type ImageCompressionErrorCode } from "@/lib/compressImage";
 import { paperSvgToJpegFile } from "@/lib/paperToPhoto";
 import {
   getDisclaimerState,
@@ -18,7 +18,27 @@ import {
   subscribeDisclaimer,
 } from "@/lib/disclaimerStore";
 import { useLanguage } from "@/lib/languageStore";
-import type { AnalyzeDocumentError, AnalyzeDocumentResponse } from "@/types/analysis";
+import type { AnalyzeDocumentError, AnalyzeDocumentResponse, AnalyzeErrorCode } from "@/types/analysis";
+
+const ERROR_MESSAGES_EN: Record<AnalyzeErrorCode | ImageCompressionErrorCode, string> = {
+  invalid_request: "We could not receive the file. Please try sending it again.",
+  missing_image: "No image was sent. Take a photo or choose one from your gallery.",
+  unsupported_media_type: "This file does not look like a photo. Send a JPG, PNG, WEBP or HEIC image.",
+  file_too_large: "The image is larger than 4 MB. Retake the photo or pick a smaller image.",
+  unknown_demo_sample: "Example not found. Pick one of the examples on the home screen.",
+  rate_limited: "Too many analyses in a short time. Wait a minute and try again.",
+  ai_quota_exceeded: "The free AI reading limit was reached. Try again in 1 minute or test an anonymous example.",
+  ai_timeout: "Reading the document took too long. Try again with a sharper photo.",
+  ai_unreadable_document: "We could not read this document. Try a sharper photo with good light and the whole page visible.",
+  internal_error: "AI reading is unavailable right now. Try again in a moment or test an anonymous example.",
+  not_an_image: "This file does not look like a photo. Send a JPG, PNG, WEBP or HEIC image.",
+  unreadable: "We could not open this photo on your phone. Try taking it again.",
+  too_large: "The photo is still too large after compression. Try a photo with less detail or closer to the page.",
+};
+
+/** Server hiccups worth one silent retry; quota and rate limits are not retried (they would only fail again). */
+const RETRYABLE_STATUSES = new Set([500, 502, 503, 504]);
+const RETRY_DELAY_MS = 1500;
 
 type AnalyzeFlowState =
   | { step: "capture" }
@@ -96,17 +116,20 @@ export default function Home() {
       form.append("image", compressed.blob, "documento.jpg");
       form.append("lang", lang);
 
-      const response = await fetch("/api/analyze-document", {
-        method: "POST",
-        body: form,
-        signal: controller.signal,
-      });
+      const send = () => fetch("/api/analyze-document", { method: "POST", body: form, signal: controller.signal });
+      let response = await send();
+      if (RETRYABLE_STATUSES.has(response.status)) {
+        await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+        response = await send();
+      }
       const payload = (await response.json()) as AnalyzeDocumentResponse | AnalyzeDocumentError;
 
       if (!response.ok || "error" in payload) {
         const msg =
           "error" in payload
-            ? payload.error.messagePtBr
+            ? isEn
+              ? (ERROR_MESSAGES_EN[payload.error.code] ?? payload.error.messagePtBr)
+              : payload.error.messagePtBr
             : isEn
               ? "Could not analyze the photo right now."
               : "Não foi possível analisar a foto agora.";
@@ -123,7 +146,7 @@ export default function Home() {
       revokePreview();
       setFlow({ step: "capture" });
       if (error instanceof ImageCompressionError) {
-        setErrorMessage(error.messagePtBr);
+        setErrorMessage(isEn ? ERROR_MESSAGES_EN[error.code] : error.messagePtBr);
       } else {
         setErrorMessage(
           isEn
@@ -145,7 +168,11 @@ export default function Home() {
       await handleSelectFile(file, previewAlt);
     } catch {
       setFlow({ step: "capture" });
-      setErrorMessage("Não foi possível preparar o documento de teste neste aparelho. Tente de novo.");
+      setErrorMessage(
+        isEn
+          ? "Could not prepare the test document on this device. Please try again."
+          : "Não foi possível preparar o documento de teste neste aparelho. Tente de novo.",
+      );
     }
   };
 

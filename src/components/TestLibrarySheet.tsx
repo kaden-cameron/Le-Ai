@@ -96,7 +96,7 @@ export default function TestLibrarySheet({ onClose, onSelect }: TestLibrarySheet
             <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-lime" />
             <span>
               {isEn
-                ? "Each document becomes an image and is read live by AI like a real photo. Nothing is pre-tested. Limit: 10 analyses per minute."
+                ? "Each document becomes an image and is read live by AI like a real photo. Nothing is pre-tested. Documents are in Portuguese, like real Brazilian paperwork. Limit: 10 analyses per minute."
                 : "Cada documento vira uma imagem e é lido pela IA na hora, como uma foto real. Nenhum resultado fica pronto antes. Limite: 10 análises por minuto."}
             </span>
           </p>

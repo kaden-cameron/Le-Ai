@@ -29,7 +29,7 @@ const LIFECYCLE_QA = [
   },
   {
     q: "Como posso apagar?",
-    a: "Toque em “Apagar agora” no topo do resultado, feche a aba do navegador, ou use o botão abaixo para limpar também os dados locais deste celular.",
+    a: "Toque em “Apagar” no topo do resultado, feche a aba do navegador, ou use o botão abaixo para limpar também os dados locais deste celular.",
   },
 ] as const;
 

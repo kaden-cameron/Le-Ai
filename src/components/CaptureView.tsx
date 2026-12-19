@@ -4,7 +4,7 @@ import { lazy, Suspense, useCallback, useRef, useState } from "react";
 import { AlertCircle, ArrowRight, Camera, FileSearch, FlaskConical, Image as ImageIcon, Landmark, ShieldAlert, X } from "lucide-react";
 import { DEMO_SAMPLES, type DemoSampleId } from "@/data/demo_samples";
 import { LanguageToggle } from "@/components/LanguageToggle";
-import { BrandMark, IconCircle, ListPanel, ScreenHeader, StatStrip, Wordmark } from "@/components/ui";
+import { BrandMark, IconCircle, ListPanel, ScreenHeader, Wordmark } from "@/components/ui";
 import { useLanguage } from "@/lib/languageStore";
 import { LEGAL_FOOTER_PTBR } from "@/types/analysis";
 
@@ -78,23 +78,6 @@ export function CaptureView({ onSelectFile, onSelectDemo, onSelectTestDocument, 
         actions={<LanguageToggle />}
         title={isEn ? "What shall we read today?" : "O que vamos ler hoje?"}
         subtitle={isEn ? "Understand your rights. Protect your home." : "Entenda seus direitos. Proteja seu lar."}
-      />
-
-      <StatStrip
-        label={isEn ? "Service summary" : "Resumo do serviço"}
-        items={
-          isEn
-            ? [
-                { label: "Cost", value: "R$ 0", tone: "dark", weight: 0.9 },
-                { label: "Photos saved", value: "None", tone: "lime", weight: 1.35 },
-                { label: "Sources", value: "Official", tone: "hatched", weight: 1.15 },
-              ]
-            : [
-                { label: "Custo", value: "R$ 0", tone: "dark", weight: 0.9 },
-                { label: "Fotos salvas", value: "Nenhuma", tone: "lime", weight: 1.35 },
-                { label: "Fontes", value: "Oficiais", tone: "hatched", weight: 1.15 },
-              ]
-        }
       />
 
       <div className="space-y-5 px-5">

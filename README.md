@@ -2,36 +2,43 @@
 
 **Entenda seus direitos. Proteja seu lar.** — Team K-MAP
 
-A free, mobile-first web app in Brazilian Portuguese for residents of Perus (São Paulo). You photograph a contract, bill or notice, and Lê AÍ explains it in plain language: which passages deserve a careful look, what they could cost you, which official sources apply, and where to get free help (Procon-SP, Defensoria Pública, ANEEL…).
+A free, mobile-first web app for residents of Perus (São Paulo), in Brazilian Portuguese with a full English mode. You photograph a contract, bill or notice, and Lê AÍ explains it in plain language: which passages deserve a careful look, what they could cost you, which official sources apply, and where to get free help (Procon-SP, Defensoria Pública, ANEEL…).
 
 It gives **legal orientation, not legal advice**. The full product specification is in [`SPEC.md`](SPEC.md).
+
+Live: [leai-tau.vercel.app](https://leai-tau.vercel.app)
 
 ## How it works: the "AI sandwich"
 
 1. **Pass 1 (Gemini, extraction only):** reads the photo and returns only facts that are visibly printed (type of document, CNPJ, interest rate, fees, penalties, verbatim quotes). Code then checks every field, including the CNPJ check digits and that each quote really appears in the document.
 2. **Middle (deterministic code, no AI):** looks up the company on BrasilAPI (Receita Federal), the Banco Central average card interest rate, the curated legal sources, and consumer-complaint data. It then does the money math and computes a 0–100 attention score.
-3. **Pass 2 (Gemini, plain Portuguese only):** rewrites the verified result for a 6th-grade reading level. A guard checks every field and replaces it with pre-written verified text if it uses verdict language, invents numbers, cites a source that isn't on the list, or adds an unofficial phone number or link.
+3. **Pass 2 (Gemini, plain language only):** rewrites the verified result for a 6th-grade reading level, in Portuguese or English. A guard checks every field and replaces it with pre-written verified text if it uses verdict language, invents numbers, cites a source that isn't on the list, or adds an unofficial phone number or link.
 
-If Gemini is unavailable, the whole pipeline still works with the pre-written texts.
+If Pass 2 fails, the result is built from the pre-written verified texts instead.
+
+## Using the app
+
+To upload or analyze anything, including the built-in examples, a user must:
+
+1. **Sign in** (Clerk).
+2. **Save their own Gemini API key** (free from [Google AI Studio](https://aistudio.google.com/apikey)).
+
+Until both are done, the home screen shows a sign-in prompt or the key form instead of the camera and gallery buttons, and the examples and test library are disabled. The API enforces the same rule, so the shared server key is never used for document analysis.
+
+The app has three tabs:
+
+- **Analisar / Analyze:** take a photo or pick one from the gallery (compressed on the phone before upload), try one of three anonymized examples, or open the 100-document test library. Results show the attention score with its breakdown, each clause to review, the money math, the sources, next steps, a copyable case summary for Procon / Defensoria, and a read-aloud summary.
+- **Comunidade / Community:** anonymized case studies, discussion threads (new comments are stored only in this browser) and local help resources.
+- **Privacidade / Privacy:** how data is handled, the sources and their verification status, the Gemini key panel, and a button to erase local data.
 
 ## Guardrails (from SPEC.md)
 
 - A disclaimer must be accepted before use, and a legal footer stays on every result screen.
 - Never a verdict: clauses are labelled **"Vale revisar com atenção"** or **"Ponto de atenção"**, never "ilegal", "nulo" or "abusivo".
 - Three separate source groups: legislation, official guidance, and consumer complaints. Complaint data always carries the required disclaimer.
-- No microphone or speech input. The explanation can be read aloud with the browser's built-in voice.
-- **Ephemeral privacy:** images are processed in memory only. Nothing is written to disk, logs or any database.
-- $0 to run: Vercel Hobby, Google AI Studio free tier, free public Brazilian APIs, and bundled JSON data.
-
-## Status
-
-| Phase (SPEC §9) | State |
-|---|---|
-| 1. Dependencie s, theme, types | Done |
-| 2. Legal data and deterministic modules | Done |
-| 3. Gemini passes and `/api/analyze-document` | Done, verified live with Gemini |
-| 4. User interface | Not started (the home page is a placeholder) |
-| 5. Final verification | Not started |
+- No microphone or speech input. The summary can be read aloud with a natural Gemini voice (`/api/speak`), falling back to the device's built-in voice.
+- **Ephemeral privacy:** images are processed in memory only. Nothing is written to disk, logs or any database, and documents and analyses are never linked to the account.
+- $0 to run: Vercel Hobby, Clerk free tier, each user's own Google AI Studio free-tier key, free public Brazilian APIs, and bundled JSON data.
 
 ## Legal validation status
 
@@ -56,7 +63,7 @@ Requirements: Node.js 20.9 or newer (developed on Node 24).
 
 ```bash
 npm ci
-cp .env.example .env.local   # then add your free Gemini key
+cp .env.example .env.local   # then fill in the Clerk keys and BYOK_ENCRYPTION_KEY
 npm run dev                  # http://localhost:3000
 ```
 
@@ -64,53 +71,75 @@ npm run dev                  # http://localhost:3000
 
 | Variable | Purpose |
 |---|---|
-| `GEMINI_API_KEY` | Free key from [Google AI Studio](https://aistudio.google.com/apikey). Without it, the app runs in demo mode with the pre-written texts. |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | **Required.** [Clerk](https://dashboard.clerk.com) accounts. Without both, sign-in is unavailable and document analysis is locked. Temporary dev keys without an account: `npx clerk@latest init --accountless`. |
+| `BYOK_ENCRYPTION_KEY` | **Required.** 32 random bytes in base64 that encrypt users' Gemini keys. Generate with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. Changing it makes saved keys unreadable (users must save them again). |
 | `GEMINI_MODEL` | Defaults to `gemini-3.5-flash-lite`. `gemini-2.5-flash` is closed to new API keys. |
-| `NEXT_PUBLIC_USE_MOCK` | `true` forces demo mode (no Gemini calls). |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Optional [Clerk](https://dashboard.clerk.com) accounts. Without both, the app runs signed-out only (no auth UI, no BYOK). Temporary dev keys without an account: `npx clerk@latest init --accountless`. |
-| `BYOK_ENCRYPTION_KEY` | 32 random bytes in base64 that encrypt users' own Gemini keys. Generate with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. Changing it makes saved keys unreadable (users must save them again). |
+| `NEXT_PUBLIC_USE_MOCK` | `true` skips all Gemini calls and uses the pre-written demo results (sign-in and a saved key are still required). |
+| `GEMINI_API_KEY` | Optional. Not used for document analysis. Only `/api/speak` falls back to it when the user has no saved key. |
 
-### Optional accounts and bring-your-own Gemini key
+The same variables must be set in the Vercel project for production.
 
-Signing in is optional; signed-out residents keep the whole app. A signed-in user can save their own Gemini API key (Privacy tab, or "Minha chave Gemini" in the account menu) so their analyses do not spend the shared daily quota.
+### Accounts and the user's own Gemini key
+
+A signed-in user saves their key on the home screen, in the Privacy tab, or under "Minha chave Gemini" in the account menu.
 
 - The key is checked with Google (a model-list call that spends no generation quota), encrypted with AES-256-GCM using `BYOK_ENCRYPTION_KEY`, and stored only in the user's Clerk `privateMetadata`. It is never stored in the browser, and `/api/byok` only ever returns a masked form (`AIza…1234`).
-- `/api/analyze-document` and `/api/speak` decrypt it in memory for the request and use it for every Gemini call. The response carries `meta.keySource: "user" | "server"` and the result screen shows "Usando sua chave".
-- If the user's key is over quota or rejected, the API returns `user_key_quota_exceeded` / `user_key_invalid` (or a notice when only Pass 2 failed). It never silently falls back to the shared server key. Only a Clerk outage during the key lookup falls back to the server key, so the public app never breaks.
-- Documents and analyses are never linked to the account.
+- `/api/analyze-document` decrypts it in memory for the request and uses it for both Gemini passes. Before reading the upload it returns:
+  - `401 sign_in_required` when the user is signed out,
+  - `403 user_key_required` when no key is saved,
+  - `403 user_key_invalid` when the saved key can no longer be decrypted,
+  - `503` when Clerk or `BYOK_ENCRYPTION_KEY` is not configured, or the key lookup fails.
+- If the key is over quota or rejected by Google, the API returns `user_key_quota_exceeded` / `user_key_invalid` (or a notice when only Pass 2 failed). It never falls back to a shared key.
 
-Try the API with one of the anonymized demo samples (`demo_music_contract`, `demo_store_card`, `demo_energy_solar`):
+### Calling the API
+
+Requests need a signed-in Clerk session cookie, so the easiest way to test is through the app. With a session, you can send one of the anonymized demo samples (`demo_music_contract`, `demo_store_card`, `demo_energy_solar`):
 
 ```bash
 curl -X POST http://localhost:3000/api/analyze-document \
   -H "content-type: application/json" \
-  -d '{"demoSampleId":"demo_store_card"}'
+  -H "cookie: __session=<your Clerk session token>" \
+  -d '{"demoSampleId":"demo_store_card","lang":"pt"}'
 ```
 
-or upload a photo as `multipart/form-data` in the field `image` (JPEG, PNG, WEBP or HEIC, max 4 MB).
+or upload a photo as `multipart/form-data` in the field `image` (JPEG, PNG, WEBP or HEIC, max 4 MB), with an optional `lang` field (`pt` or `en`). Requests are rate-limited to 10 per minute per client.
 
 ## Checks
 
 ```bash
 npm run typecheck   # tsc --noEmit
 npm run lint
-npm test            # Vitest: data integrity, risk engine, sources, guardrails, Gemini guard, API route
+npm test            # Vitest: data integrity, risk engine, sources, guardrails, Gemini guard, API routes, BYOK, 100-document library
 npm run build
+```
+
+## Deployment
+
+The app is deployed on Vercel (project `le_ai`, production alias [leai-tau.vercel.app](https://leai-tau.vercel.app)). To ship a new production build from a linked checkout:
+
+```bash
+npx vercel --prod
 ```
 
 ## Project map
 
 ```
-src/app/api/analyze-document/   the analysis endpoint (Pass 1 → deterministic middle → Pass 2)
+src/app/page.tsx                app shell: disclaimer gate, tabs, capture → loading → result flow
+src/app/api/analyze-document/   the analysis endpoint (sign-in + user key check → Pass 1 → deterministic middle → Pass 2)
 src/app/api/byok/               signed-in user's own Gemini key (status / save / test / delete)
-src/lib/byok.ts, byokCrypto.ts  key storage in Clerk privateMetadata, AES-256-GCM, per-request key choice
-src/proxy.ts                    optional Clerk session (no-op without Clerk keys; protects no route)
+src/app/api/speak/              natural read-aloud of the verified summary via Gemini TTS
+src/components/                 screens (Capture, Loading, Result, Community, Privacy), auth and key panels, UI kit
+src/lib/byok.ts, byokCrypto.ts  key storage in Clerk privateMetadata, AES-256-GCM, required-key check
+src/proxy.ts                    attaches the Clerk session (no-op without Clerk keys); access is enforced in the API routes
 src/lib/gemini.ts               the two Gemini passes, prompts, schemas, output sanitizer
 src/lib/plainOrientation.ts     guard for Pass 2 + pre-written verified explanations
 src/lib/riskEngine.ts           financial math and the 0–100 attention score
 src/lib/sourceMatcher.ts        legal sources and consumer-complaint matching
 src/lib/externalApis.ts         BrasilAPI (CNPJ) and Banco Central (SGS 25477) with caches and fallbacks
-src/data/                       legal rules, complaints snapshot, case studies, local resources, demo samples
+src/lib/compressImage.ts        on-device photo compression before upload
+src/lib/languageStore.ts        PT / EN switch (saved in localStorage)
+src/lib/communityStore.ts       community comments stored only in this browser
+src/data/                       legal rules, complaints snapshots, case studies, local resources, demo samples, 100 test documents, English content
 src/types/analysis.ts           shared types and pt-BR labels
 tests/                          Vitest suites
 ```

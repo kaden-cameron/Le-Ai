@@ -1,5 +1,5 @@
 import { DEMO_SAMPLES, getDemoSample, isDemoSampleId, type DemoSample } from "@/data/demo_samples";
-import { resolveGeminiKeyForRequest } from "@/lib/byok";
+import { requireUserGeminiKey } from "@/lib/byok";
 import { fetchBcbCreditCardBenchmark, fetchCompanyByCnpj } from "@/lib/externalApis";
 import {
   extractDocumentWithGemini,
@@ -220,21 +220,34 @@ export async function POST(request: Request): Promise<Response> {
     return errorResponse(429, "rate_limited", "Muitas análises em pouco tempo. Espere um minuto e tente de novo.", { "Retry-After": String(retryAfter) });
   }
 
+  const requiredKey = await requireUserGeminiKey();
+  if (requiredKey.status === "unauthenticated") {
+    return errorResponse(401, "sign_in_required", "Entre na sua conta para enviar e analisar documentos.");
+  }
+  if (requiredKey.status === "missing_key") {
+    return errorResponse(403, "user_key_required", "Adicione sua própria chave da API Gemini antes de analisar documentos.");
+  }
+  if (requiredKey.status === "unreadable_key") {
+    return errorResponse(403, "user_key_invalid", USER_KEY_INVALID_PT);
+  }
+  if (requiredKey.status === "byok_unavailable") {
+    return errorResponse(503, "internal_error", "Contas e chave própria não estão ativadas neste servidor.");
+  }
+  if (requiredKey.status === "lookup_failed") {
+    return errorResponse(503, "internal_error", "Não foi possível verificar sua conta e chave Gemini agora. Tente de novo em instantes.");
+  }
+
   const parsed = await parseRequest(request);
   if (!parsed.ok) return parsed.response;
   const { input } = parsed;
 
   const serverSettings = getGeminiSettings();
-  const resolvedKey = serverSettings.mockMode ? ({ source: "server" } as const) : await resolveGeminiKeyForRequest();
-  if (resolvedKey.source === "user_unreadable") {
-    return errorResponse(403, "user_key_invalid", USER_KEY_INVALID_PT);
-  }
-  const keySource = resolvedKey.source;
-  const settings = resolvedKey.source === "user" ? { ...serverSettings, apiKey: resolvedKey.apiKey } : serverSettings;
+  const keySource = "user" as const;
+  const settings = { ...serverSettings, apiKey: requiredKey.apiKey };
   const aiEnabled = isGeminiEnabled(settings);
   const noticeKeys: (keyof typeof NOTICES)[] = [];
   const noteUserKeyFailure = (error: GeminiPassError) => {
-    if (keySource === "user" && (error.reason === "quota" || error.reason === "invalid_key")) noticeKeys.push("userKeyFailed");
+    if (error.reason === "quota" || error.reason === "invalid_key") noticeKeys.push("userKeyFailed");
   };
 
   try {

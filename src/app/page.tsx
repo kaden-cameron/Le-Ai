@@ -21,6 +21,8 @@ import { useLanguage } from "@/lib/languageStore";
 import type { AnalyzeDocumentError, AnalyzeDocumentResponse, AnalyzeErrorCode } from "@/types/analysis";
 
 const ERROR_MESSAGES_EN: Record<AnalyzeErrorCode | ImageCompressionErrorCode, string> = {
+  sign_in_required: "Sign in to your account to upload and analyze documents.",
+  user_key_required: "Add your own Gemini API key before analyzing documents.",
   invalid_request: "We could not receive the file. Please try sending it again.",
   missing_image: "No image was sent. Take a photo or choose one from your gallery.",
   unsupported_media_type: "This file does not look like a photo. Send a JPG, PNG, WEBP or HEIC image.",

@@ -220,6 +220,8 @@ export interface AnalyzeDocumentResponse extends AnalysisResponse {
 }
 
 export type AnalyzeErrorCode =
+  | "sign_in_required"
+  | "user_key_required"
   | "invalid_request"
   | "missing_image"
   | "unsupported_media_type"

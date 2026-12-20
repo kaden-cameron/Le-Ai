@@ -25,7 +25,7 @@ function ClerkAuthControl() {
   if (!isSignedIn) {
     return (
       <SignInButton mode="modal">
-        <button type="button" className="icon-btn size-11 bg-panel text-snow hover:bg-panel-raised" aria-label={isEn ? "Sign in (optional)" : "Entrar (opcional)"}>
+        <button type="button" className="icon-btn size-11 bg-panel text-snow hover:bg-panel-raised" aria-label={isEn ? "Sign in" : "Entrar"}>
           <LogIn aria-hidden className="size-5" />
         </button>
       </SignInButton>

@@ -1,14 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnalyzeDocumentError, AnalyzeDocumentResponse } from "@/types/analysis";
 
+const USER_KEY = "AIza-user-key-0123456789-LMNO";
+
 const mocks = vi.hoisted(() => ({
   settings: { apiKey: null as string | null, model: "gemini-2.5-flash", mockMode: false },
   extract: vi.fn(),
   orient: vi.fn(),
-  resolvedKey: { source: "server" } as { source: "server" } | { source: "user"; apiKey: string } | { source: "user_unreadable" },
+  requiredKey: { status: "ok", apiKey: "AIza-user-key-0123456789-LMNO" } as
+    | { status: "ok"; apiKey: string }
+    | { status: "byok_unavailable" }
+    | { status: "unauthenticated" }
+    | { status: "missing_key" }
+    | { status: "unreadable_key" }
+    | { status: "lookup_failed" },
 }));
 
-vi.mock("@/lib/byok", () => ({ resolveGeminiKeyForRequest: async () => mocks.resolvedKey }));
+vi.mock("@/lib/byok", () => ({ requireUserGeminiKey: async () => mocks.requiredKey }));
 
 vi.mock("@/lib/gemini", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/gemini")>();
@@ -56,8 +64,8 @@ beforeEach(() => {
   clearExternalApiCache();
   // Public APIs offline: the pipeline must degrade gracefully, never throw.
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
-  mocks.settings = { apiKey: null, model: "gemini-2.5-flash", mockMode: false };
-  mocks.resolvedKey = { source: "server" };
+  mocks.settings = { apiKey: null, model: "gemini-2.5-flash", mockMode: true };
+  mocks.requiredKey = { status: "ok", apiKey: USER_KEY };
   mocks.extract.mockReset();
   mocks.orient.mockReset();
 });
@@ -190,7 +198,7 @@ describe("POST /api/analyze-document — AI enabled", () => {
   });
 
   it.each([
-    ["quota", 429, "ai_quota_exceeded"],
+    ["quota", 429, "user_key_quota_exceeded"],
     ["timeout", 504, "ai_timeout"],
     ["invalid_output", 422, "ai_unreadable_document"],
     ["api_error", 502, "internal_error"],
@@ -224,24 +232,43 @@ describe("POST /api/analyze-document — AI enabled", () => {
   });
 });
 
-describe("POST /api/analyze-document — bring your own key", () => {
-  const USER_KEY = "AIza-user-key-0123456789-LMNO";
-
+describe("POST /api/analyze-document — login & bring your own key required", () => {
   beforeEach(() => {
     mocks.settings = { apiKey: "server-key", model: "gemini-2.5-flash", mockMode: false };
     mocks.orient.mockImplementation(async (data: Parameters<typeof guardPlainSummary>[1]) => guardPlainSummary({}, data));
     mocks.extract.mockResolvedValue(structuredClone(getDemoSample("demo_store_card")!.extracted));
   });
 
-  it("uses the shared server key for signed-out users", async () => {
-    const body = await json<AnalyzeDocumentResponse>(await POST(imageRequest(JPEG)));
-    expect(body.meta.keySource).toBe("server");
-    expect(mocks.extract.mock.calls[0][1].apiKey).toBe("server-key");
-    expect(mocks.orient.mock.calls[0][1].apiKey).toBe("server-key");
+  it("blocks signed-out users from uploading or analyzing documents", async () => {
+    mocks.requiredKey = { status: "unauthenticated" };
+    for (const req of [imageRequest(JPEG), demoRequest("demo_store_card")]) {
+      const response = await POST(req);
+      expect(response.status).toBe(401);
+      expect((await json<AnalyzeDocumentError>(response)).error.code).toBe("sign_in_required");
+    }
+    expect(mocks.extract).not.toHaveBeenCalled();
+  });
+
+  it("blocks signed-in users who have not saved their own Gemini API key", async () => {
+    mocks.requiredKey = { status: "missing_key" };
+    for (const req of [imageRequest(JPEG), demoRequest("demo_store_card")]) {
+      const response = await POST(req);
+      expect(response.status).toBe(403);
+      expect((await json<AnalyzeDocumentError>(response)).error.code).toBe("user_key_required");
+    }
+    expect(mocks.extract).not.toHaveBeenCalled();
+  });
+
+  it("returns 503 when BYOK / auth is not enabled on the server", async () => {
+    mocks.requiredKey = { status: "byok_unavailable" };
+    const response = await POST(imageRequest(JPEG));
+    expect(response.status).toBe(503);
+    expect((await json<AnalyzeDocumentError>(response)).error.code).toBe("internal_error");
+    expect(mocks.extract).not.toHaveBeenCalled();
   });
 
   it("uses the signed-in user's own key for both AI passes", async () => {
-    mocks.resolvedKey = { source: "user", apiKey: USER_KEY };
+    mocks.requiredKey = { status: "ok", apiKey: USER_KEY };
     const body = await json<AnalyzeDocumentResponse>(await POST(imageRequest(JPEG)));
     expect(body.meta.keySource).toBe("user");
     expect(mocks.extract.mock.calls[0][1]).toMatchObject({ apiKey: USER_KEY, model: "gemini-2.5-flash" });
@@ -251,13 +278,13 @@ describe("POST /api/analyze-document — bring your own key", () => {
 
   it("works with a user key even when the server has no key", async () => {
     mocks.settings = { apiKey: null, model: "gemini-2.5-flash", mockMode: false };
-    mocks.resolvedKey = { source: "user", apiKey: USER_KEY };
+    mocks.requiredKey = { status: "ok", apiKey: USER_KEY };
     const body = await json<AnalyzeDocumentResponse>(await POST(imageRequest(JPEG)));
     expect(body.meta).toMatchObject({ mode: "ai", keySource: "user" });
   });
 
   it("reports the user's quota instead of silently using the server key", async () => {
-    mocks.resolvedKey = { source: "user", apiKey: USER_KEY };
+    mocks.requiredKey = { status: "ok", apiKey: USER_KEY };
     mocks.extract.mockRejectedValue(new GeminiPassError(1, "quota", 429));
     const response = await POST(imageRequest(JPEG));
     expect(response.status).toBe(429);
@@ -267,7 +294,7 @@ describe("POST /api/analyze-document — bring your own key", () => {
   });
 
   it("reports a rejected user key clearly", async () => {
-    mocks.resolvedKey = { source: "user", apiKey: USER_KEY };
+    mocks.requiredKey = { status: "ok", apiKey: USER_KEY };
     mocks.extract.mockRejectedValue(new GeminiPassError(1, "invalid_key", 400));
     const response = await POST(imageRequest(JPEG));
     expect(response.status).toBe(403);
@@ -275,7 +302,7 @@ describe("POST /api/analyze-document — bring your own key", () => {
   });
 
   it("asks the user to save again when their stored key cannot be decrypted", async () => {
-    mocks.resolvedKey = { source: "user_unreadable" };
+    mocks.requiredKey = { status: "unreadable_key" };
     const response = await POST(imageRequest(JPEG));
     expect(response.status).toBe(403);
     expect((await json<AnalyzeDocumentError>(response)).error.code).toBe("user_key_invalid");
@@ -283,7 +310,7 @@ describe("POST /api/analyze-document — bring your own key", () => {
   });
 
   it("notes when the user's key fails in Pass 2 and falls back to standard texts, not the server key", async () => {
-    mocks.resolvedKey = { source: "user", apiKey: USER_KEY };
+    mocks.requiredKey = { status: "ok", apiKey: USER_KEY };
     mocks.orient.mockRejectedValue(new GeminiPassError(2, "quota", 429));
     const body = await json<AnalyzeDocumentResponse>(await POST(imageRequest(JPEG)));
     expect(body.meta.orientation).toBe("deterministic");

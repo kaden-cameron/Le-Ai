@@ -118,3 +118,30 @@ export async function resolveGeminiKeyForRequest(): Promise<ResolvedGeminiKey> {
     return { source: "server" };
   }
 }
+
+export type RequiredUserGeminiKey =
+  | { status: "ok"; apiKey: string }
+  | { status: "byok_unavailable" }
+  | { status: "unauthenticated" }
+  | { status: "missing_key" }
+  | { status: "unreadable_key" }
+  | { status: "lookup_failed" };
+
+/**
+ * Enforces that the request comes from a signed-in user who has saved a
+ * readable personal Gemini API key. Never falls back to a shared server key.
+ */
+export async function requireUserGeminiKey(): Promise<RequiredUserGeminiKey> {
+  if (!isByokAvailable()) return { status: "byok_unavailable" };
+  try {
+    const userId = await getSignedInUserId();
+    if (!userId) return { status: "unauthenticated" };
+    const lookup = await getUserGeminiKey(userId);
+    if (lookup.status === "ok") return { status: "ok", apiKey: lookup.apiKey };
+    if (lookup.status === "unreadable") return { status: "unreadable_key" };
+    return { status: "missing_key" };
+  } catch (error) {
+    console.warn(`[byok] key_lookup_failed name=${error instanceof Error ? error.name : "unknown"}`);
+    return { status: "lookup_failed" };
+  }
+}

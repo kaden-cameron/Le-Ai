@@ -93,6 +93,7 @@ export function ByokPanel({ headingId = "byok-heading" }: { headingId?: string }
           : t("Chave conferida e salva. Suas próximas análises usam a sua chave.", "Key checked and saved. Your next analyses will use your key."),
       });
       await refresh();
+      window.dispatchEvent(new Event("byok-updated"));
     } catch {
       setFeedback({ tone: "error", text: errorText(null) });
     } finally {
@@ -136,8 +137,9 @@ export function ByokPanel({ headingId = "byok-heading" }: { headingId?: string }
         setFeedback({ tone: "error", text: errorText((await response.json().catch(() => null)) as ApiErrorBody | null) });
         return;
       }
-      setFeedback({ tone: "ok", text: t("Chave removida. Voltamos a usar a chave compartilhada do Lê AÍ.", "Key removed. Lê AÍ's shared key is used again.") });
+      setFeedback({ tone: "ok", text: t("Chave removida. Salve uma nova chave Gemini para analisar documentos.", "Key removed. Save a new Gemini key to analyze documents.") });
       await refresh();
+      window.dispatchEvent(new Event("byok-updated"));
     } catch {
       setFeedback({ tone: "error", text: errorText(null) });
     } finally {
@@ -158,12 +160,12 @@ export function ByokPanel({ headingId = "byok-heading" }: { headingId?: string }
         </IconCircle>
         <div className="space-y-0.5">
           <h2 id={headingId} className="font-semibold text-ink">
-            {t("Sua própria chave Gemini (opcional)", "Your own Gemini key (optional)")}
+            {t("Sua própria chave Gemini", "Your own Gemini key")}
           </h2>
           <p className="text-small text-ink-muted">
             {t(
-              "Com conta, você pode usar sua chave gratuita do Google AI Studio. Assim suas análises não dependem do limite diário compartilhado.",
-              "With an account you can use your free Google AI Studio key, so your analyses do not depend on the shared daily limit.",
+              "Para analisar documentos, adicione sua chave gratuita do Google AI Studio na sua conta.",
+              "To analyze documents, add your free Google AI Studio key to your account.",
             )}
           </p>
         </div>
@@ -250,8 +252,8 @@ export function ByokPanel({ headingId = "byok-heading" }: { headingId?: string }
 
       <p className="text-meta text-ink-muted">
         {t(
-          "Guardamos a chave criptografada (AES-256-GCM) só na sua conta, nunca no celular. O navegador só vê o começo e o fim dela. Se sua chave falhar, avisamos você em vez de usar a chave compartilhada.",
-          "We keep the key encrypted (AES-256-GCM) only in your account, never on the phone. The browser only sees its first and last characters. If your key fails, we tell you instead of using the shared key.",
+          "Guardamos a chave criptografada (AES-256-GCM) só na sua conta, nunca no celular. O navegador só vê o começo e o fim dela. Sem uma chave salva, a análise de documentos fica bloqueada.",
+          "We keep the key encrypted (AES-256-GCM) only in your account, never on the phone. The browser only sees its first and last characters. Without a saved key, document analysis is locked.",
         )}
       </p>
     </section>

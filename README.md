@@ -8,6 +8,34 @@ It gives **legal orientation, not legal advice**. The full product specification
 
 Live: [leai-tau.vercel.app](https://leai-tau.vercel.app)
 
+## The problem: when you can't read a contract, your home is at risk
+
+- **Rental agreements:** Unfair clauses and fees in the lease
+- **Electricity disputes:** Bills and accusations you can't check
+- **Water shut-offs:** Service cut before you know your options
+- **Credit agreements:** Interest and charges in the fine print
+
+### Interview highlights
+
+> “Culture makes [Perus] my home and not a house.”  
+> — Nine, a 26-year-old events technician and musician, born and raised in Perus.
+
+- **Two-year music contract:** A R$ 20,000 clause — he could pay his agent personally.
+- **A lawyer was essential:** Only legal help let him understand it and get out.
+- **Electricity accusations:** He had to contest claims from the utility.
+- **Charged twice in a blackout:** Billed twice for public transport.
+
+### Who benefits
+
+*Protecting rights keeps homes and communities strong.* A resident who knows their rights is better placed to keep their home.
+
+- Renters
+- Musicians and creatives
+- Consumers
+- Low-income households
+- Older residents
+- People in utility disputes
+
 ## How it works: the "AI sandwich"
 
 1. **Pass 1 (Gemini, extraction only):** reads the photo and returns only facts that are visibly printed (type of document, CNPJ, interest rate, fees, penalties, verbatim quotes). Code then checks every field, including the CNPJ check digits and that each quote really appears in the document.
@@ -120,6 +148,33 @@ The app is deployed on Vercel (project `le_ai`, production alias [leai-tau.verce
 ```bash
 npx vercel --prod
 ```
+
+## Team & role division
+
+Four roles, one working app (**Team K-MAP**):
+
+- **Frontend — Kaden Cameron**
+  - Camera and upload button, loading screen, results page
+  - Risk badge, “what to do next” card, “Listen to summary” button
+  - Owns how the app looks and feels on a phone
+- **AI — Paulo Santos**
+  - Prompt that reads a photo and pulls out the clauses in the agreed format
+  - Prompt that explains the results in plain Portuguese, using only the checked facts and citing sources
+  - Tests on lots of photos (blurry, crooked, low light, etc.)
+- **Data and laws — Maya Venkatraman**
+  - Turn the Consumidor.gov.br complaints file into a searchable database
+  - Collect the key CDC, ANEEL, renter, Procon, and Defensoria texts the AI cites
+  - Write the rule list that decides what counts as a “red flag”
+- **Backend & demo — Alex Adams**
+  - Builds backend route: photo → Gemini → checks → explanation
+  - Connects BrasilAPI and Banco Central, and codes a risk score from the rule list
+  - Takes lead on final demo
+
+## What is planned
+
+- **Text upload:** Support for pasting or uploading text directly, instead of only image uploads.
+- **More custom rules:** Additional custom rules for checking contracts and flagging clauses that need a closer look.
+- **More contract types:** Expanding support to work with a wider variety of contracts.
 
 ## Project map
 
